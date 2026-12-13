@@ -1,0 +1,338 @@
+{
+  "format": "forma.bundle/v1",
+  "app_id": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
+  "title": "Customer Explorer \u2013 Invoiced Sales (excluding tax)",
+  "description": "Explore the top customers by invoiced sales excluding tax over a chosen date range (default calendar year 2015), then drill into a selected customer's monthly sales trend and invoice list.",
+  "original_request": "Build me a customer explorer for invoiced sales excluding tax. Let me pick a date range, starting with calendar year 2015. List the top 20 customers by sales in that range. When I pick a customer, show that customer's monthly sales and their invoices in the range, with each invoice's date and amount.",
+  "assumptions": [
+    "Invoiced sales excluding tax is assumed to be the sum of invoice line amounts before tax, with no deduction for returns or credit notes unless the engine's standard definition includes them.",
+    "The date range is assumed to apply to the invoice date.",
+    "top_customers: Sales excluding tax are calculated per invoice line as the extended price minus the tax amount, then summed per customer.",
+    "top_customers: The period includes invoices dated on or after the start date and before the end date (the end date itself is excluded).",
+    "top_customers: Only the top 20 customers are returned; customers with no invoices in the period do not appear.",
+    "top_customers: Sales are attributed to the customer recorded on the invoice.",
+    "customer_monthly_sales: Sales are calculated from invoice lines as the extended price minus the tax amount, so tax is excluded.",
+    "customer_monthly_sales: Months are based on the invoice date.",
+    "customer_monthly_sales: The end date is exclusive: invoices dated on the end date are not included.",
+    "customer_monthly_sales: Months with no invoices for the customer are not shown.",
+    "customer_invoices: Invoice amount is the sum of invoice line extended prices minus their tax amounts, so it excludes tax.",
+    "customer_invoices: The end date is exclusive: invoices on that date are not included.",
+    "customer_invoices: Invoices without any invoice lines are not shown."
+  ],
+  "created_at": "2026-12-13T16:49:46+00:00",
+  "dataset_id": "wwi",
+  "ui_source": "root = Stack([header, filterCard, topCard, selectedCard, detailRow, invoiceCard])\n$startDate = \"2015-01-01\"\n$endDate = \"2016-01-01\"\n$customerId = 996\ntop = Query(\"top_customers\", {start_date: $startDate, end_date: $endDate}, {rows: [], truncated: false})\nmonthly = Query(\"customer_monthly_sales\", {customer_id: $customerId, start_date: $startDate, end_date: $endDate}, {rows: [], truncated: false})\ninvoices = Query(\"customer_invoices\", {customer_id: $customerId, start_date: $startDate, end_date: $endDate}, {rows: [], truncated: false})\nheader = CardHeader(\"Customer Explorer\", \"Invoiced sales excluding tax. Pick a date range, then choose a customer to drill into.\")\nfilterCard = Card([filterHeader, filterRow])\nfilterHeader = InlineHeader(\"Date range\", \"Start date is included; end date is not included\")\nfilterRow = Stack([startField, endField], \"row\", \"m\", \"start\", \"start\", true)\nstartField = FormControl(\"From\", DatePicker(\"start_date\", \"single\", null, $startDate))\nendField = FormControl(\"To (not included)\", DatePicker(\"end_date\", \"single\", null, $endDate))\ntopCard = Card([topHeader, topTable])\ntopHeader = CardHeader(\"Top 20 customers\", \"Ranked by invoiced sales excluding tax in the selected range\")\ntopTable = @Count(top.rows) > 0 ? Table([colCustomer, colTotal, colView]) : TextContent(\"No customers found in this range.\")\ncolCustomer = Col(\"Customer\", top.rows.customername)\ncolTotal = Col(\"Sales (excl. tax)\", @Each(top.rows, \"r\", @FormatMoney(r.total_excl_tax, \"USD\")), \"number\")\ncolView = Col(\"\", @Each(top.rows, \"r\", Button(\"View\", @Set($customerId, r.customerid), \"tertiary\", \"normal\", \"small\")), \"action\")\nselectedRows = @Filter(top.rows, \"customerid\", \"==\", $customerId)\nselectedName = @Count(selectedRows) > 0 ? @First(selectedRows).customername : \"Customer ID \" + $customerId\nselectedCard = Card([selectedHeader, kpiRow])\nselectedHeader = CardHeader(\"Selected customer: \" + selectedName, \"Invoiced sales excluding tax in the selected range\")\nkpiRow = Stack([kpiTotal, kpiCount], \"row\", \"m\", \"stretch\", \"start\", true)\nkpiTotal = Card([TextContent(\"Total sales (excl. tax)\", \"small\"), TextContent(@FormatMoney(@Round(@Sum(invoices.rows.amount_excluding_tax), 2), \"USD\"), \"large-heavy\")], \"sunk\")\nkpiCount = Card([TextContent(\"Invoices\", \"small\"), TextContent(@FormatNumber(@Count(invoices.rows), 0), \"large-heavy\")], \"sunk\")\ndetailRow = Card([monthlyHeader, monthlyChart])\nmonthlyHeader = CardHeader(\"Monthly sales \u2013 \" + selectedName, \"Invoiced sales excluding tax per calendar month; months without invoices are not shown\")\nmonthlyChart = @Count(monthly.rows) > 0 ? BarChart(monthly.rows.month, [Series(\"Sales excl. tax\", monthly.rows.sales_excluding_tax)], \"grouped\", \"Month\", \"USD\") : TextContent(\"No monthly sales for this customer in the range.\")\ninvoiceCard = Card([invoiceHeader, invoiceTable])\ninvoiceHeader = CardHeader(\"Invoices \u2013 \" + selectedName, \"Each invoice in the range with its amount excluding tax\")\ninvoiceTable = @Count(invoices.rows) > 0 ? Table([colInvId, colInvDate, colInvAmt]) : TextContent(\"No invoices for this customer in the range.\")\ncolInvId = Col(\"Invoice ID\", invoices.rows.invoiceid)\ncolInvDate = Col(\"Date\", invoices.rows.invoicedate)\ncolInvAmt = Col(\"Amount (excl. tax)\", @Each(invoices.rows, \"i\", @FormatMoney(i.amount_excluding_tax, \"USD\")), \"number\")",
+  "queries": [
+    {
+      "id": "top_customers",
+      "dataset_id": "wwi",
+      "title": "Top 20 customers by invoiced sales (excluding tax)",
+      "description": "Lists the 20 customers with the highest invoiced sales excluding tax for invoices dated within the chosen period, sorted from highest to lowest.",
+      "sql": "SELECT c.customerid, c.customername, SUM(il.extendedprice - il.taxamount) AS total_excl_tax\nFROM sales.invoices i\nJOIN sales.customers c ON i.customerid = c.customerid\nJOIN sales.invoicelines il ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2\nGROUP BY c.customerid, c.customername\nORDER BY total_excl_tax DESC\nLIMIT 20",
+      "parameters": [
+        "start_date",
+        "end_date"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "First invoice date included in the period (inclusive).",
+            "title": "Start date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Invoices dated on or after this date are excluded (exclusive upper bound).",
+            "title": "End date (exclusive)"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "customerid": {
+                  "type": "integer",
+                  "description": "Customer ID"
+                },
+                "customername": {
+                  "type": "string",
+                  "description": "Customer name"
+                },
+                "total_excl_tax": {
+                  "type": "string",
+                  "format": "decimal",
+                  "description": "Total invoiced sales excluding tax for the period"
+                }
+              },
+              "required": [
+                "customerid",
+                "customername",
+                "total_excl_tax"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rows",
+          "truncated"
+        ],
+        "additionalProperties": false
+      },
+      "defaults": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "limits": {
+        "max_rows": 500,
+        "timeout_ms": 5000
+      },
+      "assumptions": [
+        "Sales excluding tax are calculated per invoice line as the extended price minus the tax amount, then summed per customer.",
+        "The period includes invoices dated on or after the start date and before the end date (the end date itself is excluded).",
+        "Only the top 20 customers are returned; customers with no invoices in the period do not appear.",
+        "Sales are attributed to the customer recorded on the invoice."
+      ],
+      "provenance": {
+        "ontology_question": "What are the top 20 customers by invoiced sales excluding tax, for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per customer with the customer ID, customer name, and total invoiced sales excluding tax, sorted from highest to lowest sales.",
+        "original_sql": "SELECT c.customerid, c.customername, SUM(il.extendedprice - il.taxamount) AS total_excl_tax\nFROM sales.invoices i\nJOIN sales.customers c ON i.customerid = c.customerid\nJOIN sales.invoicelines il ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY c.customerid, c.customername\nORDER BY total_excl_tax DESC\nLIMIT 20",
+        "original_parameters": {},
+        "target_db": "wideworldimporters",
+        "validation_evidence_id": null
+      }
+    },
+    {
+      "id": "customer_monthly_sales",
+      "dataset_id": "wwi",
+      "title": "Monthly invoiced sales for a customer (excluding tax)",
+      "description": "Shows one customer's invoiced sales, excluding tax, for each calendar month within the chosen date range.",
+      "sql": "SELECT (date_trunc('month', i.invoicedate))::date AS month,\n       SUM(il.extendedprice - il.taxamount) AS sales_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON il.invoiceid = i.invoiceid\nWHERE i.customerid = $1\n  AND i.invoicedate >= $2\n  AND i.invoicedate < $3\nGROUP BY (date_trunc('month', i.invoicedate))::date\nORDER BY month",
+      "parameters": [
+        "customer_id",
+        "start_date",
+        "end_date"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "type": "integer",
+            "description": "The customer whose invoiced sales are shown.",
+            "title": "Customer ID"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "First invoice date included (inclusive).",
+            "title": "Start date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Invoices dated on or after this date are excluded (exclusive).",
+            "title": "End date"
+          }
+        },
+        "required": [
+          "customer_id",
+          "start_date",
+          "end_date"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "First day of the calendar month."
+                },
+                "sales_excluding_tax": {
+                  "type": "string",
+                  "format": "decimal",
+                  "description": "Invoiced sales for the month, excluding tax."
+                }
+              },
+              "required": [
+                "month",
+                "sales_excluding_tax"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rows",
+          "truncated"
+        ],
+        "additionalProperties": false
+      },
+      "defaults": {
+        "customer_id": 996,
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "limits": {
+        "max_rows": 500,
+        "timeout_ms": 5000
+      },
+      "assumptions": [
+        "Sales are calculated from invoice lines as the extended price minus the tax amount, so tax is excluded.",
+        "Months are based on the invoice date.",
+        "The end date is exclusive: invoices dated on the end date are not included.",
+        "Months with no invoices for the customer are not shown."
+      ],
+      "provenance": {
+        "ontology_question": "For the customer with customer ID 996, what are the invoiced sales excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01, for each calendar month, with the month's first day as a date? Return one row per month, sorted by month.",
+        "original_sql": "SELECT (date_trunc('month', i.invoicedate))::date AS month,\n       SUM(il.extendedprice - il.taxamount) AS sales_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON il.invoiceid = i.invoiceid\nWHERE i.customerid = 996\n  AND i.invoicedate >= '2015-01-01'\n  AND i.invoicedate < '2016-01-01'\nGROUP BY (date_trunc('month', i.invoicedate))::date\nORDER BY month",
+        "original_parameters": {},
+        "target_db": "wideworldimporters",
+        "validation_evidence_id": null
+      }
+    },
+    {
+      "id": "customer_invoices",
+      "dataset_id": "wwi",
+      "title": "Customer invoices in a date range",
+      "description": "Lists each invoice for the selected customer within the chosen date range, with its date and amount excluding tax, sorted by invoice date.",
+      "sql": "SELECT i.invoiceid, i.invoicedate, SUM(il.extendedprice - il.taxamount) AS amount_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON il.invoiceid = i.invoiceid\nWHERE i.customerid = $1\n  AND i.invoicedate >= $2\n  AND i.invoicedate < $3\nGROUP BY i.invoiceid, i.invoicedate\nORDER BY i.invoicedate",
+      "parameters": [
+        "customer_id",
+        "start_date",
+        "end_date"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "type": "integer",
+            "description": "The customer whose invoices are listed.",
+            "title": "Customer ID"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "First invoice date included (inclusive).",
+            "title": "Start date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Invoices dated on or after this date are excluded.",
+            "title": "End date (exclusive)"
+          }
+        },
+        "required": [
+          "customer_id",
+          "start_date",
+          "end_date"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "invoiceid": {
+                  "type": "integer",
+                  "description": "Invoice ID"
+                },
+                "invoicedate": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Invoice date"
+                },
+                "amount_excluding_tax": {
+                  "type": "string",
+                  "format": "decimal",
+                  "description": "Invoice amount excluding tax"
+                }
+              },
+              "required": [
+                "invoiceid",
+                "invoicedate",
+                "amount_excluding_tax"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rows",
+          "truncated"
+        ],
+        "additionalProperties": false
+      },
+      "defaults": {
+        "customer_id": 996,
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "limits": {
+        "max_rows": 500,
+        "timeout_ms": 5000
+      },
+      "assumptions": [
+        "Invoice amount is the sum of invoice line extended prices minus their tax amounts, so it excludes tax.",
+        "The end date is exclusive: invoices on that date are not included.",
+        "Invoices without any invoice lines are not shown."
+      ],
+      "provenance": {
+        "ontology_question": "List the invoices for the customer with customer ID 996 for invoices dated from 2015-01-01 up to but not including 2016-01-01. Return one row per invoice with the invoice ID, the invoice date, and the invoice amount as invoiced sales excluding tax, sorted by invoice date.",
+        "original_sql": "SELECT i.invoiceid, i.invoicedate, SUM(il.extendedprice - il.taxamount) AS amount_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON il.invoiceid = i.invoiceid\nWHERE i.customerid = 996\n  AND i.invoicedate >= '2015-01-01'\n  AND i.invoicedate < '2016-01-01'\nGROUP BY i.invoiceid, i.invoicedate\nORDER BY i.invoicedate",
+        "original_parameters": {},
+        "target_db": "wideworldimporters",
+        "validation_evidence_id": null
+      }
+    }
+  ],
+  "openui_versions": {
+    "@openuidev/lang-core": "1.3.0",
+    "@openuidev/react-lang": "1.3.0",
+    "@openuidev/react-ui": "0.20.3"
+  },
+  "validation": {
+    "ok": true,
+    "warnings": [],
+    "unchecked": [
+      {
+        "statementId": "colView",
+        "expr": "@Set($customerId, r.customerid)",
+        "reason": "value flows into a Query argument (integer, integer); checked at runtime by the tool provider and the server"
+      }
+    ]
+  },
+  "build_id": "build-89635d1dc3ad"
+}
