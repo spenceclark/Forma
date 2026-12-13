@@ -88,7 +88,8 @@ The lever has to *state* the metric. A better description of a column is not eno
 AO's events never carry the descriptions it retrieved, so whether the baseline failures
 came from retrieval or from the model ignoring the description can't be told.
 
-The builder now does both. For each planned question it reads AO's coverage
+The builder now does both, although the two levers were never measured together. For
+each planned question it reads AO's coverage
 candidates, keeps the certified SqlAttributes, and passes their definitions as
 evidence. Discovery itself names no metric. In the first app's build it found "Amount
 Excluding Tax" for all three questions on its own.
@@ -154,7 +155,7 @@ dates in business language, got range-shaped SQL back.
 
 **Admission.** Every check runs on the parse tree of the exact text that will execute.
 The parser is pglast (libpg_query), PostgreSQL's own grammar. It was chosen over
-SQLGlot, which accepted psycopg's `%(x)s` as valid SQL. The checks, in order:
+SQLGlot, which accepted psycopg's `%(x)s` as valid SQL. The checks:
 
 1. **One statement**, a `SELECT`.
 2. **A whole-tree allowlist.**
@@ -172,7 +173,8 @@ SQLGlot, which accepted psycopg's `%(x)s` as valid SQL. The checks, in order:
    names have to tell the truth.
 5. **Postgres type inference.** `PREPARE` and `DESCRIBE` return the server's type for
    each `$n`, which must fit the declared type. Nothing is executed.
-6. **Defaults equal the replaced literals.**
+6. **Counts and defaults.** Declared parameters equal the placeholders, and their
+   defaults equal the replaced literals.
 7. **Row equality.** At its defaults, the candidate must return exactly the rows AO's
    original returns, compared as multisets.
 8. **Output columns and value types match the declaration.**
@@ -210,8 +212,8 @@ The runtime treats every stored query as untrusted, even though it was admitted:
   version used a client cursor, which honoured the cap but transferred everything:
   228k rows to return 7. The test is now a 52-billion-row cross join with a cap of 7.
 - **Closed, strict inputs.** No coercion: `"437"` is not an integer. `"2015-05-01' OR
-  1=1 --"` is not a date. A body carrying `sql`, `query` or `app_id` is a 422, and
-  another app's query id is a 404.
+  1=1 --"` is not a date. A body carrying `sql`, `conninfo` or `definition`, or `sql`
+  inside `params`, is a 422. Another app's query id is a 404.
 - **A concurrency limit and a run log.**
 
 **One documented weakness.** The role can itself run `SET statement_timeout = 0`, so its
@@ -368,8 +370,9 @@ It never reads them back. The prompt embeds the build's own contracts, so it dif
 between builds, and a read would only come from a UI repair, which no build needed. At
 the current repair rate the cache write adds about $0.02 a build and buys nothing.
 
-The certified SqlAttribute also has a cost. Median AO latency per ask rose from 27 s to
-43 s, at build time only.
+The certified SqlAttribute may also have a cost. Median AO latency per ask was 43 s
+with it against 27 s without, at build time only, though at 20 asks per condition that
+difference is not significant.
 
 For comparison, AO's own chat UI takes a new agent run for every new date range: 20 to
 60 s in the UI, and 14 to 102 s per question over REST. Each run is a fresh chance of

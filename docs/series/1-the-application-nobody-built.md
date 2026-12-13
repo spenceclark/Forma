@@ -43,11 +43,12 @@ database and it builds an *ontology*: a map of the business concepts in it. It r
 what each table and column means, in plain language written by a model, and how the
 tables relate. You can then ask it a question in English. It answers with an
 explanation, the SQL it ran, and sample rows. The hard part of reporting, knowing which
-of 30 tables and 300 columns mean "sales", is what it automates.
+of this database's 49 tables and 547 columns mean "sales", is what it automates.
 
 **Generating the interface: OpenUI.** OpenUI is a compact language for describing user
 interfaces, with a standard library of components: tables, charts, date pickers,
-buttons. A model can write it far more reliably than raw web code. What matters is that
+buttons. A model writes a short program in it, and a standard renderer draws it. What
+matters is that
 OpenUI programs can *query data and react*: a date picker can feed a query, and the
 query re-runs when the date changes. That makes them small applications, not pictures
 of charts or decorated chatbot replies.
@@ -158,15 +159,18 @@ The figures here are from the second run.
 | Ontology calls | 0 |
 | Query results equal to independently written SQL | 42 of 42 |
 | Browser checks | 139 passed, 0 failed (6 known cosmetic limits of the older app) |
-| Click to screen updated (median) | 169 ms |
+| Click to screen updated, within a page (median) | 169 ms |
+| Full page loads | 345 to 533 ms |
 
-I also changed the underlying data while the AI was off. The app showed the new figures
-on Refresh. That is the point of saving *queries* rather than *answers*.
+In an earlier run, also with the ontology stopped and no model keys, I changed the
+underlying data from outside the app. The dashboard showed the new figures on Refresh. That is the point of saving *queries* rather than *answers*.
 
 ## The numbers
 
-After building the two apps, I froze both requests and the success criteria and ran each
-request three more times, back to back, without changing anything.
+Each request had been written down before its first build and never changed. After
+the two apps were saved, I also fixed the success criteria, the reference SQL and the
+evaluator in advance, then built each request three more times, back to back, without
+changing anything.
 
 | | Result |
 |---|---|
@@ -205,8 +209,8 @@ This only worked with help, and the conditions matter as much as the result.
 - **The blocking was process-level.** The guard was inside the server, not a firewall.
 - **It is not production software.** The apps are read-only and tightly bounded, but
   there are no user accounts, roles or tenants.
-- **There is still code.** About 1,600 lines of generic browser code and 1,400 lines of
-  generic runtime. None of it is specific to an app.
+- **There is still code.** About 1,600 lines of generic browser code, 1,400 lines of
+  generic runtime and 2,500 lines of builder. None of it is specific to an app.
 
 ## What does this mean for business software?
 
