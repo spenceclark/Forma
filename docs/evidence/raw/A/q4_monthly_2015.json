@@ -1,0 +1,110 @@
+{
+  "id": "q4_monthly_2015",
+  "question": "Show monthly invoiced sales excluding tax for 2015.",
+  "ao": {
+    "question": "Show monthly invoiced sales excluding tax for 2015.",
+    "target_db": null,
+    "answer": {
+      "response": "This query returns the total invoiced sales amount excluding tax for each month in 2015. It joins the customer transactions table with the invoices table on invoice ID, filters invoices issued in 2015, aggregates the amount‑excluding‑tax by month, and orders the results chronologically.",
+      "sql_code": "WITH monthly AS (\n    SELECT DATE_TRUNC('month', i.invoicedate) AS month,\n           c.amountexcludingtax\n    FROM sales.customertransactions c\n    JOIN sales.invoices i ON c.invoiceid = i.invoiceid\n    WHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\n)\nSELECT month, SUM(amountexcludingtax) AS total_excl_tax\nFROM monthly\nGROUP BY month\nORDER BY month",
+      "sql_response_from_db": [
+        "[{\"month\":\"2015-01-01T00:00:00.000Z\",\"total_excl_tax\":4401699.25},{\"month\":\"2015-02-01T00:00:00.000Z\",\"total_excl_tax\":4195319.25},{\"month\":\"2015-03-01T00:00:00.000Z\",\"total_excl_tax\":4528131.65},{\"month\":\"2015-04-01T00:00:00.000Z\",\"total_excl_tax\":5073264.75},{\"month\":\"2015-05-01T00:00:00.000Z\",\"total_excl_tax\":4480730.55},{\"month\":\"2015-06-01T00:00:00.000Z\",\"total_excl_tax\":4515840.45},{\"month\":\"2015-07-01T00:00:00.000Z\",\"total_excl_tax\":5155672.0},{\"month\":\"2015-08-01T00:00:00.000Z\",\"total_excl_tax\":3938163.4},{\"month\":\"2015-09-01T00:00:00.000Z\",\"total_excl_tax\":4662600.0},{\"month\":\"2015-10-01T00:00:00.000Z\",\"total_excl_tax\":4492049.4},{\"month\":\"2015-11-01T00:00:00.000Z\",\"total_excl_tax\":4089208.5},{\"month\":\"2015-12-01T00:00:00.000Z\",\"total_excl_tax\":4458811.25}]"
+      ],
+      "thoughts": "- Searching the data and writing SQL: Looking up the catalog: invoiced sales excluding tax 2015\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Looking up the catalog: everything\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Looking up the catalog: Invoice\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Searching for: amount excluding tax 2015\n- Searching the data and writing SQL: Searching for: Amount Excluding Tax\n- Searching the data and writing SQL: Submitting the final query.\n- Searching the data and writing SQL: Searching for: \n- Searching the data and writing SQL: Searching for: tables\n- Searching the data and writing SQL: Searching for: customertransactions\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+      "sql_columns": [],
+      "custom_analyses_used": [],
+      "sql_is_snapshot": false
+    },
+    "error": null,
+    "sql_events": [
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "WITH monthly AS (\n    SELECT DATE_TRUNC('month', i.invoicedate) AS month,\n           c.amountexcludingtax\n    FROM sales.customertransactions c\n    JOIN sales.invoices i ON c.invoiceid = i.invoiceid\n    WHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\n)\nSELECT month, SUM(amountexcludingtax) AS total_excl_tax\nFROM monthly\nGROUP BY month\nORDER BY month"
+      }
+    ],
+    "raw_events": [
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "react_sql_agent",
+        "thought": null,
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "react_sql_agent",
+        "thought": "Submitting the final query.",
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "WITH monthly AS (\n    SELECT DATE_TRUNC('month', i.invoicedate) AS month,\n           c.amountexcludingtax\n    FROM sales.customertransactions c\n    JOIN sales.invoices i ON c.invoiceid = i.invoiceid\n    WHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\n)\nSELECT month, SUM(amountexcludingtax) AS total_excl_tax\nFROM monthly\nGROUP BY month\nORDER BY month"
+      },
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "result",
+        "answer": {
+          "response": "This query returns the total invoiced sales amount excluding tax for each month in 2015. It joins the customer transactions table with the invoices table on invoice ID, filters invoices issued in 2015, aggregates the amount‑excluding‑tax by month, and orders the results chronologically.",
+          "sql_code": "WITH monthly AS (\n    SELECT DATE_TRUNC('month', i.invoicedate) AS month,\n           c.amountexcludingtax\n    FROM sales.customertransactions c\n    JOIN sales.invoices i ON c.invoiceid = i.invoiceid\n    WHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\n)\nSELECT month, SUM(amountexcludingtax) AS total_excl_tax\nFROM monthly\nGROUP BY month\nORDER BY month",
+          "sql_columns": [],
+          "custom_analyses_used": [],
+          "sql_response_from_db": [
+            "[{\"month\":\"2015-01-01T00:00:00.000Z\",\"total_excl_tax\":4401699.25},{\"month\":\"2015-02-01T00:00:00.000Z\",\"total_excl_tax\":4195319.25},{\"month\":\"2015-03-01T00:00:00.000Z\",\"total_excl_tax\":4528131.65},{\"month\":\"2015-04-01T00:00:00.000Z\",\"total_excl_tax\":5073264.75},{\"month\":\"2015-05-01T00:00:00.000Z\",\"total_excl_tax\":4480730.55},{\"month\":\"2015-06-01T00:00:00.000Z\",\"total_excl_tax\":4515840.45},{\"month\":\"2015-07-01T00:00:00.000Z\",\"total_excl_tax\":5155672.0},{\"month\":\"2015-08-01T00:00:00.000Z\",\"total_excl_tax\":3938163.4},{\"month\":\"2015-09-01T00:00:00.000Z\",\"total_excl_tax\":4662600.0},{\"month\":\"2015-10-01T00:00:00.000Z\",\"total_excl_tax\":4492049.4},{\"month\":\"2015-11-01T00:00:00.000Z\",\"total_excl_tax\":4089208.5},{\"month\":\"2015-12-01T00:00:00.000Z\",\"total_excl_tax\":4458811.25}]"
+          ],
+          "sql_is_snapshot": false,
+          "thoughts": "- Searching the data and writing SQL: Looking up the catalog: invoiced sales excluding tax 2015\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Looking up the catalog: everything\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Looking up the catalog: Invoice\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Searching for: amount excluding tax 2015\n- Searching the data and writing SQL: Searching for: Amount Excluding Tax\n- Searching the data and writing SQL: Submitting the final query.\n- Searching the data and writing SQL: Searching for: \n- Searching the data and writing SQL: Searching for: tables\n- Searching the data and writing SQL: Searching for: customertransactions\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+        },
+        "target_db": "wideworldimporters"
+      }
+    ],
+    "elapsed_s": 62.18,
+    "status": "answered"
+  },
+  "execution": {
+    "ok": true,
+    "error": null,
+    "columns": [
+      "month",
+      "total_excl_tax"
+    ],
+    "row_count": 12,
+    "elapsed_ms": 49.51059998711571
+  },
+  "comparisons": [
+    {
+      "reference": "ex_tax_by_month_date",
+      "exact": true,
+      "rounded_2dp": true,
+      "reference_rows": 12
+    },
+    {
+      "reference": "ex_tax_by_month_int",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 12
+    },
+    {
+      "reference": "qty_x_unitprice_by_month_int",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 12
+    }
+  ],
+  "verdict": "matches ex_tax_by_month_date"
+}

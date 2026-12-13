@@ -1,0 +1,36 @@
+# Forma's own infrastructure. Auto Ontology runs from its own upstream Compose
+# file in vendor/auto-ontology and is not defined here.
+#
+# Run from the repo root:
+#   docker compose --env-file .env -f infra/compose.yaml up -d
+
+name: forma
+
+services:
+  # Business data (Wide World Importers). Kept separate from Auto Ontology's
+  # catalog database; each consumer gets its own role (infra/seed/roles.py).
+  wwi-db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${WWI_DB_ADMIN_PASSWORD:?set WWI_DB_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: postgres
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - max_connections=50
+    ports:
+      - "${WWI_DB_PORT:-5433}:5432"
+    volumes:
+      - wwi_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  wwi_data:

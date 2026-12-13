@@ -1,0 +1,49 @@
+[project]
+name = "forma"
+version = "0.1.0"
+description = "The Application Nobody Built: generated read-only business apps that run without AI"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "httpx>=0.28",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "uvicorn>=0.34",
+]
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.29",
+    "pytest>=8.3",
+    "ruff>=0.11",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/forma"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["backend", "tests", "scripts", "infra"]
+extend-exclude = ["vendor", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "ANN", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
+
+[tool.basedpyright]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+include = ["backend", "tests", "scripts", "infra"]
+exclude = ["vendor", "frontend", "**/node_modules", "**/__pycache__"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,52 @@
+{
+  "description": "Spike A baseline questions. Each reference is independent SQL written from the fixture profile, not from Auto Ontology output. Where the business term is ambiguous, several interpretations are listed and a match against any of them is recorded by name.",
+  "questions": [
+    {
+      "id": "q1_total_2015",
+      "kind": "simple aggregate",
+      "question": "What were total invoiced sales excluding tax in calendar year 2015?",
+      "references": {
+        "ex_tax": "select sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= date '2015-01-01' and i.invoicedate < date '2016-01-01'",
+        "incl_tax": "select sum(il.extendedprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= date '2015-01-01' and i.invoicedate < date '2016-01-01'",
+        "qty_x_unitprice": "select sum(il.quantity * il.unitprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= date '2015-01-01' and i.invoicedate < date '2016-01-01'"
+      }
+    },
+    {
+      "id": "q2_by_stock_group_2015",
+      "kind": "relational (many-to-many trap)",
+      "question": "What were total invoiced sales excluding tax by stock group in 2015?",
+      "references": {
+        "ex_tax_per_group": "select sg.stockgroupname, sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid join warehouse.stockitemstockgroups sisg on sisg.stockitemid = il.stockitemid join warehouse.stockgroups sg on sg.stockgroupid = sisg.stockgroupid where i.invoicedate >= date '2015-01-01' and i.invoicedate < date '2016-01-01' group by sg.stockgroupname",
+        "qty_x_unitprice_per_group": "select sg.stockgroupname, sum(il.quantity * il.unitprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid join warehouse.stockitemstockgroups sisg on sisg.stockitemid = il.stockitemid join warehouse.stockgroups sg on sg.stockgroupid = sisg.stockgroupid where i.invoicedate >= date '2015-01-01' and i.invoicedate < date '2016-01-01' group by sg.stockgroupname"
+      }
+    },
+    {
+      "id": "q3_customer_invoices_may_2015",
+      "kind": "explicit date + customer constraint",
+      "question": "List the invoices for customer Wingtip Toys (Cadogan, PA) in May 2015 with invoice ID, invoice date and invoice total excluding tax.",
+      "references": {
+        "ex_tax": "select i.invoiceid, i.invoicedate, sum(il.extendedprice - il.taxamount) from sales.invoices i join sales.customers c on c.customerid = i.customerid join sales.invoicelines il on il.invoiceid = i.invoiceid where c.customername = 'Wingtip Toys (Cadogan, PA)' and i.invoicedate >= date '2015-05-01' and i.invoicedate < date '2015-06-01' group by i.invoiceid, i.invoicedate",
+        "incl_tax": "select i.invoiceid, i.invoicedate, sum(il.extendedprice) from sales.invoices i join sales.customers c on c.customerid = i.customerid join sales.invoicelines il on il.invoiceid = i.invoiceid where c.customername = 'Wingtip Toys (Cadogan, PA)' and i.invoicedate >= date '2015-05-01' and i.invoicedate < date '2015-06-01' group by i.invoiceid, i.invoicedate",
+        "qty_x_unitprice": "select i.invoiceid, i.invoicedate, sum(il.quantity * il.unitprice) from sales.invoices i join sales.customers c on c.customerid = i.customerid join sales.invoicelines il on il.invoiceid = i.invoiceid where c.customername = 'Wingtip Toys (Cadogan, PA)' and i.invoicedate >= date '2015-05-01' and i.invoicedate < date '2015-06-01' group by i.invoiceid, i.invoicedate"
+      }
+    },
+    {
+      "id": "q4_monthly_2015",
+      "kind": "time series (dashboard shape)",
+      "question": "Show monthly invoiced sales excluding tax for 2015.",
+      "references": {
+        "ex_tax_by_month_date": "select date_trunc('month', i.invoicedate)::date, sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= date '2015-01-01' and i.invoicedate < date '2016-01-01' group by 1",
+        "ex_tax_by_month_int": "select extract(month from i.invoicedate)::int, sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= date '2015-01-01' and i.invoicedate < date '2016-01-01' group by 1",
+        "qty_x_unitprice_by_month_int": "select extract(month from i.invoicedate)::int, sum(il.quantity * il.unitprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= date '2015-01-01' and i.invoicedate < date '2016-01-01' group by 1"
+      }
+    },
+    {
+      "id": "q5_gold37_top_customers",
+      "kind": "Eval gold question 37",
+      "question": "What are the top 100 customers based on the highest cumulative transaction amounts?",
+      "references": {
+        "gold": "select c.customerid, c.customername, sum(ct.transactionamount) as total_transactions from sales.customers c join sales.customertransactions ct on c.customerid = ct.customerid group by c.customerid, c.customername order by total_transactions desc limit 100"
+      }
+    }
+  ]
+}
