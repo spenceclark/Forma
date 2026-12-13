@@ -16,7 +16,8 @@
   - 139 of 145 browser checks passed and 0 failed. The other 6 are known limitations
     of the Spike D bundle's KPI.
   - All 42 query responses equal the reference SQL.
-  - There were 0 model calls, 0 ontology calls and 0 outbound attempts.
+  - There were 0 model calls, 0 ontology calls and 0 outbound attempts seen by the
+    in-process guard.
   - This is the second run. After the first, the guard turned out to miss one asyncio
     path, which is now fixed (see "Kill-switch runtime run").
 

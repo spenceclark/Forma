@@ -82,13 +82,13 @@ npm run build                        # frontend/dist, served by the API
 docker compose --env-file .env -f infra/compose.yaml up -d      # wwi-db on port 5433
 git clone -c core.autocrlf=false https://github.com/NVIDIA/auto-ontology-eval vendor/auto-ontology-eval
 git -C vendor/auto-ontology-eval checkout 10bfb9acfd356bbcbd673d4545c388b6767fc169
-PYTHONUTF8=1 uv run --with python-dotenv python vendor/auto-ontology-eval/scripts/seed/seed_wwi.py \
-  --database-name wideworldimporters --drop                     # PYTHONUTF8: Windows codepage issue
+set -a && . ./.env && set +a                                    # bash: load .env into this shell
+export PYTHONUTF8=1 POSTGRES_HOST=localhost POSTGRES_PORT=$WWI_DB_PORT POSTGRES_USER=postgres \
+  POSTGRES_PASSWORD=$WWI_DB_ADMIN_PASSWORD POSTGRES_DATABASE=postgres   # PYTHONUTF8: Windows codepage issue
+uv run --with python-dotenv python vendor/auto-ontology-eval/scripts/seed/seed_wwi.py \
+  --database-name wideworldimporters --drop                     # about 20 s
 uv run python infra/seed/roles.py                               # read-only roles ao_reader and forma_runtime
 ```
-
-The seed's connection settings come from the environment, as set out in the Eval
-repository's README and in [A-auto-ontology.md](docs/evidence/A-auto-ontology.md).
 
 **5. Auto Ontology** (builder mode only; about 1.2 GB of memory at peak).
 
@@ -103,8 +103,8 @@ Then:
 
 - Sign in to the AO UI and mint an API token (user menu → API Tokens). Put it in `.env`
   as `AO_API_TOKEN`.
-- Start semantic compilation and wait for it: `uv run python scripts/ao_compile.py`.
-  This took 404 s here.
+- Run `uv run python scripts/ao_compile.py`. It enables semantic compilation, which
+  starts a run, and polls until the run finishes. This took 404 s here.
 
 **6. The two ontology changes behind "assisted" generation.** Both were made by hand, on
 approval, through AO's public API. Neither is scripted.
@@ -154,14 +154,15 @@ uv run ruff check && uv run basedpyright
   `vendor/auto-ontology`. Then:
 
   ```sh
+  # Each command runs from the repo root.
   # Removes credentials from the environment, installs the outbound-connection guard,
   # checks that six outbound attempts are refused, then starts the runtime-only server.
   FORMA_RUNTIME_LOG=var/f_run/runtime_log.jsonl uv run python scripts/runtime_offline.py \
     --port 8111 --static frontend/dist --egress-log var/f_run/egress.jsonl
   # In a second shell: the 20 steps, comparing screen and responses.
-  cd tests/browser && FORMA_URL=http://127.0.0.1:8111 FORMA_TAG=killswitch node phase-f.e2e.mjs run20
+  (cd tests/browser && FORMA_URL=http://127.0.0.1:8111 FORMA_TAG=killswitch node phase-f.e2e.mjs run20)
   # Every captured response against the reference SQL.
-  cd scripts && uv run python check_captured_runs.py ../tests/browser/artifacts/phase-f/killswitch/report.json
+  (cd scripts && uv run python check_captured_runs.py ../tests/browser/artifacts/phase-f/killswitch/report.json)
   ```
 
   Results and method are in [F-evals.md](docs/evidence/F-evals.md).
@@ -179,7 +180,8 @@ uv run ruff check && uv run basedpyright
   every AO answer and its SQL, every check, every Claude call with token counts, and the
   generated program.
 - The traces were checked for secrets and local paths before commit:
-  - a scan against every value in the local `.env`, over the whole git history;
+  - a scan over the whole git history for every value of eight or more characters in
+    the local `.env` (the two shorter values are port numbers);
   - a case-insensitive search for user paths and names.
 
 ## Licences and attribution

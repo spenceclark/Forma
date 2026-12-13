@@ -10,7 +10,9 @@ This was typed into a form:
 > range. When I pick a customer, show that customer's monthly sales and their invoices
 > in the range, with each invoice's date and amount.
 
-About four and a half minutes later there was an app. It has:
+On the third attempt, after two failed builds had each forced a change to the builder
+(more on both below), that build took about four and a half minutes and produced an
+app. It has:
 
 - a date range;
 - a paged top-20 table with a View button on each row;
@@ -21,8 +23,8 @@ Nobody wrote its SQL or its interface. It was saved to a library.
 
 ![The Create screen after build 3: five stages passed, and a live preview with Save enabled](evidence/raw/E/screens/3-create-build3-preview.jpg)
 
-Then the ontology service was stopped. The model keys were removed from the process.
-An outbound-connection guard was installed and checked: six deliberate connection
+Then the ontology service was stopped. Model and ontology credentials were cleared from
+the server's environment. An outbound-connection guard was installed and checked: six deliberate connection
 attempts, to the model API and to a public IP, all had to be refused before the server
 would start. The saved app was then driven through a scripted 20-step session together
 with a second generated app, a sales dashboard. The session changed dates through the
@@ -34,7 +36,7 @@ calendar, paged, selected customers, refreshed and reloaded.
 | Query responses equal to independent reference SQL | 42 of 42 |
 | Model calls | 0 |
 | Ontology calls | 0 |
-| Outbound connection attempts during the run | 0 |
+| Outbound connection attempts seen by the in-process guard during the run | 0 |
 | Server time per query (median, p95) | 70 ms, 135 ms |
 | Click to last query response, in-page steps (median, max) | 132 ms, 251 ms |
 
@@ -130,9 +132,10 @@ attempted.
 to prove it instead.
 
 - **AO** was stopped (`docker compose stop`). Its port refused connections.
-- **Model credentials** were removed from the server process's environment. The keys
-  stayed in `.env` beside the process, which the runtime's settings class does not read
-  them from.
+- **Credentials:** the launcher cleared every model and ontology credential variable from
+  the server's environment. Only two stray provider variables had been set, and both
+  were removed. The real keys stay in `.env` next to the process. The runtime's
+  settings read only the database connection fields from that file.
 - **Imports:** `--runtime-only` refuses to start if the builder package or the Anthropic
   SDK has been imported.
 - **Outbound connections** were blocked inside the process. A Python audit hook refuses
@@ -194,7 +197,9 @@ ontology:
 - the corrected Extended Price description;
 - the certified "Amount Excluding Tax" SqlAttribute.
 
-Both were made by hand, once, and neither was made for a particular request.
+Both were made by hand, once, and neither was made for a particular request. Both apps
+then asked for exactly the metric that had been certified. A request for a metric
+nobody had certified would start from the 4-in-20 baseline.
 
 **2. Agreement is not correctness without a lever.** On the corrected description alone,
 four of five asks for sales by stock group agreed on the wrong, tax-inclusive figure. A
@@ -283,8 +288,9 @@ AO's own chat UI is the natural comparison, and it is not like for like.
 - **AO's chat UI:**
   - gives prose, SQL, a static chart, and a CSV export;
   - has no date control, parameter, refresh or drill-down;
-  - takes a new 14 to 102 s agent run, with a new chance of the extended-price mistake,
-    for every new date range.
+  - takes a new agent run for every new date range: 20 to 60 s in the UI, and 14 to
+    102 s per question over REST. Each run is a new chance of the extended-price
+    mistake.
 - **The generated app:**
   - asks AO nine times at build time;
   - after that, changes its date range in about 0.1 to 0.25 s, against current data;
@@ -317,12 +323,13 @@ project does for this use:
 - re-executing SQL instead of trusting AO's rows, which carry money as floats and dates
   as UTC timestamps.
 
-Four OpenUI defects needed workarounds:
+Four OpenUI defects turned up. Three needed workarounds:
 
 - a store bug that breaks the date picker after the first pick;
-- a stale error banner;
 - failed queries that are invisible by default;
 - dev mode loading the devtools from a CDN.
+
+The fourth, an error banner that can go stale, was left alone: Retry clears it.
 
 None of it is specific to sales or customers.
 
@@ -331,6 +338,12 @@ None of it is specific to sales or customers.
 - two ontology changes, the first taking about 10 minutes;
 - two pipeline fixes found by failed builds (re-reading coverage, and always passing the
   selection);
+- two planner-prompt changes:
+  - the date template made domain-neutral after app 1;
+  - master-detail queries told to list the selection among their controls, with the
+    selection fix;
+- the `@FormatMoney` and `@FormatNumber` functions, added after app 1 showed
+  unformatted money;
 - one sign-in to mint the AO token;
 - Windows workarounds for the seed and the vendor clones.
 
