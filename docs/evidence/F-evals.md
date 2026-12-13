@@ -156,10 +156,13 @@ and buys nothing at the current repair rate. It was left alone during the series
 - **What the guard does not cover:** it is process-level, not a firewall, and an OS
   firewall rule would need your approval. libpq, the database driver, opens its sockets
   in C, outside the hook and the wrapper. `scripts/f_sample_connections.ps1` sampled the
-  process's TCP connections as a coarse spot check: 97 samples over the run, about one a
-  second. Database connections last about 50 ms, so it saw only 2 of the 42. Every
-  remote address it saw was loopback: browser clients on `127.0.0.1`, and the database
-  on `::1:5433`.
+  process's TCP connections as a coarse spot check.
+  - It took 97 samples in 81 s, about 1.2 a second, because each lookup takes most of
+    its 200 ms-plus interval. The sampler ran until the server stopped.
+  - About 30 of those samples fell within the 25 s in which the 42 queries ran.
+  - Database connections last about 50 ms, so it saw only 2 of the 42.
+  - Every remote address it saw was loopback: browser clients on `127.0.0.1`, and the
+    database on `::1:5433`.
 
 **The 20 steps.**
 
