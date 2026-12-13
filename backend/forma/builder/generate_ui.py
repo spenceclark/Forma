@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -37,8 +38,27 @@ EXTRA_RULES = [
     "exactly the initial value given for that input.",
     "Use every listed tool at least once. Show a short CardHeader title and subtitle "
     "that state what the figures are (for example whether amounts exclude tax).",
+    'Show amounts with @FormatMoney(value, "USD") and counts or quantities with '
+    '@FormatNumber(value, decimals). Never build money text by hand (no "$" + ...): a '
+    'total over an empty range is null and these functions show it as "No data".',
+    "Selections: when an input is listed under selections, keep it in one $variable that "
+    "starts at exactly the given initial id, and let the user change it from the from_query "
+    'table with a button column: Col("", @Each(rows, "r", Button("View", '
+    '@Set($var, r.<from_column>), "tertiary", "normal", "small")), "action"). '
+    "Show which item is selected (its name, looked up with @Filter on the from_query rows) "
+    "above the detail parts.",
     "Output only the program: no prose and no code fences.",
 ]
+
+
+class Selection(BaseModel):
+    """A detail query input chosen from a master query's rows (master-detail)."""
+
+    query_id: str
+    input: str
+    from_query: str
+    from_column: str
+    initial: Any
 
 
 class CliError(RuntimeError):
@@ -121,6 +141,8 @@ def generate_ui(
     plan_summary: dict[str, Any],
     definitions: list[QueryDefinition],
     max_repairs: int = 2,
+    selections: list[Selection] | None = None,
+    on_attempt: Callable[[int, bool, list[str]], None] | None = None,
 ) -> UiResult:
     with tempfile.TemporaryDirectory(prefix="forma-ui-") as tmp:
         tmp_dir = Path(tmp)
@@ -141,6 +163,7 @@ def generate_ui(
             "plan": plan_summary,
             "initial_values": {d.id: d.defaults for d in definitions},
             "query_assumptions": {d.id: d.assumptions for d in definitions},
+            "selections": [s.model_dump() for s in selections or []],
         }
         messages: list[anthropic.types.MessageParam] = [
             {"role": "user", "content": json.dumps(brief, indent=1)}
@@ -187,6 +210,8 @@ def generate_ui(
                 unchecked=report.get("unchecked", []),
             )
             attempts.append(attempt)
+            if on_attempt:
+                on_attempt(len(attempts), attempt.ok, attempt.errors)
             if attempt.ok:
                 return UiResult(
                     ok=True, program=program, attempts=attempts, calls=calls,

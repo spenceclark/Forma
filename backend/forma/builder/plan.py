@@ -24,6 +24,7 @@ class PlannedQuery(BaseModel):
     question: str
     controls: list[str]
     purpose: str
+    selected_from: str | None
 
 
 class AppPlan(BaseModel):
@@ -61,6 +62,12 @@ records and the date the user meant (start inclusive, end exclusive), and a mont
 series as "for each calendar month, with the month's first day as a date";
   * ask for exactly the grain the component needs (a single total, one row per \
 group, one row per month).
+  * master-detail: when a query shows details of one item the user picks from another \
+query's rows (a customer, a product), that other query must return the item's stable \
+ID as well as its name, and the detail question must contain the placeholder \
+{selected} exactly once where the concrete ID goes (for example "... for the customer \
+with customer ID {selected} ..."). Set selected_from to the other query's query_id and \
+list that query earlier. Otherwise selected_from is null and no {selected} appears.
   query_id is a unique snake_case id; controls lists the user-adjustable inputs this \
 query needs, in words (for example "date range"); purpose says which part of the \
 screen it feeds.

@@ -1,0 +1,6 @@
+{
+  "description": "Spike E app 2 (master-detail). Written before the first build and not changed afterwards; it is typed into the Create screen verbatim. Any rewording after a failed build is reported as assisted.",
+  "written_at": "2026-12-13",
+  "request": "Build me a customer explorer for invoiced sales excluding tax. Let me pick a date range, starting with calendar year 2015. List the top 20 customers by sales in that range. When I pick a customer, show that customer's monthly sales and their invoices in the range, with each invoice's date and amount.",
+  "dataset_id": "wwi"
+}

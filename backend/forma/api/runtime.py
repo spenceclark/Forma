@@ -13,7 +13,7 @@ import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import psycopg
 from fastapi import FastAPI, Request
@@ -30,6 +30,9 @@ from forma.queries.admission import AdmissionError
 from forma.queries.definition import InputError
 from forma.queries.executor import Executor
 from forma.queries.shape import ShapeError
+
+if TYPE_CHECKING:  # type only: builder modules are never loaded in runtime-only mode
+    from forma.api.builder import RunnerFactory
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -96,6 +99,7 @@ def create_app(
     settings: RuntimeSettings | None = None,
     runtime_only: bool = True,
     static_dir: Path | None = None,
+    builder_runner: RunnerFactory | None = None,
 ) -> FastAPI:
     s = settings or RuntimeSettings()
     root = REPO_ROOT
@@ -127,7 +131,7 @@ def create_app(
 
     @app.get("/api/apps")
     def list_apps() -> list[dict[str, Any]]:
-        return store.list(include_drafts=include_drafts)
+        return store.list()
 
     @app.get("/api/apps/{app_id}/bundle", response_model=None)
     def get_bundle(app_id: str) -> dict[str, Any] | JSONResponse:
@@ -179,6 +183,57 @@ def create_app(
         entry["db_ms"] = round(result.elapsed_ms, 1)
         return done(200, {"rows": result.rows, "truncated": result.truncated})
 
+    @app.get("/api/apps/{app_id}/inspect", response_model=None)
+    def inspect(app_id: str) -> dict[str, Any] | JSONResponse:
+        """Read-only provenance for the inspection drawer. SQL only outside runtime-only mode."""
+        bundle = store.get(app_id, include_drafts=include_drafts)
+        if bundle is None:
+            return _error(404, "unknown_app", f"unknown app {app_id!r}")
+        evidence = store.build_evidence(bundle.build_id) or {}
+        discoveries: dict[str, Any] = {
+            q.get("query_id"): q.get("discoveries", []) for q in evidence.get("queries", [])
+        }
+        queries: list[dict[str, Any]] = []
+        for q in bundle.queries:
+            asked = discoveries.get(q.id, [])
+            item: dict[str, Any] = {
+                **q.contract(),
+                "parameters": q.parameters,
+                "defaults": q.defaults,
+                "limits": q.limits.model_dump(),
+                "assumptions": q.assumptions,
+                "ontology_question": q.provenance.ontology_question,
+                "ontology_answers": [
+                    {
+                        "question": d.get("question"),
+                        "coverage": d.get("coverage"),
+                        "certified_definitions": d.get("evidence_attributes", []),
+                        "agreement": d.get("agreement", []),
+                    }
+                    for d in asked
+                ],
+            }
+            if not runtime_only:
+                item["sql"] = q.sql
+                item["original_sql"] = q.provenance.original_sql
+            queries.append(item)
+        return {
+            "app_id": bundle.app_id,
+            "title": bundle.title,
+            "original_request": bundle.original_request or evidence.get("request", ""),
+            "assumptions": bundle.assumptions
+            or (evidence.get("plan") or {}).get("ambiguities", []),
+            "build_id": bundle.build_id,
+            "clarification": evidence.get("clarification"),
+            "openui_versions": bundle.openui_versions,
+            "sql_shown": not runtime_only,
+            "queries": queries,
+        }
+
+    if not runtime_only:
+        from forma.api.builder import register_builder_routes
+
+        register_builder_routes(app, store, builder_runner)
     if static_dir is not None:
         app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
     return app
