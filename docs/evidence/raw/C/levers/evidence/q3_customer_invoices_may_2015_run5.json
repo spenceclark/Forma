@@ -1,0 +1,16 @@
+{
+  "condition": "evidence",
+  "question_id": "q3_customer_invoices_may_2015",
+  "run": 5,
+  "status": "answered",
+  "elapsed_s": 58.15,
+  "sql": "SELECT i.invoiceid, i.invoicedate, ct.amountexcludingtax\nFROM sales.invoices i\nJOIN sales.customertransactions ct ON ct.invoiceid = i.invoiceid\nWHERE i.customerid = 437\nAND i.invoicedate >= '2015-05-01' AND i.invoicedate <= '2015-05-31'",
+  "admitted": true,
+  "matched": [
+    "ex_tax",
+    "qty_x_unitprice"
+  ],
+  "correct": true,
+  "custom_analyses_used": [],
+  "error": null
+}

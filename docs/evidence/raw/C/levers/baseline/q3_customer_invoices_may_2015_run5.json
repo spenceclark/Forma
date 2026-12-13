@@ -1,0 +1,13 @@
+{
+  "condition": "baseline",
+  "question_id": "q3_customer_invoices_may_2015",
+  "run": 5,
+  "status": "answered",
+  "elapsed_s": 67.43,
+  "sql": "SELECT sales.invoices.invoiceid, sales.invoices.invoicedate, sales.customertransactions.amountexcludingtax AS \"invoice total excluding tax\"\nFROM sales.invoices\nJOIN sales.customertransactions ON sales.invoices.invoiceid = sales.customertransactions.invoiceid\nJOIN website.customers ON sales.invoices.customerid = website.customers.customerid\nWHERE website.customers.buyinggroupname = 'Wingtip Toys'\nAND sales.invoices.invoicedate >= '2015-05-01' AND sales.invoices.invoicedate < '2015-06-01'",
+  "admitted": true,
+  "matched": [],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}

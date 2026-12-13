@@ -1,0 +1,16 @@
+{
+  "condition": "evidence",
+  "question_id": "q1_total_2015",
+  "run": 2,
+  "status": "answered",
+  "elapsed_s": 20.83,
+  "sql": "SELECT SUM(s.extendedprice - s.taxamount) AS total_invoiced_sales_excl_tax\nFROM sales.invoicelines s\nJOIN sales.invoices i ON i.invoiceid = s.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'",
+  "admitted": true,
+  "matched": [
+    "ex_tax",
+    "qty_x_unitprice"
+  ],
+  "correct": true,
+  "custom_analyses_used": [],
+  "error": null
+}

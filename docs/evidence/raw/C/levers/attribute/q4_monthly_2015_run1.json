@@ -1,0 +1,15 @@
+{
+  "condition": "attribute",
+  "question_id": "q4_monthly_2015",
+  "run": 1,
+  "status": "answered",
+  "elapsed_s": 15.83,
+  "sql": "SELECT DATE_TRUNC('month', i.invoicedate) AS month,\n       SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY month\nORDER BY month",
+  "admitted": true,
+  "matched": [
+    "ex_tax_by_month_date"
+  ],
+  "correct": true,
+  "custom_analyses_used": [],
+  "error": null
+}

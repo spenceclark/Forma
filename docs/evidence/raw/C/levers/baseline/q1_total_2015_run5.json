@@ -1,0 +1,13 @@
+{
+  "condition": "baseline",
+  "question_id": "q1_total_2015",
+  "run": 5,
+  "status": "answered",
+  "elapsed_s": 22.85,
+  "sql": "",
+  "admitted": false,
+  "matched": [],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}

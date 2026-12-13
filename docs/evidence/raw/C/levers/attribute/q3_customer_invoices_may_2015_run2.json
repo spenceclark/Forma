@@ -1,0 +1,15 @@
+{
+  "condition": "attribute",
+  "question_id": "q3_customer_invoices_may_2015",
+  "run": 2,
+  "status": "answered",
+  "elapsed_s": 71.7,
+  "sql": "SELECT i.invoiceid, i.invoicedate, SUM(il.extendedprice) AS total_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.customerid = 437\n  AND i.invoicedate >= '2015-05-01'\n  AND i.invoicedate < '2015-06-01'\nGROUP BY i.invoiceid, i.invoicedate\nORDER BY i.invoiceid",
+  "admitted": true,
+  "matched": [
+    "incl_tax"
+  ],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}

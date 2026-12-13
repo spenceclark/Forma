@@ -1,0 +1,13 @@
+{
+  "condition": "attribute",
+  "question_id": "q4_monthly_2015",
+  "run": 5,
+  "status": "answered",
+  "elapsed_s": 84.22,
+  "sql": "SELECT \n    to_char(date_trunc('month', i.invoicedate), 'YYYY-MM') AS month,\n    SUM(il.extendedprice - il.taxamount) AS invoiced_sales_excluding_tax\nFROM \n    sales.invoicelines il\nJOIN \n    sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE \n    extract(year FROM i.invoicedate) = 2015\nGROUP BY \n    date_trunc('month', i.invoicedate)\nORDER BY \n    date_trunc('month', i.invoicedate)",
+  "admitted": true,
+  "matched": [],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}

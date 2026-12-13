@@ -1,0 +1,13 @@
+{
+  "condition": "evidence",
+  "question_id": "q4_monthly_2015",
+  "run": 1,
+  "status": "answered",
+  "elapsed_s": 33.13,
+  "sql": "SELECT to_char(i.invoicedate, 'YYYY-MM') AS month,\n       SUM(il.extendedprice - il.taxamount) AS invoiced_sales_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY to_char(i.invoicedate, 'YYYY-MM')\nORDER BY month",
+  "admitted": true,
+  "matched": [],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}

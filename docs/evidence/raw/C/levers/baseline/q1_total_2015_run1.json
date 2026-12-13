@@ -1,0 +1,15 @@
+{
+  "condition": "baseline",
+  "question_id": "q1_total_2015",
+  "run": 1,
+  "status": "answered",
+  "elapsed_s": 24.13,
+  "sql": "SELECT SUM(invoicelines.extendedprice) AS total_invoiced_sales_excluding_tax_2015\nFROM sales.invoicelines\nJOIN sales.invoices ON invoicelines.invoiceid = sales.invoices.invoiceid\nWHERE sales.invoices.invoicedate >= '2015-01-01' AND sales.invoices.invoicedate < '2016-01-01'",
+  "admitted": true,
+  "matched": [
+    "incl_tax"
+  ],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}

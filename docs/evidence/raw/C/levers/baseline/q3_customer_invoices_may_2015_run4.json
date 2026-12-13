@@ -1,0 +1,16 @@
+{
+  "condition": "baseline",
+  "question_id": "q3_customer_invoices_may_2015",
+  "run": 4,
+  "status": "answered",
+  "elapsed_s": 81.47,
+  "sql": "SELECT \n  i.invoiceid,\n  i.invoicedate,\n  SUM(il.extendedprice - il.taxamount) AS total_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.customerid = 437\n  AND i.invoicedate >= '2015-05-01' AND i.invoicedate <= '2015-05-31'\nGROUP BY i.invoiceid, i.invoicedate\nORDER BY i.invoiceid",
+  "admitted": true,
+  "matched": [
+    "ex_tax",
+    "qty_x_unitprice"
+  ],
+  "correct": true,
+  "custom_analyses_used": [],
+  "error": null
+}

@@ -1,0 +1,13 @@
+{
+  "condition": "baseline",
+  "question_id": "q2_by_stock_group_2015",
+  "run": 5,
+  "status": "answered",
+  "elapsed_s": 35.64,
+  "sql": "SELECT sg.stockgroupname, SUM(il.extendedprice) AS total_invoiced_sales_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nJOIN warehouse.stockitems si ON il.stockitemid = si.stockitemid\nJOIN warehouse.stockitemstockgroups ssg ON si.stockitemid = ssg.stockitemid\nJOIN warehouse.stockgroups sg ON ssg.stockgroupid = sg.stockgroupid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY sg.stockgroupname\nORDER BY sg.stockgroupname",
+  "admitted": true,
+  "matched": [],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}

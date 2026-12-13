@@ -1,0 +1,16 @@
+{
+  "condition": "evidence",
+  "question_id": "q2_by_stock_group_2015",
+  "run": 2,
+  "status": "answered",
+  "elapsed_s": 34.11,
+  "sql": "SELECT stockgroups.stockgroupname,\n       SUM(invoicelines.extendedprice - invoicelines.taxamount) AS total_excl_tax\nFROM sales.invoicelines invoicelines\nJOIN sales.invoices invoices ON invoicelines.invoiceid = invoices.invoiceid\nJOIN warehouse.stockitemstockgroups stockitemstockgroups ON invoicelines.stockitemid = stockitemstockgroups.stockitemid\nJOIN warehouse.stockgroups stockgroups ON stockitemstockgroups.stockgroupid = stockgroups.stockgroupid\nWHERE invoices.invoicedate >= '2015-01-01' AND invoices.invoicedate <= '2015-12-31'\nGROUP BY stockgroups.stockgroupname\nORDER BY stockgroups.stockgroupname",
+  "admitted": true,
+  "matched": [
+    "ex_tax_per_group",
+    "qty_x_unitprice_per_group"
+  ],
+  "correct": true,
+  "custom_analyses_used": [],
+  "error": null
+}

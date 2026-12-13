@@ -1,0 +1,16 @@
+{
+  "condition": "attribute",
+  "question_id": "q4_monthly_2015",
+  "run": 4,
+  "status": "answered",
+  "elapsed_s": 47.88,
+  "sql": "SELECT \n    EXTRACT(MONTH FROM invo.invoicedate) AS month,\n    SUM(il.extendedprice - il.taxamount) AS sales_excluding_tax\nFROM \n    sales.invoicelines il\nJOIN \n    sales.invoices invo ON il.invoiceid = invo.invoiceid\nWHERE \n    EXTRACT(YEAR FROM invo.invoicedate) = 2015\nGROUP BY \n    EXTRACT(MONTH FROM invo.invoicedate)\nORDER BY \n    month",
+  "admitted": true,
+  "matched": [
+    "ex_tax_by_month_int",
+    "qty_x_unitprice_by_month_int"
+  ],
+  "correct": true,
+  "custom_analyses_used": [],
+  "error": null
+}

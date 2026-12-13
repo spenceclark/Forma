@@ -1,0 +1,15 @@
+{
+  "condition": "baseline",
+  "question_id": "q3_customer_invoices_may_2015",
+  "run": 1,
+  "status": "answered",
+  "elapsed_s": 36.38,
+  "sql": "SELECT i.invoiceid, i.invoicedate, COALESCE(SUM(il.extendedprice),0) AS total_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON il.invoiceid = i.invoiceid\nWHERE i.customerid = 437\nAND i.invoicedate >= '2015-05-01' AND i.invoicedate < '2015-06-01'\nGROUP BY i.invoiceid, i.invoicedate\nORDER BY i.invoiceid",
+  "admitted": true,
+  "matched": [
+    "incl_tax"
+  ],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}

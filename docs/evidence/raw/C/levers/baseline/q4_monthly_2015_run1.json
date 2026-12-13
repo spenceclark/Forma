@@ -1,0 +1,13 @@
+{
+  "condition": "baseline",
+  "question_id": "q4_monthly_2015",
+  "run": 1,
+  "status": "answered",
+  "elapsed_s": 26.87,
+  "sql": "SELECT TO_CHAR(transactiondate, 'YYYY-MM') AS month,\n       SUM(amountexcludingtax) AS invoiced_sales_excl_tax\nFROM sales.customertransactions\nWHERE transactiontypeid = 1\n  AND transactiondate >= '2015-01-01' AND transactiondate < '2016-01-01'\nGROUP BY TO_CHAR(transactiondate, 'YYYY-MM')\nORDER BY month",
+  "admitted": true,
+  "matched": [],
+  "correct": false,
+  "custom_analyses_used": [],
+  "error": null
+}
