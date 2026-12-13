@@ -1,0 +1,16 @@
+2015-01-01..2016-01-01 top_customers: 20 rows, equal (ids in order True)
+   customer 996 customer_monthly_sales: 11 rows, equal
+   customer 996 customer_invoices: 37 rows, equal
+   customer 583 customer_monthly_sales: 12 rows, equal
+   customer 583 customer_invoices: 41 rows, equal
+2016-01-01..2016-04-01 top_customers: 20 rows, equal (ids in order True)
+   customer 506 customer_monthly_sales: 3 rows, equal
+   customer 506 customer_invoices: 19 rows, equal
+   customer 827 customer_monthly_sales: 3 rows, equal
+   customer 827 customer_invoices: 17 rows, equal
+2013-06-01..2013-07-01 top_customers: 20 rows, equal (ids in order True)
+   customer 155 customer_monthly_sales: 1 rows, equal
+   customer 155 customer_invoices: 4 rows, equal
+   customer 434 customer_monthly_sales: 1 rows, equal
+   customer 434 customer_invoices: 4 rows, equal
+15/15 result sets equal to the reference
