@@ -3,6 +3,9 @@
 *Part 2 of 2. How Forma turns non-deterministic model output into software that runs
 deterministically, and why that still doesn't make it correct. December 2026.*
 
+> In one round of testing, every check on the generated SQL passed, and half the queries
+> were still wrong. They added tax to a figure labelled "excluding tax".
+
 Forma builds read-only business apps from a sentence. NVIDIA Auto Ontology (AO) finds
 the data, Claude turns AO's answers into reusable queries and writes an OpenUI
 interface over them, and the result is saved as a bundle that runs with no model at
@@ -11,20 +14,38 @@ over the Wide World Importers (WWI) sample database and saved. They then ran a s
 session with AO stopped, credentials removed and outbound connections blocked, and
 returned 42 of 42 results equal to reference SQL.
 
-This part is about the conditions attached to that result. The short version:
+This part is about the conditions attached to that result, and the short version is:
 
 - **Making the runtime deterministic was the easy part.**
 - **Every guardrail around the SQL worked.**
 - **What went wrong was always meaning**, and a generated app that is wrong about
   meaning stays wrong, reliably, for as long as you run it.
 
+## Contents
+
+- [The architecture](#the-architecture)
+- [When the ontology gets it wrong](#when-the-ontology-gets-it-wrong)
+- [Agreement isn't correctness](#agreement-isnt-correctness)
+- [Making SQL reusable](#making-sql-reusable)
+- [Executing generated SQL safely](#executing-generated-sql-safely)
+- [Generating the UI](#generating-the-ui)
+- [Where OpenUI falls short](#where-openui-falls-short)
+- [Building the builder](#building-the-builder)
+- [Measuring correctness](#measuring-correctness)
+- [The cost of building](#the-cost-of-building)
+- [The cost of running](#the-cost-of-running)
+- [How much code remained](#how-much-code-remained)
+- [What I'd change](#what-id-change)
+- [The trouble, in one sentence](#the-trouble-in-one-sentence)
+- [Appendix: the record](#appendix-the-record)
+
 ## The architecture
 
-Forma has two halves, and the line between them is the point of the design.
+Forma has two halves, and the line between them is the whole point of the design.
 
 **The builder** runs only when you create an app:
 
-```
+```text
 request ─► plan (Claude) ─► coverage check (AO, up to 3 readings)
         ─► 3 asks per question (AO) ─► majority by result values
         ─► admission (parse tree, equivalence, row equality) ─► parameterise (Claude, probed)
@@ -45,10 +66,10 @@ Anthropic SDK has been imported. Its settings read only the database connection 
 
 **Why REST rather than MCP for Auto Ontology.** AO ships an MCP server with read-only
 tools (`ask_question`, `search_terms`, `describe_table`). Its documentation says MCP
-access is OAuth-only, with no way to give the server itself a token. A build service
-that runs unattended needs a fixed credential. AO's REST API takes a token minted once in
-its UI, and every MCP tool has a REST equivalent. So Forma uses REST, and the MCP route
-was never tried.
+access is OAuth-only, with no way to give the server itself a token. I wanted a build
+service that runs unattended, and that needs a fixed credential. AO's REST API takes a token minted once in
+its UI, and every MCP tool has a REST equivalent. So I used REST, and never tried the
+MCP route.
 
 Each ask goes to `/api/chat/completions` (server-sent events), and its `result` event
 carries prose, SQL and rows. Forma keeps the SQL and ignores the rows. AO returns money
@@ -73,8 +94,8 @@ minutes after the REST API got it right.
 ![AO's native chat UI answering with SUM(extendedprice), described as "before tax"](../evidence/img/A-native-ui-monthly-2015.jpg)
 
 I corrected the description and certified it. The tax-sensitive questions then came
-back right 3 of 4 times in one run and 0 of 4 in the next. So the next spike measured
-three ways of telling AO what the metric means. Each condition was asked the same four
+back right 3 of 4 times in one run and 0 of 4 in the next. So I measured three ways of
+telling AO what the metric means. Each condition was asked the same four
 tax-sensitive questions five times, and each answer's SQL was re-executed and compared
 with reference SQL:
 
@@ -84,7 +105,7 @@ with reference SQL:
 | + the certified definition passed in AO's `evidence` field on each ask | 15 / 20 | 1 / 20 |
 | A certified SqlAttribute, "Amount Excluding Tax" = `extendedprice - taxamount` | 17 / 20 | 1 / 20 |
 
-The lever has to *state* the metric. A better description of a column is not enough.
+The lever has to *state* the metric. A better description of a column isn't enough.
 AO's events never carry the descriptions it retrieved, so whether the baseline failures
 came from retrieval or from the model ignoring the description can't be told.
 
@@ -100,12 +121,12 @@ nobody has certified starts from the 4-in-20 baseline.
 
 ## Agreement isn't correctness
 
-The obvious defence against a non-deterministic answer is to ask several times and take
-the majority. Forma asks every question three times, two at a time. It groups the
+The obvious defence against a non-deterministic answer is to ask several times and go
+with the majority. Forma asks every question three times, two at a time. It groups the
 answers by their *result values* after re-executing them, not by their SQL text,
 because correct answers differ in aliases, join order and `IN` versus `JOIN`.
 
-On the corrected description alone, that would have failed badly. For sales by stock
+On the corrected description alone, that would have gone badly wrong. For sales by stock
 group, four of five asks agreed on the tax-inclusive figure. A majority vote would have
 admitted the wrong number with confidence.
 
@@ -166,7 +187,7 @@ SQLGlot, which accepted psycopg's `%(x)s` as valid SQL. The checks:
 3. **Literal-to-placeholder equivalence.** The candidate's tree must equal AO's original
    except where a literal became `$n` or `$n::type`. Placeholders standing in for a
    column, one placeholder replacing two different values, and changed casts are all
-   rejected. Joins, grain, measures, filters, `ORDER BY` and `LIMIT` cannot change
+   rejected. Joins, grain, measures, filters, `ORDER BY` and `LIMIT` can't change
    through this path; 15 tampered variants are tested.
 4. **Boundary names enforced on the tree.** `start_*` must be compared with `>=`,
    `end_*` with `<`, and `last_*` with `<=`. Dates are half-open by convention, and the
@@ -188,14 +209,14 @@ parsed, checked and executed byte for byte. It also avoids a trap: a literal `%`
 `LIKE '%x%'` breaks psycopg's client-side formatting.
 
 **What admission proves.** It shows that the reusable query means exactly what AO's
-answer meant. It cannot show that AO's answer was right. In the parameterisation spike,
+answer meant. It can't show that AO's answer was right. In the parameterisation spike,
 3 of 6 admitted definitions summed the tax-inclusive column under an "excl. tax" alias.
 They passed every check, as designed, and only the reference SQL caught them.
 
 One soft signal is worth noting. Claude's recorded assumptions hedged on all three
 wrong measures ("the query does not itself subtract any tax amount"), and stated
 "amounts exclude tax" flatly on the right ones. That is worth showing a user at Save,
-but it is not a gate.
+but it isn't a gate.
 
 ## Executing generated SQL safely
 
@@ -211,13 +232,13 @@ The runtime treats every stored query as untrusted, even though it was admitted:
 - **A server-side cursor** that fetches `max_rows + 1` and reports truncation. The first
   version used a client cursor, which honoured the cap but transferred everything:
   228k rows to return 7. The test is now a 52-billion-row cross join with a cap of 7.
-- **Closed, strict inputs.** No coercion: `"437"` is not an integer. `"2015-05-01' OR
+- **Closed, strict inputs.** No coercion: `"437"` isn't an integer. `"2015-05-01' OR
   1=1 --"` is not a date. A body carrying `sql`, `conninfo` or `definition`, or `sql`
   inside `params`, is a 422. Another app's query id is a 404.
 - **A concurrency limit and a run log.**
 
 **One documented weakness.** The role can itself run `SET statement_timeout = 0`, so its
-5 s default is not a hard limit. What actually guards against that is upstream: only
+5 s default isn't a hard limit. What actually guards against that is upstream: only
 admitted single `SELECT`s reach the database, and the executor sets the timeout in every
 transaction.
 
@@ -236,7 +257,7 @@ it changes. A selection is an action column: a `Button` per row that `@Set`s
 `$customer`. That has a consequence. OpenUI's tables and charts have no selection
 events, so master-detail has to be built from buttons.
 
-**The prompt fights you.** The stock prompt is written for chat. It tells the model to
+**The prompt works against you.** The stock prompt is written for chat. It tells the model to
 use realistic mock data when no tool matches, and to call a tool first to inspect the
 data. It documents `Mutation` and `@ToAssistant`, and it says that buttons without an
 action message the assistant. `promptOptions` can only append, so Forma appends rules
@@ -244,7 +265,7 @@ that override these. The static checker then enforces the hard ones.
 
 ## Where OpenUI falls short
 
-OpenUI's parser checks component names, arity and literal prop types. **It does not
+OpenUI's parser checks component names, arity and literal prop types. **It doesn't
 check tool names, query arguments or field references.** In a probe,
 `Query("not_a_tool", …)`, `{end_dat: …}` and `sales.rows.customer_nam` all parsed with
 zero errors, and an undeclared `$end` was silently created as null.
@@ -303,7 +324,7 @@ The customer explorer's failed builds shaped all of this:
 
 - **Build 1 stopped at the coverage gate.** AO's coverage score for the customer-specific
   questions read 0.8333 in 2 of 5 readings, naming nothing missing.
-- **Build 2 kept `customerid = 996` as a literal.** The planner had not listed the
+- **Build 2 kept `customerid = 996` as a literal.** The planner hadn't listed the
   selection as a control. A gate refused the build because no input defaulted to the
   selected id. Without that gate, the app would always have shown one customer. The
   pipeline now always adds the selection.
@@ -320,7 +341,7 @@ domain-neutral before the second app.
 
 ## Measuring correctness
 
-The evaluation was set up so that it could fail:
+I set the evaluation up so that it could fail:
 
 - **Frozen inputs.** Both requests were committed before their first build. The trial
   criteria, the reference SQL, the evaluator and the trial runner were committed before
@@ -344,10 +365,10 @@ No build produced a wrong app. The failure stopped at the coverage gate, reading
 three times. Two of the successful customer-explorer builds needed a second or third
 reading. With a single reading, the customer explorer would have scored 0 of 3.
 
-The browser tests found bugs in themselves as well. The first usability script stopped
+My browser tests had bugs of their own, too. The first usability script stopped
 waiting before the page's first queries. It also chose a date range that emptied the
 table it then needed. Its selection check was vacuous: it compared against an undefined
-"old" customer. All three were fixed and re-run, and the criterion did not change.
+"old" customer. All three were fixed and re-run, and the criterion didn't change.
 
 Three trials per app, on one day, against one ontology state, is illustrative, not a
 benchmark.
@@ -372,7 +393,7 @@ the current repair rate the cache write adds about $0.02 a build and buys nothin
 
 The certified SqlAttribute may also have a cost. Median AO latency per ask was 43 s
 with it against 27 s without, at build time only, though at 20 asks per condition that
-difference is not significant.
+difference isn't significant.
 
 For comparison, AO's own chat UI takes a new agent run for every new date range: 20 to
 60 s in the UI, and 14 to 102 s per question over REST. Each run is a fresh chance of
@@ -381,23 +402,23 @@ range in about a tenth to a quarter of a second.
 
 ## The cost of running
 
-The kill-switch run is the runtime measurement. It was set up as follows.
+The kill-switch run is the runtime measurement. I set it up like this:
 
-- **AO** was stopped with `docker compose stop`.
+- **AO** stopped with `docker compose stop`.
 - **Credentials:** the launcher cleared model and AO credentials from the environment.
 - **Runtime-only mode** refuses to start with the builder or Anthropic SDK imported.
 - **An in-process guard** refuses outbound connections. A Python audit hook rejects
   DNS lookups of non-local names and connects to non-loopback addresses, and the
-  asyncio connect path is wrapped too. The server would not start until six positive
+  asyncio connect path is wrapped too. The server wouldn't start until six positive
   controls had been refused.
 - **The browser** counted any request to another host.
 - **Timezone:** the run used `Pacific/Kiritimati` (UTC+14), so any date off-by-one
   would show up in the query arguments.
 
-The first run passed and was discarded. On Windows' asyncio proactor loop, a connect to
+The first run passed, and I threw it away. On Windows' asyncio proactor loop, a connect to
 a numeric IP raises no audit event: `asyncio.open_connection("1.1.1.1", 443)` got
 through. The runtime never made such a call, but the guard couldn't have caught one.
-After the fix, the whole run was repeated.
+I fixed the guard and repeated the whole run.
 
 The run had 20 steps across both apps. Every step checked that the screen matched the
 responses the page received:
@@ -430,7 +451,7 @@ just 2 of 42 short-lived connections, so it is a spot check, not proof.
 | Tests | ~2,200 (178 Python tests, none calling Claude or AO, plus Playwright suites) |
 | **Per app** | **0**: each app is a generated bundle |
 
-The integration layer is not trivial. Much of it does work that neither upstream
+The integration layer isn't trivial. Much of it does work that neither upstream
 project does for this use:
 
 - static checking of OpenUI programs;

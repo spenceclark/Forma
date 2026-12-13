@@ -3,15 +3,18 @@
 *Part 1 of 2. What happens when a business app is generated from a sentence, saved, and
 then run with the AI switched off. December 2026.*
 
+> I typed one sentence into a form and got back a working sales dashboard. Then I switched
+> off every AI service it had been built with, and it kept working.
+
 ## What if we stopped building screens?
 
 > **[AUTHOR: your opening, in your own words.** About 150–250 words drawn from your
 > own experience: how much enterprise-software effort goes into customer-specific
 > screens, dashboards, reports and workspaces. How long "just one more report" takes
-> to build. Who asks for them, and how many sit unused. This draft does not invent
+> to build. Who asks for them, and how many sit unused. This draft doesn't invent
 > any of it.**]**
 
-So here is the question this experiment asks. How much of a read-only business
+So here's the question I wanted to answer. How much of a read-only business
 application actually needs a developer? I don't mean the platform it runs on. I mean
 the part that is different for every customer: the screen, the queries behind it, and
 the wiring between them.
@@ -36,7 +39,7 @@ depth.
 
 ## The idea in one picture
 
-Two recent open-source projects each solve half the problem.
+Two recent open-source projects each looked like half the answer.
 
 **Understanding the data: NVIDIA Auto Ontology.** Point Auto Ontology (AO) at a
 database and it builds an *ontology*: a map of the business concepts in it. It records
@@ -53,23 +56,24 @@ OpenUI programs can *query data and react*: a date picker can feed a query, and 
 query re-runs when the date changes. That makes them small applications, not pictures
 of charts or decorated chatbot replies.
 
-**Joining the two.** My hypothesis was that these could be chained, with the AI used
-only while *building*:
+**Joining the two.** My hunch was that I could chain them, and use the AI only while
+*building*:
 
-```mermaid
-flowchart LR
-    R["A request in plain English"] --> B
-    subgraph B["Build time (AI)"]
-        direction TB
-        P["Plan the questions<br/>(Claude)"] --> D["Ask the ontology for SQL<br/>(Auto Ontology)"]
-        D --> Q["Turn answers into reusable,<br/>checked queries (Claude + code)"]
-        Q --> U["Write the interface<br/>(Claude, OpenUI)"]
-    end
-    B --> S[("Saved app:<br/>queries + interface")]
-    S --> RT
-    subgraph RT["Run time (no AI)"]
-        X["Standard renderer + query service<br/>against the live database"]
-    end
+```text
+  "Build me a sales dashboard..."
+                │
+  BUILD TIME (AI) ──────────────────────────────────────────
+     plan the questions ............................ Claude
+     ask the ontology for SQL, three times each .... Auto Ontology
+     turn the answers into checked, reusable queries  Claude + code
+     write the interface in OpenUI ................. Claude
+                │
+                ▼
+  SAVED APP: about 30 lines of interface + 3 query definitions
+                │
+  RUN TIME (no AI) ─────────────────────────────────────────
+     a standard renderer and query service,
+     against the live database
 ```
 
 The saved app is a small file: about 30 lines of interface program plus three query
@@ -115,7 +119,7 @@ chart and invoice list. All of them follow the date range.
 
 ![The generated customer explorer, with the second customer selected](img/light-explorer.png)
 
-It did not work first time. The first build failed a safety check that asks the
+It didn't work first time. The first build failed a safety check that asks the
 ontology whether it understands a question. That check turned out to be inconsistent,
 so I changed it to read the answer up to three times. The second build produced queries
 that would have shown the same customer forever. A later check caught that, and I fixed
@@ -149,7 +153,7 @@ check.
 visual refresh. The other images in this article show the current interface.*
 
 The first run passed, and I threw it away. Afterwards I found one network path on
-Windows that the in-process guard could not have caught. The server never used it,
+Windows that the in-process guard couldn't have caught. The server never used it,
 but the guard couldn't have proved that, so I closed the gap and ran everything again.
 The figures here are from the second run.
 
@@ -200,14 +204,14 @@ This only worked with help, and the conditions matter as much as the result.
   to 17 in 20. Asking every question three times and taking the majority caught most
   of the rest.
 - **The correctness checks relied on separately written reference SQL.** It sits
-  outside the build, and a real user wouldn't have it. Without it I could not have told a right app from a
+  outside the build, and a real user wouldn't have it. Without it I couldn't have told a right app from a
   confidently wrong one.
 - **It is small.** One sample database, two apps, both about invoiced sales, and six
   trial builds on one day. That is an illustration, not a benchmark.
 - **Some costs are uncounted.** Auto Ontology ran on NVIDIA's hosted models. Its usage
-  isn't visible from outside, so it is not in the cost figures.
+  isn't visible from outside, so it isn't in the cost figures.
 - **The blocking was process-level.** The guard was inside the server, not a firewall.
-- **It is not production software.** The apps are read-only and tightly bounded, but
+- **It isn't production software.** The apps are read-only and tightly bounded, but
   there are no user accounts, roles or tenants.
 - **There is still code.** About 1,600 lines of generic browser code, 1,400 lines of
   generic runtime and 2,500 lines of builder. None of it is specific to an app.
@@ -217,7 +221,7 @@ This only worked with help, and the conditions matter as much as the result.
 > **[AUTHOR: this section is a draft for you to rewrite in your own voice.** It sticks
 > to what the experiment supports.**]**
 
-Conventional application development is not obsolete. Nothing here touches workflows,
+Conventional application development isn't obsolete. Nothing here touches workflows,
 writes, permissions or the hundred decisions that go into a real product. What changes
 is the cost of one particular kind of software: the read-only screen that answers "show
 me X by Y for a period I choose".
@@ -237,12 +241,16 @@ questions follow.
   certified metrics, a request like the ones above is something a business user could
   type. The open question is how they would know when to trust the result.
 
-The most interesting result is not that an AI produced an app. It is that, once
+The most interesting result isn't that an AI produced an app. It is that, once
 produced, the app no longer needed the AI. It behaves like ordinary software:
 predictable, fast, cheap to run, and as correct as the definitions it was built on.
 
----
+## Next: the trouble with generated applications
 
-*The code, evidence and raw results for every number here are in this repository,
-under `docs/evidence/`. Part 2, The Trouble with Generated Applications, covers how the
-builder works and how it was tested.*
+Part 2 is for anyone who finished this and thought "hang on, how did that actually
+work?" It covers the builder, the checks on the generated SQL, where OpenUI fell short,
+how I measured correctness, and why making the app deterministic turned out to be the
+easy part.
+
+The code, the evidence and the raw results behind every number here are in this
+repository, under `docs/evidence/`.
