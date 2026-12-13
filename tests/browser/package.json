@@ -1,0 +1,11 @@
+{
+  "name": "forma-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "spike-b": "node spike-b.e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

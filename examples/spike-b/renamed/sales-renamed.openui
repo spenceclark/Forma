@@ -1,0 +1,22 @@
+root = Stack([header, filters, notice, kpis, chartCard, tableCard, detailCard])
+$start = "2016-01-01"
+$end = "2016-03-31"
+$customer = null
+sales = Query("q_rev_by_cust_v7", {start_date: $start, end_date: $end}, {rows: [], truncated: false})
+invoices = Query("q_cust_inv_v3", {customer_id: $customer}, {rows: [], truncated: false})
+header = CardHeader("Sales by customer (renamed tools)", "Same program, query ids renamed in the bundle")
+filters = Card([startField, endField, refreshBtn], "clear", "row", "m", "end")
+startField = FormControl("Start date", DatePicker("start_date", "single", null, $start))
+endField = FormControl("End date", DatePicker("end_date", "single", null, $end))
+refreshBtn = Button("Refresh", @Run(sales), "secondary")
+notice = sales.truncated ? Callout("warning", "Truncated", "Only the largest customers are shown.") : null
+kpis = Stack([kpiTotal, kpiCount], "row", "m", "stretch", "start", true)
+kpiTotal = Card([TextContent("Total sales", "small"), TextContent("" + @Round(@Sum(sales.rows.sales_amount), 2), "large-heavy")])
+kpiCount = Card([TextContent("Customers", "small"), TextContent("" + @Count(sales.rows), "large-heavy")])
+chartCard = Card([CardHeader("Sales by customer"), chart])
+chart = @Count(sales.rows) > 0 ? HorizontalBarChart(sales.rows.customer_name, [Series("Sales", sales.rows.sales_amount)]) : TextContent("No sales in this range.")
+tableCard = Card([CardHeader("Customers"), salesTable])
+salesTable = @Count(sales.rows) > 0 ? Table([Col("Customer", sales.rows.customer_name), Col("Sales", sales.rows.sales_amount, "number"), Col("", @Each(sales.rows, "r", Button("Invoices", @Set($customer, "" + r.customer_id), "tertiary", "normal", "small")), "action")]) : TextContent("No sales in this range.")
+detailCard = Card([CardHeader("Invoices", "Pick a customer in the table or here"), customerField, invoicesView])
+customerField = FormControl("Customer", Select("customer", @Each(sales.rows, "r", SelectItem("" + r.customer_id, r.customer_name)), "Choose a customer", null, $customer))
+invoicesView = $customer == null ? TextContent("No customer selected.") : Table([Col("Invoice", invoices.rows.invoice_id), Col("Date", invoices.rows.invoice_date), Col("Amount", invoices.rows.amount, "number")])

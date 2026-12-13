@@ -1,0 +1,34 @@
+{
+  "query_id": "customer_invoices",
+  "title": "Invoices for a customer",
+  "description": "Invoices for one customer, newest first. Amounts are decimal strings with two places.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": { "type": "integer", "description": "Customer to list invoices for." }
+    },
+    "required": ["customer_id"],
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "invoice_id": { "type": "integer" },
+            "invoice_date": { "type": "string", "format": "date" },
+            "amount": { "type": "string", "format": "decimal", "description": "Decimal as string, 2 places." }
+          },
+          "required": ["invoice_id", "invoice_date", "amount"],
+          "additionalProperties": false
+        }
+      },
+      "truncated": { "type": "boolean", "description": "True when the row cap cut the result." }
+    },
+    "required": ["rows", "truncated"],
+    "additionalProperties": false
+  }
+}

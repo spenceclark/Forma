@@ -1,0 +1,35 @@
+{
+  "query_id": "sales_by_customer",
+  "title": "Sales by customer",
+  "description": "Total invoiced sales per customer between two dates (inclusive). Amounts are decimal strings with two places.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "start_date": { "type": "string", "format": "date", "description": "First invoice date to include (YYYY-MM-DD)." },
+      "end_date": { "type": "string", "format": "date", "description": "Last invoice date to include (YYYY-MM-DD)." }
+    },
+    "required": ["start_date", "end_date"],
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "customer_id": { "type": "integer" },
+            "customer_name": { "type": "string" },
+            "sales_amount": { "type": "string", "format": "decimal", "description": "Decimal as string, 2 places." }
+          },
+          "required": ["customer_id", "customer_name", "sales_amount"],
+          "additionalProperties": false
+        }
+      },
+      "truncated": { "type": "boolean", "description": "True when the row cap cut the result." }
+    },
+    "required": ["rows", "truncated"],
+    "additionalProperties": false
+  }
+}
