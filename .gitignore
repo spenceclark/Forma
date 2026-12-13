@@ -1,2 +1,6 @@
 
 the-application-nobody-built-spec.md
+
+.env
+vendor/
+var/
