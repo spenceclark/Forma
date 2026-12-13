@@ -8,6 +8,11 @@ Phase F kill switch. Before the server is imported:
 - a positive control attempts two outbound connections (an HTTPS request to the model
   API, a raw socket connect to a public address) and records that both were refused.
 
+asyncio needs its own guard: on Windows the proactor loop connects with ConnectEx, which
+raises no audit event, and a numeric address needs no DNS lookup. So the event loops'
+sock_connect is wrapped too (found in Phase F: before this, asyncio.open_connection to
+1.1.1.1 connected under the hook).
+
 Limits: this is process-level, not a firewall. libpq (the database driver) opens its own
 sockets in C, outside Python's audit events, so its connections are observed by
 scripts/f_sample_connections.ps1 rather than blocked; its host comes from config
@@ -19,6 +24,9 @@ Usage (repo root):
 """
 
 import argparse
+import asyncio
+import asyncio.proactor_events
+import asyncio.selector_events
 import ipaddress
 import json
 import os
@@ -76,6 +84,32 @@ def _hook(event: str, args: tuple[Any, ...]) -> None:
             raise PermissionError(f"egress blocked: connect to {address!r}")
 
 
+def _guard_asyncio() -> None:
+    for cls in (
+        asyncio.proactor_events.BaseProactorEventLoop,
+        asyncio.selector_events.BaseSelectorEventLoop,
+    ):
+        original = cls.sock_connect
+
+        async def sock_connect(
+            self: asyncio.AbstractEventLoop,
+            sock: socket.socket,
+            address: Any,  # noqa: ANN401  (socket address of any family)
+            _original: Any = original,  # noqa: ANN401
+        ) -> None:
+            if sock.family in (socket.AF_INET, socket.AF_INET6) and not _is_loopback(address[0]):
+                _record("asyncio-connect", address)
+                raise PermissionError(f"egress blocked: asyncio connect to {address!r}")
+            return await _original(self, sock, address)
+
+        cls.sock_connect = sock_connect  # pyright: ignore[reportAttributeAccessIssue]
+
+
+async def _asyncio_connect(host: str) -> None:
+    _, writer = await asyncio.wait_for(asyncio.open_connection(host, 443), timeout=3)
+    writer.close()
+
+
 def _raw_connect() -> None:
     # A numeric address straight to connect(), past name resolution.
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -93,6 +127,11 @@ def _positive_control() -> dict[str, str]:
         ),
         "tcp 1.1.1.1:443": lambda: socket.create_connection(("1.1.1.1", 443), timeout=3),
         "raw connect 1.1.1.1:443": _raw_connect,
+        "asyncio 1.1.1.1:443": lambda: asyncio.run(_asyncio_connect("1.1.1.1")),
+        "asyncio api.anthropic.com:443": lambda: asyncio.run(_asyncio_connect("api.anthropic.com")),
+        "asyncio selector 1.1.1.1:443": lambda: asyncio.run(
+            _asyncio_connect("1.1.1.1"), loop_factory=asyncio.SelectorEventLoop
+        ),
     }
     for name, attempt in attempts.items():
         try:
@@ -121,6 +160,7 @@ def main() -> None:
     _log = log
     removed = [k for k in CREDENTIALS if os.environ.pop(k, None) is not None]
     sys.addaudithook(_hook)
+    _guard_asyncio()
     control = _positive_control()
     print(f"egress guard on; credentials removed from env: {removed}")
     for name, outcome in control.items():

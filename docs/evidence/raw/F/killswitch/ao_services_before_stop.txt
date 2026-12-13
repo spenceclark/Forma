@@ -1,0 +1,7 @@
+auto-ontology running Up 5 minutes (healthy)
+auto-ontology-frontend running Up 5 minutes (healthy)
+frontend-migrate exited Exited (0) 5 minutes ago
+ingestion-service running Up 5 minutes (healthy)
+auto-ontology-migrate exited Exited (0) 5 minutes ago
+pgadmin restarting Restarting (255) 15 seconds ago
+postgres running Up 6 minutes (healthy)

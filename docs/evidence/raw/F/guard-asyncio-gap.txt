@@ -1,0 +1,7 @@
+event loop: ProactorEventLoop
+asyncio.open_connection('1.1.1.1', 443): CONNECTED
+asyncio.open_connection('api.anthropic.com', 443): refused by guard: egress blocked: lookup of 'api.anthropic.com'
+-- with asyncio guard:
+event loop: ProactorEventLoop
+asyncio.open_connection('1.1.1.1', 443): refused by guard: egress blocked: asyncio connect to ('1.1.1.1', 443)
+asyncio.open_connection('api.anthropic.com', 443): refused by guard: egress blocked: lookup of 'api.anthropic.com'

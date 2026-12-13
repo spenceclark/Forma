@@ -13,24 +13,34 @@
   times in a row. No build produced a wrong app.
 - **Kill-switch run:** 20 steps across the two saved apps, with AO stopped and outbound
   connections refused inside the runtime process.
-  - 145 of 145 browser checks passed. Six more record known limitations of the
-    Spike D bundle.
+  - 139 of 145 browser checks passed and 0 failed. The other 6 are known limitations
+    of the Spike D bundle's KPI.
   - All 42 query responses equal the reference SQL.
-  - There were 0 model calls, 0 ontology calls and 0 refused connections.
+  - There were 0 model calls, 0 ontology calls and 0 outbound attempts.
+  - This is the second run. After the first, the guard turned out to miss one asyncio
+    path, which is now fixed (see "Kill-switch runtime run").
 
 Generation counts as assisted, as in D and E: the ontology carries the corrected Extended
 Price description and the certified "Amount Excluding Tax".
 
 The rules were committed before the first trial, in `F-criteria.md` (commit `bdd8444`).
-The rules, references and matching code did not change during the series. Raw material
-is in `raw/F/`.
+`git diff bdd8444..HEAD` is empty for the criteria, reference, evaluator and trial
+runner files. Raw material is in `raw/F/`.
 
 ## Build trials
 
 The two frozen requests were run 3 times each, alternating between the apps, through
 the same `Pipeline` that the builder service runs (`scripts/build_trials.py`). They went
 into a separate library, so the product Library is unchanged. Nothing was rerun, and no
-code changed during the series. None of the builds asked a clarifying question.
+code changed during the series.
+
+- None of the builds asked a clarifying question.
+- Every query in every trial took one discovery round and one parameterisation attempt,
+  with no re-asks.
+- Every UI passed validation on the first attempt, with no repairs.
+
+The client sends each AO ask with no session. AO's server-side state between asks was
+not examined, and no ingest or compile ran during the series.
 
 | Trial | Build | Valid | Correct | Usable | Time | Claude cost | AO asks (time) | Agreement per query | Coverage readings |
 |---|---|---|---|---|---|---|---|---|---|
@@ -47,9 +57,12 @@ code changed during the series. None of the builds asked a clarifying question.
   hosted models, which are not costed here.
 - **Agreement:** "2/3" usually means one of the three asks returned an answer with no
   SQL, so it did not vote, and the other two agreed. This happened 5 times, all in the
-  two slowest builds, where single asks took up to 122 s and 171 s. The exception is
-  app 2 #1's top-customers query, where one answer returned different values and the
-  other two outvoted it, as in E build 3. No dissenting SQL was admitted in any trial.
+  two slowest builds, where single asks took up to 122 s and 171 s.
+- **The exception** is app 2 #1's top-customers query: one answer grouped by
+  `billtocustomerid`, the bill-to ambiguity noted in E, and ranked the Wingtip and
+  Tailspin head offices first at about 16.6M each. The other two answers grouped by the
+  invoice's customer and outvoted it (checked by re-running all three). No dissenting
+  SQL was admitted in any trial.
 
 **Validity.** The failed trial stopped at the coverage gate. The invoices question for
 customer 996 read 0.8333 on all three readings. Two other builds also read 0.8333 first
@@ -85,13 +98,21 @@ in the apps:
 It was fixed (2015-07-01, and waiting for the expected queries) and re-run. The criterion
 itself ("picking a new start date") did not change.
 
-All 6 builds also generated their UI on the first validation attempt. No trial needed a
-UI repair.
+The selection check in that first version was also vacuous. It compared against the
+last captured run, which had no integer argument, so the "old" customer was undefined.
+The recorded arguments still showed the right change. Fixed and re-run with AO stopped
+(`raw/F/usability-rerun/`):
+
+- all 15 checks pass;
+- in both customer explorers, row 2 changes the detail queries' customer from 996 to
+  27;
+- 27 is the reference's second-ranked customer for the chosen range.
 
 **Cost note.** Every build writes about 19.8k tokens of UI prompt to the cache and reads
-none back. The next UI call comes more than 5 minutes later, after the cache has
-expired. That adds about $0.02 per build. Either removing the cache breakpoint or using
-the 1-hour TTL would fix it. It was left alone during the series.
+none back. The cached system prompt embeds the build's own query contracts, so it
+differs from build to build. Within a build, it would only be read again by a UI
+repair, and no build needed one. The cache write therefore adds about $0.02 per build
+and buys nothing at the current repair rate. It was left alone during the series.
 
 ## Kill-switch runtime run
 
@@ -102,24 +123,43 @@ the 1-hour TTL would fix it. It was left alone during the series.
   volumes were touched.
 - **Runtime:** `scripts/runtime_offline.py` starts the runtime-only server (port 8111,
   fresh run log). Before importing it:
-  - It removes model and AO credentials from the environment. Only
-    `ANTHROPIC_BASE_URL` and `OPENAI_API_KEY` were set in the shell; both were removed.
-  - It installs an audit hook that refuses DNS lookups of non-local names and socket
+  - **Credentials:** it removes model and AO credentials from the process
+    environment. Only `ANTHROPIC_BASE_URL` and `OPENAI_API_KEY` were set in the shell,
+    and both were removed. The real keys are still in `.env` next to the process.
+    `RuntimeSettings` reads only the WWI connection fields from it.
+  - **Audit hook:** it refuses DNS lookups of non-local names and blocking socket
     connects to non-loopback addresses.
-  - **Positive control:** it refuses to start unless three outbound attempts are
-    refused: HTTPS to `api.anthropic.com`, a resolved connect to `1.1.1.1:443`, and a
-    raw connect to `1.1.1.1:443`. All three were refused (`raw/F/killswitch/server.log`,
-    `egress.jsonl`).
+  - **Asyncio wrapper:** it wraps the asyncio event loops' `sock_connect`.
+  - **Positive control:** the server does not start unless six outbound attempts are
+    refused:
+    - HTTPS to `api.anthropic.com`;
+    - a resolved connect and a raw connect to `1.1.1.1:443`;
+    - `asyncio.open_connection` to `1.1.1.1:443` on the proactor loop and the selector
+      loop;
+    - `asyncio.open_connection` to `api.anthropic.com:443`.
+
+    All six were refused (`raw/F/killswitch/server.log`, `egress.jsonl`).
   - The runtime-only check then confirmed that no builder or model SDK module was
     loaded.
+- **Why there were two runs.** The first run's guard had only the audit hook and three
+  blocking-socket controls (`raw/F/killswitch-run1/`). A check afterwards found a gap.
+  On Windows' proactor loop, which the server's asyncio uses, a connect to a numeric
+  address raises no audit event, so `asyncio.open_connection("1.1.1.1", 443)` connected
+  under the hook (`raw/F/guard-asyncio-gap.txt`). Run 1's other results match run 2:
+  145 checks, of which 139 passed with 6 known limitations, and 42/42 responses. But
+  its blocking claim covered only DNS lookups and blocking sockets. The asyncio wrapper
+  closed the gap, and the whole run was repeated as run 2, which is the result reported
+  here.
 - **Browser:** the browser context refused and counted every request to a host other
   than localhost. It ran in the `Pacific/Kiritimati` timezone (UTC+14), so a date
   off-by-one would show in the query arguments.
 - **What the guard does not cover:** it is process-level, not a firewall, and an OS
-  firewall rule would need your approval. libpq opens its sockets in C, outside Python's
-  audit hook. `scripts/f_sample_connections.ps1` sampled the process's TCP connections
-  instead: 62 samples during the run. Every remote address was loopback: browser clients
-  on `127.0.0.1`, and the database on `::1:5433`.
+  firewall rule would need your approval. libpq, the database driver, opens its sockets
+  in C, outside the hook and the wrapper. `scripts/f_sample_connections.ps1` sampled the
+  process's TCP connections as a coarse spot check: 97 samples over the run, about one a
+  second. Database connections last about 50 ms, so it saw only 2 of the 42. Every
+  remote address it saw was loopback: browser clients on `127.0.0.1`, and the database
+  on `::1:5433`.
 
 **The 20 steps.**
 
@@ -166,31 +206,31 @@ day.
 
 | Measure | Value |
 |---|---|
-| Browser checks | 145/145 passed, plus 6 known limitations (below) |
+| Browser checks | 145: 139 passed, 6 known limitations (below), 0 failed |
 | Responses equal to the reference SQL | 42/42 |
 | SQL queries (runtime log) | 42, all status 200 |
-| Model calls / tokens | 0 / 0. No model SDK in the process, no credentials, no call to a build endpoint. |
+| Model calls / tokens | 0 / 0. No model SDK in the process, no credentials in its environment, no call to a build endpoint. |
 | Ontology calls | 0 (AO stopped; no AO client in the process) |
-| Outbound attempts refused by the guard during the run | 0 (3 controls before start) |
+| Outbound attempts refused by the guard during the run | 0 (6 controls before start) |
 | Browser requests off localhost | 0 of 87 |
-| Server time per query (median / p95 / max) | 59 / 131 / 136 ms, of which the database was 55 / 126 / 132 ms |
-| Action to last query response, in-page steps (median / max) | 117 / 215 ms |
-| Action to last DOM change, in-page steps (median / max) | 146 / 238 ms |
-| Page loads (navigation to last DOM change) | 293 to 515 ms, and 1,299 ms for the cold first Library load |
+| Server time per query (median / p95 / max) | 70 / 135 / 170 ms, of which the database was 64 / 132 / 166 ms |
+| Action to last query response, in-page steps (median / max) | 132 / 251 ms |
+| Action to last DOM change, in-page steps (median / max) | 169 / 278 ms |
+| Page loads (navigation to last DOM change) | 345 to 533 ms, and 1,292 ms for the cold first Library load |
 
 Median database time per query:
 
 | Query | Median |
 |---|---|
-| top customers | 99 ms |
-| sales by stock group | 94 ms |
-| monthly trend | 78 ms |
-| total | 63 ms |
-| customer invoices | 20 ms |
-| customer monthly | 19 ms |
+| sales by stock group | 105 ms |
+| top customers | 97 ms |
+| monthly trend | 86 ms |
+| total | 72 ms |
+| customer invoices | 21 ms |
+| customer monthly | 21 ms |
 
-Selecting a customer took 59 to 72 ms from click to response. Changing a date took 112
-to 215 ms.
+Selecting a customer took 54 to 61 ms from click to response. Changing a date took 114
+to 251 ms. Run 1's figures were similar: a median of 59 ms per query.
 
 **Known limitations** (the six non-passing checks). They are in the Spike D bundle, which
 is immutable:
@@ -238,6 +278,8 @@ The new `test_saved_apps_fixture.py` runs the two saved bundles, exported to
   Results may differ with another AO model load, or after the hosted models change.
 - **On-screen values in trial apps** (KPIs summed in the program) were checked only for
   the two saved apps. Trial correctness covers query results.
-- **Process-level blocking.** The guard runs inside the process, and the DB driver's
-  sockets were observed, not blocked.
+- **Process-level blocking.** The guard runs inside the process. Code that opens sockets
+  in C would bypass it. The database driver's connections were spot-checked by sampling,
+  not blocked. Its first version also missed asyncio connects to numeric addresses, a
+  gap the positive control did not cover at the time.
 - **AO's native UI** comparison (optional in the plan) was not done.

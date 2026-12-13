@@ -4,28 +4,28 @@ ok  sales_by_stock_group {'start_date': '2015-01-01', 'end_date': '2016-01-01'} 
 ok  total_sales {'start_date': '2015-01-01', 'end_date': '2016-04-01'} vs total
 ok  monthly_sales_trend {'start_date': '2015-01-01', 'end_date': '2016-04-01'} vs monthly
 ok  sales_by_stock_group {'start_date': '2015-01-01', 'end_date': '2016-04-01'} vs by_stock_group
+ok  monthly_sales_trend {'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs monthly
 ok  total_sales {'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs total
 ok  sales_by_stock_group {'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs by_stock_group
-ok  monthly_sales_trend {'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs monthly
 ok  total_sales {'start_date': '2016-01-01', 'end_date': '2016-07-01'} vs total
 ok  monthly_sales_trend {'start_date': '2016-01-01', 'end_date': '2016-07-01'} vs monthly
 ok  sales_by_stock_group {'start_date': '2016-01-01', 'end_date': '2016-07-01'} vs by_stock_group
-ok  total_sales {'start_date': '2016-06-01', 'end_date': '2016-07-01'} vs total
 ok  monthly_sales_trend {'start_date': '2016-06-01', 'end_date': '2016-07-01'} vs monthly
 ok  sales_by_stock_group {'start_date': '2016-06-01', 'end_date': '2016-07-01'} vs by_stock_group
-ok  customer_monthly_sales {'customer_id': 996, 'start_date': '2015-01-01', 'end_date': '2016-01-01'} vs customer_monthly
+ok  total_sales {'start_date': '2016-06-01', 'end_date': '2016-07-01'} vs total
 ok  customer_invoices {'customer_id': 996, 'start_date': '2015-01-01', 'end_date': '2016-01-01'} vs customer_invoices
+ok  customer_monthly_sales {'customer_id': 996, 'start_date': '2015-01-01', 'end_date': '2016-01-01'} vs customer_monthly
 ok  top_customers {'start_date': '2015-01-01', 'end_date': '2016-01-01'} vs top_customers
 ok  customer_monthly_sales {'customer_id': 820, 'start_date': '2015-01-01', 'end_date': '2016-01-01'} vs customer_monthly
 ok  customer_invoices {'customer_id': 820, 'start_date': '2015-01-01', 'end_date': '2016-01-01'} vs customer_invoices
 ok  customer_invoices {'customer_id': 517, 'start_date': '2015-01-01', 'end_date': '2016-01-01'} vs customer_invoices
 ok  customer_monthly_sales {'customer_id': 517, 'start_date': '2015-01-01', 'end_date': '2016-01-01'} vs customer_monthly
-ok  customer_monthly_sales {'customer_id': 517, 'start_date': '2015-01-01', 'end_date': '2016-04-01'} vs customer_monthly
 ok  customer_invoices {'customer_id': 517, 'start_date': '2015-01-01', 'end_date': '2016-04-01'} vs customer_invoices
+ok  customer_monthly_sales {'customer_id': 517, 'start_date': '2015-01-01', 'end_date': '2016-04-01'} vs customer_monthly
 ok  top_customers {'start_date': '2015-01-01', 'end_date': '2016-04-01'} vs top_customers
 ok  customer_invoices {'customer_id': 517, 'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs customer_invoices
 ok  customer_monthly_sales {'customer_id': 517, 'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs customer_monthly
 ok  top_customers {'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs top_customers
-ok  customer_invoices {'customer_id': 506, 'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs customer_invoices
 ok  customer_monthly_sales {'customer_id': 506, 'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs customer_monthly
+ok  customer_invoices {'customer_id': 506, 'start_date': '2016-01-01', 'end_date': '2016-04-01'} vs customer_invoices
 42/42 captured responses equal the reference

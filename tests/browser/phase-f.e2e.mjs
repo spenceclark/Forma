@@ -496,14 +496,14 @@ async function usability(browser) {
       check(`${a.app_id}: two date controls`, false, { pickers });
     }
     if (a.app_id.startsWith("trial-app2")) {
-      const before = s.runs.at(-1);
       const intParams = (r) => Object.values(r?.params ?? {}).filter((v) => Number.isInteger(v));
+      const before = [...s.runs].reverse().find((r) => intParams(r).length > 0);
       const row = p.locator("[data-testid=openui-root] table").first().locator("tbody tr").nth(1);
       const target = row.locator("button, [role=button], a").first();
       await step(s, `${a.app_id}: select row 2`, () => target.click(), async (runs) => {
         const ids = runs.flatMap(intParams);
         const old = intParams(before)[0];
-        result.selection = runs.length > 0 && runs.every((r) => r.status === 200) && ids.length > 0 && ids.every((v) => v !== old);
+        result.selection = Number.isInteger(old) && runs.length > 0 && runs.every((r) => r.status === 200) && ids.length > 0 && ids.every((v) => v !== old);
         check(`${a.app_id}: selecting row 2 re-queries the detail with another customer id`, result.selection, { old, ids, runs: runs.map((r) => r.query) });
       });
     }
@@ -538,6 +538,8 @@ try {
   );
   await browser.close();
   const failed = checks.filter((c) => !c.ok && c.kind !== "known");
-  console.log(`${checks.length - failed.length}/${checks.length} checks passed (${checks.filter((c) => c.kind === "known" && !c.ok).length} known limitations)`);
+  const passed = checks.filter((c) => c.ok).length;
+  const known = checks.filter((c) => c.kind === "known" && !c.ok).length;
+  console.log(`${passed}/${checks.length} checks passed, ${known} known limitations, ${failed.length} failed`);
   process.exit(failed.length ? 1 : 0);
 }

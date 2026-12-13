@@ -1,3 +1,6 @@
-{"at": 1797183183.287288, "kind": "dns", "target": "'api.anthropic.com'", "control": true}
-{"at": 1797183183.2877343, "kind": "dns", "target": "'1.1.1.1'", "control": true}
-{"at": 1797183183.2886682, "kind": "connect", "target": "('1.1.1.1', 443)", "control": true}
+{"at": 1797183609.5879254, "kind": "dns", "target": "'api.anthropic.com'", "control": true}
+{"at": 1797183609.5883863, "kind": "dns", "target": "'1.1.1.1'", "control": true}
+{"at": 1797183609.5888488, "kind": "connect", "target": "('1.1.1.1', 443)", "control": true}
+{"at": 1797183609.5906281, "kind": "asyncio-connect", "target": "('1.1.1.1', 443)", "control": true}
+{"at": 1797183609.5978212, "kind": "dns", "target": "'api.anthropic.com'", "control": true}
+{"at": 1797183609.6000938, "kind": "asyncio-connect", "target": "('1.1.1.1', 443)", "control": true}

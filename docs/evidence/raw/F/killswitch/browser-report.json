@@ -7,7 +7,7 @@
       "step": "1. Library",
       "runs": [],
       "query_ms": null,
-      "dom_ms": 1299,
+      "dom_ms": 1292,
       "page_load": true
     },
     {
@@ -44,8 +44,8 @@
           "rows": 9
         }
       ],
-      "query_ms": 475,
-      "dom_ms": 469,
+      "query_ms": 527,
+      "dom_ms": 533,
       "page_load": true
     },
     {
@@ -82,13 +82,23 @@
           "rows": 9
         }
       ],
-      "query_ms": 215,
-      "dom_ms": 238,
+      "query_ms": 251,
+      "dom_ms": 278,
       "page_load": false
     },
     {
       "step": "4. start date 2016-01-01",
       "runs": [
+        {
+          "app": "sales-dashboard",
+          "query": "monthly_sales_trend",
+          "params": {
+            "start_date": "2016-01-01",
+            "end_date": "2016-04-01"
+          },
+          "status": 200,
+          "rows": 3
+        },
         {
           "app": "sales-dashboard",
           "query": "total_sales",
@@ -108,20 +118,10 @@
           },
           "status": 200,
           "rows": 9
-        },
-        {
-          "app": "sales-dashboard",
-          "query": "monthly_sales_trend",
-          "params": {
-            "start_date": "2016-01-01",
-            "end_date": "2016-04-01"
-          },
-          "status": 200,
-          "rows": 3
         }
       ],
-      "query_ms": 122,
-      "dom_ms": 163,
+      "query_ms": 181,
+      "dom_ms": 201,
       "page_load": false
     },
     {
@@ -158,8 +158,8 @@
           "rows": 9
         }
       ],
-      "query_ms": 90,
-      "dom_ms": 91,
+      "query_ms": 96,
+      "dom_ms": 97,
       "page_load": false
     },
     {
@@ -196,23 +196,13 @@
           "rows": 9
         }
       ],
-      "query_ms": 140,
-      "dom_ms": 176,
+      "query_ms": 149,
+      "dom_ms": 190,
       "page_load": false
     },
     {
       "step": "7. start date 2016-06-01 (after the data ends)",
       "runs": [
-        {
-          "app": "sales-dashboard",
-          "query": "total_sales",
-          "params": {
-            "start_date": "2016-06-01",
-            "end_date": "2016-07-01"
-          },
-          "status": 200,
-          "rows": 1
-        },
         {
           "app": "sales-dashboard",
           "query": "monthly_sales_trend",
@@ -232,10 +222,20 @@
           },
           "status": 200,
           "rows": 0
+        },
+        {
+          "app": "sales-dashboard",
+          "query": "total_sales",
+          "params": {
+            "start_date": "2016-06-01",
+            "end_date": "2016-07-01"
+          },
+          "status": 200,
+          "rows": 1
         }
       ],
-      "query_ms": 112,
-      "dom_ms": 147,
+      "query_ms": 114,
+      "dom_ms": 156,
       "page_load": false
     },
     {
@@ -272,31 +272,20 @@
           "rows": 9
         }
       ],
-      "query_ms": 468,
-      "dom_ms": 469,
+      "query_ms": 418,
+      "dom_ms": 420,
       "page_load": true
     },
     {
       "step": "9. back to the library",
       "runs": [],
       "query_ms": null,
-      "dom_ms": 376,
+      "dom_ms": 363,
       "page_load": true
     },
     {
       "step": "10. open customer explorer",
       "runs": [
-        {
-          "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
-          "query": "customer_monthly_sales",
-          "params": {
-            "customer_id": 996,
-            "start_date": "2015-01-01",
-            "end_date": "2016-01-01"
-          },
-          "status": 200,
-          "rows": 11
-        },
         {
           "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
           "query": "customer_invoices",
@@ -310,6 +299,17 @@
         },
         {
           "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
+          "query": "customer_monthly_sales",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 11
+        },
+        {
+          "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
           "query": "top_customers",
           "params": {
             "start_date": "2015-01-01",
@@ -319,8 +319,8 @@
           "rows": 20
         }
       ],
-      "query_ms": 452,
-      "dom_ms": 442,
+      "query_ms": 478,
+      "dom_ms": 470,
       "page_load": true
     },
     {
@@ -349,15 +349,15 @@
           "rows": 51
         }
       ],
-      "query_ms": 72,
-      "dom_ms": 78,
+      "query_ms": 54,
+      "dom_ms": 59,
       "page_load": false
     },
     {
       "step": "12. top table: next page",
       "runs": [],
       "query_ms": null,
-      "dom_ms": 18,
+      "dom_ms": 17,
       "page_load": false
     },
     {
@@ -386,24 +386,13 @@
           "rows": 12
         }
       ],
-      "query_ms": 62,
-      "dom_ms": 67,
+      "query_ms": 57,
+      "dom_ms": 60,
       "page_load": false
     },
     {
       "step": "14. end date 2016-04-01",
       "runs": [
-        {
-          "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
-          "query": "customer_monthly_sales",
-          "params": {
-            "customer_id": 517,
-            "start_date": "2015-01-01",
-            "end_date": "2016-04-01"
-          },
-          "status": 200,
-          "rows": 15
-        },
         {
           "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
           "query": "customer_invoices",
@@ -417,6 +406,17 @@
         },
         {
           "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
+          "query": "customer_monthly_sales",
+          "params": {
+            "customer_id": 517,
+            "start_date": "2015-01-01",
+            "end_date": "2016-04-01"
+          },
+          "status": 200,
+          "rows": 15
+        },
+        {
+          "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
           "query": "top_customers",
           "params": {
             "start_date": "2015-01-01",
@@ -426,8 +426,8 @@
           "rows": 20
         }
       ],
-      "query_ms": 183,
-      "dom_ms": 205,
+      "query_ms": 161,
+      "dom_ms": 182,
       "page_load": false
     },
     {
@@ -466,24 +466,13 @@
           "rows": 20
         }
       ],
-      "query_ms": 123,
-      "dom_ms": 145,
+      "query_ms": 165,
+      "dom_ms": 192,
       "page_load": false
     },
     {
       "step": "16. View row 1",
       "runs": [
-        {
-          "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
-          "query": "customer_invoices",
-          "params": {
-            "customer_id": 506,
-            "start_date": "2016-01-01",
-            "end_date": "2016-04-01"
-          },
-          "status": 200,
-          "rows": 19
-        },
         {
           "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
           "query": "customer_monthly_sales",
@@ -494,33 +483,33 @@
           },
           "status": 200,
           "rows": 3
+        },
+        {
+          "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
+          "query": "customer_invoices",
+          "params": {
+            "customer_id": 506,
+            "start_date": "2016-01-01",
+            "end_date": "2016-04-01"
+          },
+          "status": 200,
+          "rows": 19
         }
       ],
-      "query_ms": 59,
-      "dom_ms": 61,
+      "query_ms": 61,
+      "dom_ms": 65,
       "page_load": false
     },
     {
       "step": "17. invoice table: next page",
       "runs": [],
       "query_ms": null,
-      "dom_ms": 20,
+      "dom_ms": 18,
       "page_load": false
     },
     {
       "step": "18. reload",
       "runs": [
-        {
-          "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
-          "query": "customer_invoices",
-          "params": {
-            "customer_id": 996,
-            "start_date": "2015-01-01",
-            "end_date": "2016-01-01"
-          },
-          "status": 200,
-          "rows": 37
-        },
         {
           "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
           "query": "customer_monthly_sales",
@@ -534,6 +523,17 @@
         },
         {
           "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
+          "query": "customer_invoices",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 37
+        },
+        {
+          "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
           "query": "top_customers",
           "params": {
             "start_date": "2015-01-01",
@@ -543,15 +543,15 @@
           "rows": 20
         }
       ],
-      "query_ms": 514,
-      "dom_ms": 515,
+      "query_ms": 502,
+      "dom_ms": 503,
       "page_load": true
     },
     {
       "step": "19. back to the library",
       "runs": [],
       "query_ms": null,
-      "dom_ms": 293,
+      "dom_ms": 345,
       "page_load": true
     },
     {
@@ -588,8 +588,8 @@
           "rows": 9
         }
       ],
-      "query_ms": 413,
-      "dom_ms": 407,
+      "query_ms": 474,
+      "dom_ms": 468,
       "page_load": true
     }
   ],
@@ -2846,6 +2846,32 @@
     {
       "step": "4. start date 2016-01-01",
       "app": "sales-dashboard",
+      "query": "monthly_sales_trend",
+      "params": {
+        "start_date": "2016-01-01",
+        "end_date": "2016-04-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month_start": "2016-01-01",
+          "sales_excl_tax": "4447705.95"
+        },
+        {
+          "month_start": "2016-02-01",
+          "sales_excl_tax": "4005616.85"
+        },
+        {
+          "month_start": "2016-03-01",
+          "sales_excl_tax": "4645254.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "4. start date 2016-01-01",
+      "app": "sales-dashboard",
       "query": "total_sales",
       "params": {
         "start_date": "2016-01-01",
@@ -2905,32 +2931,6 @@
         {
           "stockgroupname": "Mugs",
           "sales_excl_tax": "235430.00"
-        }
-      ],
-      "truncated": false,
-      "error": null
-    },
-    {
-      "step": "4. start date 2016-01-01",
-      "app": "sales-dashboard",
-      "query": "monthly_sales_trend",
-      "params": {
-        "start_date": "2016-01-01",
-        "end_date": "2016-04-01"
-      },
-      "status": 200,
-      "rows": [
-        {
-          "month_start": "2016-01-01",
-          "sales_excl_tax": "4447705.95"
-        },
-        {
-          "month_start": "2016-02-01",
-          "sales_excl_tax": "4005616.85"
-        },
-        {
-          "month_start": "2016-03-01",
-          "sales_excl_tax": "4645254.00"
         }
       ],
       "truncated": false,
@@ -3133,23 +3133,6 @@
     {
       "step": "7. start date 2016-06-01 (after the data ends)",
       "app": "sales-dashboard",
-      "query": "total_sales",
-      "params": {
-        "start_date": "2016-06-01",
-        "end_date": "2016-07-01"
-      },
-      "status": 200,
-      "rows": [
-        {
-          "total_excluding_tax": null
-        }
-      ],
-      "truncated": false,
-      "error": null
-    },
-    {
-      "step": "7. start date 2016-06-01 (after the data ends)",
-      "app": "sales-dashboard",
       "query": "monthly_sales_trend",
       "params": {
         "start_date": "2016-06-01",
@@ -3170,6 +3153,23 @@
       },
       "status": 200,
       "rows": [],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "7. start date 2016-06-01 (after the data ends)",
+      "app": "sales-dashboard",
+      "query": "total_sales",
+      "params": {
+        "start_date": "2016-06-01",
+        "end_date": "2016-07-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "total_excluding_tax": null
+        }
+      ],
       "truncated": false,
       "error": null
     },
@@ -3297,65 +3297,6 @@
         {
           "stockgroupname": "Mugs",
           "sales_excl_tax": "1004484.00"
-        }
-      ],
-      "truncated": false,
-      "error": null
-    },
-    {
-      "step": "10. open customer explorer",
-      "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
-      "query": "customer_monthly_sales",
-      "params": {
-        "customer_id": 996,
-        "start_date": "2015-01-01",
-        "end_date": "2016-01-01"
-      },
-      "status": 200,
-      "rows": [
-        {
-          "month": "2015-01-01",
-          "sales_excluding_tax": "9165.00"
-        },
-        {
-          "month": "2015-02-01",
-          "sales_excluding_tax": "2794.00"
-        },
-        {
-          "month": "2015-03-01",
-          "sales_excluding_tax": "549.50"
-        },
-        {
-          "month": "2015-04-01",
-          "sales_excluding_tax": "28577.40"
-        },
-        {
-          "month": "2015-05-01",
-          "sales_excluding_tax": "508.00"
-        },
-        {
-          "month": "2015-06-01",
-          "sales_excluding_tax": "20138.00"
-        },
-        {
-          "month": "2015-07-01",
-          "sales_excluding_tax": "2258.00"
-        },
-        {
-          "month": "2015-08-01",
-          "sales_excluding_tax": "45809.20"
-        },
-        {
-          "month": "2015-09-01",
-          "sales_excluding_tax": "15875.40"
-        },
-        {
-          "month": "2015-10-01",
-          "sales_excluding_tax": "2646.00"
-        },
-        {
-          "month": "2015-11-01",
-          "sales_excluding_tax": "21311.20"
         }
       ],
       "truncated": false,
@@ -3556,6 +3497,65 @@
           "invoiceid": 59329,
           "invoicedate": "2015-11-27",
           "amount_excluding_tax": "432.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "10. open customer explorer",
+      "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-01-01",
+          "sales_excluding_tax": "9165.00"
+        },
+        {
+          "month": "2015-02-01",
+          "sales_excluding_tax": "2794.00"
+        },
+        {
+          "month": "2015-03-01",
+          "sales_excluding_tax": "549.50"
+        },
+        {
+          "month": "2015-04-01",
+          "sales_excluding_tax": "28577.40"
+        },
+        {
+          "month": "2015-05-01",
+          "sales_excluding_tax": "508.00"
+        },
+        {
+          "month": "2015-06-01",
+          "sales_excluding_tax": "20138.00"
+        },
+        {
+          "month": "2015-07-01",
+          "sales_excluding_tax": "2258.00"
+        },
+        {
+          "month": "2015-08-01",
+          "sales_excluding_tax": "45809.20"
+        },
+        {
+          "month": "2015-09-01",
+          "sales_excluding_tax": "15875.40"
+        },
+        {
+          "month": "2015-10-01",
+          "sales_excluding_tax": "2646.00"
+        },
+        {
+          "month": "2015-11-01",
+          "sales_excluding_tax": "21311.20"
         }
       ],
       "truncated": false,
@@ -4284,81 +4284,6 @@
     {
       "step": "14. end date 2016-04-01",
       "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
-      "query": "customer_monthly_sales",
-      "params": {
-        "customer_id": 517,
-        "start_date": "2015-01-01",
-        "end_date": "2016-04-01"
-      },
-      "status": 200,
-      "rows": [
-        {
-          "month": "2015-01-01",
-          "sales_excluding_tax": "10192.20"
-        },
-        {
-          "month": "2015-02-01",
-          "sales_excluding_tax": "16851.00"
-        },
-        {
-          "month": "2015-03-01",
-          "sales_excluding_tax": "16778.75"
-        },
-        {
-          "month": "2015-04-01",
-          "sales_excluding_tax": "5195.00"
-        },
-        {
-          "month": "2015-05-01",
-          "sales_excluding_tax": "11014.00"
-        },
-        {
-          "month": "2015-06-01",
-          "sales_excluding_tax": "11729.25"
-        },
-        {
-          "month": "2015-07-01",
-          "sales_excluding_tax": "2709.00"
-        },
-        {
-          "month": "2015-08-01",
-          "sales_excluding_tax": "1124.00"
-        },
-        {
-          "month": "2015-09-01",
-          "sales_excluding_tax": "5666.00"
-        },
-        {
-          "month": "2015-10-01",
-          "sales_excluding_tax": "9783.00"
-        },
-        {
-          "month": "2015-11-01",
-          "sales_excluding_tax": "4564.20"
-        },
-        {
-          "month": "2015-12-01",
-          "sales_excluding_tax": "35115.20"
-        },
-        {
-          "month": "2016-01-01",
-          "sales_excluding_tax": "1080.00"
-        },
-        {
-          "month": "2016-02-01",
-          "sales_excluding_tax": "15930.00"
-        },
-        {
-          "month": "2016-03-01",
-          "sales_excluding_tax": "2197.00"
-        }
-      ],
-      "truncated": false,
-      "error": null
-    },
-    {
-      "step": "14. end date 2016-04-01",
-      "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
       "query": "customer_invoices",
       "params": {
         "customer_id": 517,
@@ -4591,6 +4516,81 @@
           "invoiceid": 65595,
           "invoicedate": "2016-03-15",
           "amount_excluding_tax": "2197.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "14. end date 2016-04-01",
+      "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 517,
+        "start_date": "2015-01-01",
+        "end_date": "2016-04-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-01-01",
+          "sales_excluding_tax": "10192.20"
+        },
+        {
+          "month": "2015-02-01",
+          "sales_excluding_tax": "16851.00"
+        },
+        {
+          "month": "2015-03-01",
+          "sales_excluding_tax": "16778.75"
+        },
+        {
+          "month": "2015-04-01",
+          "sales_excluding_tax": "5195.00"
+        },
+        {
+          "month": "2015-05-01",
+          "sales_excluding_tax": "11014.00"
+        },
+        {
+          "month": "2015-06-01",
+          "sales_excluding_tax": "11729.25"
+        },
+        {
+          "month": "2015-07-01",
+          "sales_excluding_tax": "2709.00"
+        },
+        {
+          "month": "2015-08-01",
+          "sales_excluding_tax": "1124.00"
+        },
+        {
+          "month": "2015-09-01",
+          "sales_excluding_tax": "5666.00"
+        },
+        {
+          "month": "2015-10-01",
+          "sales_excluding_tax": "9783.00"
+        },
+        {
+          "month": "2015-11-01",
+          "sales_excluding_tax": "4564.20"
+        },
+        {
+          "month": "2015-12-01",
+          "sales_excluding_tax": "35115.20"
+        },
+        {
+          "month": "2016-01-01",
+          "sales_excluding_tax": "1080.00"
+        },
+        {
+          "month": "2016-02-01",
+          "sales_excluding_tax": "15930.00"
+        },
+        {
+          "month": "2016-03-01",
+          "sales_excluding_tax": "2197.00"
         }
       ],
       "truncated": false,
@@ -4899,6 +4899,33 @@
     {
       "step": "16. View row 1",
       "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 506,
+        "start_date": "2016-01-01",
+        "end_date": "2016-04-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2016-01-01",
+          "sales_excluding_tax": "4895.80"
+        },
+        {
+          "month": "2016-02-01",
+          "sales_excluding_tax": "46850.20"
+        },
+        {
+          "month": "2016-03-01",
+          "sales_excluding_tax": "16663.20"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "16. View row 1",
+      "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
       "query": "customer_invoices",
       "params": {
         "customer_id": 506,
@@ -5007,27 +5034,59 @@
       "error": null
     },
     {
-      "step": "16. View row 1",
+      "step": "18. reload",
       "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
       "query": "customer_monthly_sales",
       "params": {
-        "customer_id": 506,
-        "start_date": "2016-01-01",
-        "end_date": "2016-04-01"
+        "customer_id": 996,
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
       },
       "status": 200,
       "rows": [
         {
-          "month": "2016-01-01",
-          "sales_excluding_tax": "4895.80"
+          "month": "2015-01-01",
+          "sales_excluding_tax": "9165.00"
         },
         {
-          "month": "2016-02-01",
-          "sales_excluding_tax": "46850.20"
+          "month": "2015-02-01",
+          "sales_excluding_tax": "2794.00"
         },
         {
-          "month": "2016-03-01",
-          "sales_excluding_tax": "16663.20"
+          "month": "2015-03-01",
+          "sales_excluding_tax": "549.50"
+        },
+        {
+          "month": "2015-04-01",
+          "sales_excluding_tax": "28577.40"
+        },
+        {
+          "month": "2015-05-01",
+          "sales_excluding_tax": "508.00"
+        },
+        {
+          "month": "2015-06-01",
+          "sales_excluding_tax": "20138.00"
+        },
+        {
+          "month": "2015-07-01",
+          "sales_excluding_tax": "2258.00"
+        },
+        {
+          "month": "2015-08-01",
+          "sales_excluding_tax": "45809.20"
+        },
+        {
+          "month": "2015-09-01",
+          "sales_excluding_tax": "15875.40"
+        },
+        {
+          "month": "2015-10-01",
+          "sales_excluding_tax": "2646.00"
+        },
+        {
+          "month": "2015-11-01",
+          "sales_excluding_tax": "21311.20"
         }
       ],
       "truncated": false,
@@ -5228,65 +5287,6 @@
           "invoiceid": 59329,
           "invoicedate": "2015-11-27",
           "amount_excluding_tax": "432.00"
-        }
-      ],
-      "truncated": false,
-      "error": null
-    },
-    {
-      "step": "18. reload",
-      "app": "customer-explorer-invoiced-sales-excluding-tax-a8ff",
-      "query": "customer_monthly_sales",
-      "params": {
-        "customer_id": 996,
-        "start_date": "2015-01-01",
-        "end_date": "2016-01-01"
-      },
-      "status": 200,
-      "rows": [
-        {
-          "month": "2015-01-01",
-          "sales_excluding_tax": "9165.00"
-        },
-        {
-          "month": "2015-02-01",
-          "sales_excluding_tax": "2794.00"
-        },
-        {
-          "month": "2015-03-01",
-          "sales_excluding_tax": "549.50"
-        },
-        {
-          "month": "2015-04-01",
-          "sales_excluding_tax": "28577.40"
-        },
-        {
-          "month": "2015-05-01",
-          "sales_excluding_tax": "508.00"
-        },
-        {
-          "month": "2015-06-01",
-          "sales_excluding_tax": "20138.00"
-        },
-        {
-          "month": "2015-07-01",
-          "sales_excluding_tax": "2258.00"
-        },
-        {
-          "month": "2015-08-01",
-          "sales_excluding_tax": "45809.20"
-        },
-        {
-          "month": "2015-09-01",
-          "sales_excluding_tax": "15875.40"
-        },
-        {
-          "month": "2015-10-01",
-          "sales_excluding_tax": "2646.00"
-        },
-        {
-          "month": "2015-11-01",
-          "sales_excluding_tax": "21311.20"
         }
       ],
       "truncated": false,
