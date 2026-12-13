@@ -9,7 +9,9 @@ Comparison is a multiset of rows. Because AO may add columns or order them
 differently, each reference is matched against every injective projection of
 AO's columns; numeric values are compared exactly and after rounding to 2 dp.
 
-Usage (repo root):  uv run python scripts/spike_a_ask.py [question_id ...]
+Usage (repo root):  uv run python scripts/spike_a_ask.py [--label NAME] [question_id ...]
+
+With --label, results go to docs/evidence/raw/A/NAME/ instead of raw/A/.
 """
 
 import datetime as dt
@@ -101,10 +103,11 @@ def _run(conn: psycopg.Connection, query: str) -> tuple[list[str], list[Row], fl
     return cols, rows, (time.perf_counter() - started) * 1000
 
 
-def main(selected: list[str]) -> None:
+def main(selected: list[str], label: str | None = None) -> None:
     s = get_settings()
     spec: dict[str, Any] = json.loads(QUESTIONS.read_text(encoding="utf-8"))
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = OUT_DIR / label if label else OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
     runtime = psycopg.connect(s.wwi_conninfo("forma_runtime", s.wwi_runtime_password))
     with AutoOntologyClient() as ao, runtime:
         for q in spec["questions"]:
@@ -152,9 +155,13 @@ def main(selected: list[str]) -> None:
                 comparisons=comparisons,
                 verdict=verdict,
             )
-            path: Path = OUT_DIR / f"{q['id']}.json"
+            path: Path = out_dir / f"{q['id']}.json"
             path.write_text(report.model_dump_json(indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    args = sys.argv[1:]
+    run_label: str | None = None
+    if args[:1] == ["--label"]:
+        run_label, args = args[1], args[2:]
+    main(args, run_label)

@@ -156,6 +156,33 @@ Each answer's SQL was re-executed as `forma_runtime` and compared as a full mult
   3. **One manual ontology correction is the obvious fix:** edit the Extended Price description, or certify a "Sales (excl. tax)" metric. That counts as "manual terminology correction" effort (§12) and turns generation into "assisted". It is not yet done, pending a decision.
 - **Model-call accounting:** AO's chat-model calls aren't visible in its logs (only the 221 compile-time embedding calls are). Per-stage counts need NVIDIA's usage page or a proxy.
 
+## A10 — After one manual ontology correction (user-approved)
+**Correction.** The Invoice Line → Extended Price column attribute was patched through the public API (`PATCH /api/terms/{term_id}/column-attributes/{attr_id}`, fixed token) and certified.
+- New description: "Line total INCLUDING tax: quantity x unit price + tax amount (tax amount = quantity x unit price x tax rate / 100). For amounts excluding tax use extendedprice - taxamount, which equals quantity x unit price."
+- All three identities were verified on 228,265/228,265 invoice lines before writing.
+- The PATCH response body was empty-shaped, but reading it back showed the new description, `certified: true` and `review_status: current`.
+- **From here on, generation is "assisted" (§9D):** one manual terminology correction, about 10 minutes of effort.
+
+**Re-asked twice** (`--label after-fix-1`, `after-fix-2`; raw output in `raw/A/after-fix-*/`). Q5 is judged tie-aware: its non-zero rows must equal gold's 39 non-zero rows.
+
+| Run | Q1 total | Q2 by group | Q3 customer | Q4 monthly | Q5 gold 37 | Correct |
+|---|---|---|---|---|---|---|
+| Before fix | ✗ incl. tax | ✗ incl. tax | ✗ incl. tax | ✓ | ✓ | 2/5 |
+| After fix, run 1 | ✓ (`customertransactions.amountexcludingtax`) | ✓ (`quantity*unitprice`) | ✓ (`amountexcludingtax`) | ✗ `extendedprice` | ✓ | 4/5 |
+| After fix, run 2 | ✗ `extendedprice` | ✗ `extendedprice` | ✗ `extendedprice` | ✗ `extendedprice` | ✓ | 1/5 |
+| UI, before fix | — | — | — | ✗ `extendedprice` | — | — |
+
+Across all runs, the tax-sensitive questions (Q1–Q4) were right 1/4 before the fix, then 3/4 and 0/4 after it. Latency varied too: 14–102 s per question.
+
+**Findings**
+1. **A certified correction to a column description is necessary but not sufficient.** AO used the corrected semantics in one run and ignored them in the next. Every wrong answer still labelled its column "excl. tax".
+2. **AO's output is a candidate, not an answer.** Forma's builder must (a) validate each candidate against an independent check and (b) re-ask within a bounded budget when the check fails. Spike C's admission checks must include semantic reference checks, not only original-vs-parameterised equivalence, which would pass every wrong query here.
+3. **Unused levers to test next (Spike C/D)**, in increasing ontology effort:
+   - The chat API's `evidence` request field lets the builder pass the metric definition with the question (Eval's gold questions use it).
+   - A certified **SqlAttribute** (a metric defined as SQL on the term), rather than only a column description. Compile found none, so none exist yet.
+   - The Eval dataset's `custom_analyses.json`, which AO reports in `custom_analyses_used`.
+4. Q5 was right in all three runs, and the tie at the cutoff makes it ill-posed as a gold check.
+
 ## Totals (Spike A)
 | Item | Value |
 |---|---|

@@ -1,0 +1,98 @@
+{
+  "id": "q5_gold37_top_customers",
+  "question": "What are the top 100 customers based on the highest cumulative transaction amounts?",
+  "ao": {
+    "question": "What are the top 100 customers based on the highest cumulative transaction amounts?",
+    "target_db": null,
+    "answer": {
+      "response": "The query computes each customer's cumulative transaction amount by summing the transactionamount column in the sales.customertransactions table, then ranks customers by this total in descending order and returns the top 100 customers.",
+      "sql_code": "SELECT customerid, SUM(transactionamount) AS total_amount\nFROM sales.customertransactions\nGROUP BY customerid\nORDER BY total_amount DESC\nLIMIT 100",
+      "sql_response_from_db": [
+        "[{\"customerid\":401,\"total_amount\":97053.58},{\"customerid\":1,\"total_amount\":56435.84},{\"customerid\":995,\"total_amount\":13212.12},{\"customerid\":953,\"total_amount\":6728.65},{\"customerid\":840,\"total_amount\":5975.4},{\"customerid\":813,\"total_amount\":5767.83},{\"customerid\":835,\"total_amount\":5732.98},{\"customerid\":900,\"total_amount\":5689.31},{\"customerid\":915,\"total_amount\":5511.15},{\"customerid\":911,\"total_amount\":5422.25},{\"customerid\":856,\"total_amount\":5157.75},{\"customerid\":1015,\"total_amount\":4713.85},{\"customerid\":822,\"total_amount\":4127.93},{\"customerid\":1014,\"total_amount\":4038.8},{\"customerid\":983,\"total_amount\":3876.65},{\"customerid\":919,\"total_amount\":3545.22},{\"customerid\":802,\"total_amount\":3427.58},{\"customerid\":860,\"total_amount\":3276.35},{\"customerid\":1028,\"total_amount\":3091.2},{\"customerid\":1018,\"total_amount\":3034.85},{\"customerid\":895,\"total_amount\":2685.25},{\"customerid\":937,\"total_amount\":2217.33},{\"customerid\":967,\"total_amount\":2157.4},{\"customerid\":925,\"total_amount\":1910.73},{\"customerid\":986,\"total_amount\":1834.25},{\"customerid\":891,\"total_amount\":1517.08},{\"customerid\":810,\"total_amount\":1456.4},{\"customerid\":978,\"total_amount\":1361.6},{\"customerid\":972,\"total_amount\":1361.6},{\"customerid\":933,\"total_amount\":1223.6},{\"customerid\":890,\"total_amount\":745.2},{\"customerid\":838,\"total_amount\":613.18},{\"customerid\":827,\"total_amount\":449.65},{\"customerid\":910,\"total_amount\":426.08},{\"customerid\":975,\"total_amount\":365.7},{\"customerid\":1053,\"total_amount\":325.45},{\"customerid\":989,\"total_amount\":235.75},{\"customerid\":849,\"total_amount\":201.25},{\"customerid\":1025,\"total_amount\":104.65},{\"customerid\":998,\"total_amount\":0.0},{\"customerid\":954,\"total_amount\":0.0},{\"customerid\":826,\"total_amount\":0.0},{\"customerid\":957,\"total_amount\":0.0},{\"customerid\":941,\"total_amount\":0.0},{\"customerid\":817,\"total_amount\":0.0},{\"customerid\":867,\"total_amount\":0.0},{\"customerid\":859,\"total_amount\":0.0},{\"customerid\":843,\"total_amount\":0.0},{\"customerid\":929,\"total_amount\":0.0},{\"customerid\":874,\"total_amount\":0.0},{\"customerid\":1004,\"total_amount\":0.0},{\"customerid\":1016,\"total_amount\":0.0},{\"customerid\":815,\"total_amount\":0.0},{\"customerid\":842,\"total_amount\":0.0},{\"customerid\":914,\"total_amount\":0.0},{\"customerid\":1043,\"total_amount\":0.0},{\"customerid\":870,\"total_amount\":0.0},{\"customerid\":824,\"total_amount\":0.0},{\"customerid\":1054,\"total_amount\":0.0},{\"customerid\":1024,\"total_amount\":0.0},{\"customerid\":1021,\"total_amount\":0.0},{\"customerid\":913,\"total_amount\":0.0},{\"customerid\":872,\"total_amount\":0.0},{\"customerid\":1031,\"total_amount\":0.0},{\"customerid\":819,\"total_amount\":0.0},{\"customerid\":839,\"total_amount\":0.0},{\"customerid\":1037,\"total_amount\":0.0},{\"customerid\":845,\"total_amount\":0.0},{\"customerid\":1046,\"total_amount\":0.0},{\"customerid\":971,\"total_amount\":0.0},{\"customerid\":1057,\"total_amount\":0.0},{\"customerid\":876,\"total_amount\":0.0},{\"customerid\":1045,\"total_amount\":0.0},{\"customerid\":858,\"total_amount\":0.0},{\"customerid\":1007,\"total_amount\":0.0},{\"customerid\":1058,\"total_amount\":0.0},{\"customerid\":875,\"total_amount\":0.0},{\"customerid\":991,\"total_amount\":0.0},{\"customerid\":920,\"total_amount\":0.0},{\"customerid\":940,\"total_amount\":0.0},{\"customerid\":823,\"total_amount\":0.0},{\"customerid\":1003,\"total_amount\":0.0},{\"customerid\":959,\"total_amount\":0.0},{\"customerid\":951,\"total_amount\":0.0},{\"customerid\":889,\"total_amount\":0.0},{\"customerid\":873,\"total_amount\":0.0},{\"customerid\":884,\"total_amount\":0.0},{\"customerid\":866,\"total_amount\":0.0},{\"customerid\":1036,\"total_amount\":0.0},{\"customerid\":906,\"total_amount\":0.0},{\"customerid\":909,\"total_amount\":0.0},{\"customerid\":902,\"total_amount\":0.0},{\"customerid\":924,\"total_amount\":0.0},{\"customerid\":1047,\"total_amount\":0.0},{\"customerid\":963,\"total_amount\":0.0},{\"customerid\":1049,\"total_amount\":0.0},{\"customerid\":804,\"total_amount\":0.0},{\"customerid\":808,\"total_amount\":0.0},{\"customerid\":892,\"total_amount\":0.0},{\"customerid\":879,\"total_amount\":0.0}]"
+      ],
+      "thoughts": "- Searching the data and writing SQL: Searching for: customer transaction amount\n- Searching the data and writing SQL: Searching for: sales.customers\n- Searching the data and writing SQL: Searching for: sales.customers columns\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+      "sql_columns": [],
+      "custom_analyses_used": [],
+      "sql_is_snapshot": false
+    },
+    "error": null,
+    "sql_events": [
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "SELECT customerid, SUM(transactionamount) AS total_amount\nFROM sales.customertransactions\nGROUP BY customerid\nORDER BY total_amount DESC\nLIMIT 100"
+      }
+    ],
+    "raw_events": [
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "react_sql_agent",
+        "thought": null,
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "react_sql_agent",
+        "thought": "Submitting the final query.",
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "SELECT customerid, SUM(transactionamount) AS total_amount\nFROM sales.customertransactions\nGROUP BY customerid\nORDER BY total_amount DESC\nLIMIT 100"
+      },
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "result",
+        "answer": {
+          "response": "The query computes each customer's cumulative transaction amount by summing the transactionamount column in the sales.customertransactions table, then ranks customers by this total in descending order and returns the top 100 customers.",
+          "sql_code": "SELECT customerid, SUM(transactionamount) AS total_amount\nFROM sales.customertransactions\nGROUP BY customerid\nORDER BY total_amount DESC\nLIMIT 100",
+          "sql_columns": [],
+          "custom_analyses_used": [],
+          "sql_response_from_db": [
+            "[{\"customerid\":401,\"total_amount\":97053.58},{\"customerid\":1,\"total_amount\":56435.84},{\"customerid\":995,\"total_amount\":13212.12},{\"customerid\":953,\"total_amount\":6728.65},{\"customerid\":840,\"total_amount\":5975.4},{\"customerid\":813,\"total_amount\":5767.83},{\"customerid\":835,\"total_amount\":5732.98},{\"customerid\":900,\"total_amount\":5689.31},{\"customerid\":915,\"total_amount\":5511.15},{\"customerid\":911,\"total_amount\":5422.25},{\"customerid\":856,\"total_amount\":5157.75},{\"customerid\":1015,\"total_amount\":4713.85},{\"customerid\":822,\"total_amount\":4127.93},{\"customerid\":1014,\"total_amount\":4038.8},{\"customerid\":983,\"total_amount\":3876.65},{\"customerid\":919,\"total_amount\":3545.22},{\"customerid\":802,\"total_amount\":3427.58},{\"customerid\":860,\"total_amount\":3276.35},{\"customerid\":1028,\"total_amount\":3091.2},{\"customerid\":1018,\"total_amount\":3034.85},{\"customerid\":895,\"total_amount\":2685.25},{\"customerid\":937,\"total_amount\":2217.33},{\"customerid\":967,\"total_amount\":2157.4},{\"customerid\":925,\"total_amount\":1910.73},{\"customerid\":986,\"total_amount\":1834.25},{\"customerid\":891,\"total_amount\":1517.08},{\"customerid\":810,\"total_amount\":1456.4},{\"customerid\":978,\"total_amount\":1361.6},{\"customerid\":972,\"total_amount\":1361.6},{\"customerid\":933,\"total_amount\":1223.6},{\"customerid\":890,\"total_amount\":745.2},{\"customerid\":838,\"total_amount\":613.18},{\"customerid\":827,\"total_amount\":449.65},{\"customerid\":910,\"total_amount\":426.08},{\"customerid\":975,\"total_amount\":365.7},{\"customerid\":1053,\"total_amount\":325.45},{\"customerid\":989,\"total_amount\":235.75},{\"customerid\":849,\"total_amount\":201.25},{\"customerid\":1025,\"total_amount\":104.65},{\"customerid\":998,\"total_amount\":0.0},{\"customerid\":954,\"total_amount\":0.0},{\"customerid\":826,\"total_amount\":0.0},{\"customerid\":957,\"total_amount\":0.0},{\"customerid\":941,\"total_amount\":0.0},{\"customerid\":817,\"total_amount\":0.0},{\"customerid\":867,\"total_amount\":0.0},{\"customerid\":859,\"total_amount\":0.0},{\"customerid\":843,\"total_amount\":0.0},{\"customerid\":929,\"total_amount\":0.0},{\"customerid\":874,\"total_amount\":0.0},{\"customerid\":1004,\"total_amount\":0.0},{\"customerid\":1016,\"total_amount\":0.0},{\"customerid\":815,\"total_amount\":0.0},{\"customerid\":842,\"total_amount\":0.0},{\"customerid\":914,\"total_amount\":0.0},{\"customerid\":1043,\"total_amount\":0.0},{\"customerid\":870,\"total_amount\":0.0},{\"customerid\":824,\"total_amount\":0.0},{\"customerid\":1054,\"total_amount\":0.0},{\"customerid\":1024,\"total_amount\":0.0},{\"customerid\":1021,\"total_amount\":0.0},{\"customerid\":913,\"total_amount\":0.0},{\"customerid\":872,\"total_amount\":0.0},{\"customerid\":1031,\"total_amount\":0.0},{\"customerid\":819,\"total_amount\":0.0},{\"customerid\":839,\"total_amount\":0.0},{\"customerid\":1037,\"total_amount\":0.0},{\"customerid\":845,\"total_amount\":0.0},{\"customerid\":1046,\"total_amount\":0.0},{\"customerid\":971,\"total_amount\":0.0},{\"customerid\":1057,\"total_amount\":0.0},{\"customerid\":876,\"total_amount\":0.0},{\"customerid\":1045,\"total_amount\":0.0},{\"customerid\":858,\"total_amount\":0.0},{\"customerid\":1007,\"total_amount\":0.0},{\"customerid\":1058,\"total_amount\":0.0},{\"customerid\":875,\"total_amount\":0.0},{\"customerid\":991,\"total_amount\":0.0},{\"customerid\":920,\"total_amount\":0.0},{\"customerid\":940,\"total_amount\":0.0},{\"customerid\":823,\"total_amount\":0.0},{\"customerid\":1003,\"total_amount\":0.0},{\"customerid\":959,\"total_amount\":0.0},{\"customerid\":951,\"total_amount\":0.0},{\"customerid\":889,\"total_amount\":0.0},{\"customerid\":873,\"total_amount\":0.0},{\"customerid\":884,\"total_amount\":0.0},{\"customerid\":866,\"total_amount\":0.0},{\"customerid\":1036,\"total_amount\":0.0},{\"customerid\":906,\"total_amount\":0.0},{\"customerid\":909,\"total_amount\":0.0},{\"customerid\":902,\"total_amount\":0.0},{\"customerid\":924,\"total_amount\":0.0},{\"customerid\":1047,\"total_amount\":0.0},{\"customerid\":963,\"total_amount\":0.0},{\"customerid\":1049,\"total_amount\":0.0},{\"customerid\":804,\"total_amount\":0.0},{\"customerid\":808,\"total_amount\":0.0},{\"customerid\":892,\"total_amount\":0.0},{\"customerid\":879,\"total_amount\":0.0}]"
+          ],
+          "sql_is_snapshot": false,
+          "thoughts": "- Searching the data and writing SQL: Searching for: customer transaction amount\n- Searching the data and writing SQL: Searching for: sales.customers\n- Searching the data and writing SQL: Searching for: sales.customers columns\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+        },
+        "target_db": "wideworldimporters"
+      }
+    ],
+    "elapsed_s": 21.59,
+    "status": "answered"
+  },
+  "execution": {
+    "ok": true,
+    "error": null,
+    "columns": [
+      "customerid",
+      "total_amount"
+    ],
+    "row_count": 100,
+    "elapsed_ms": 18.476000012014993
+  },
+  "comparisons": [
+    {
+      "reference": "gold",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 100
+    }
+  ],
+  "verdict": "no reference matched"
+}

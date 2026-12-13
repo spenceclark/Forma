@@ -1,0 +1,111 @@
+{
+  "id": "q3_customer_invoices_may_2015",
+  "question": "List the invoices for customer Wingtip Toys (Cadogan, PA) in May 2015 with invoice ID, invoice date and invoice total excluding tax.",
+  "ao": {
+    "question": "List the invoices for customer Wingtip Toys (Cadogan, PA) in May 2015 with invoice ID, invoice date and invoice total excluding tax.",
+    "target_db": null,
+    "answer": {
+      "response": "This query lists the invoices for customer Wingtip Toys (Cadogan, PA) in May 2015, returning the invoice ID, invoice date, and invoice total excluding tax. It joins the sales.invoices and sales.customertransactions tables on invoice ID, filters by customer ID 437 (which corresponds to Wingtip Toys (Cadogan, PA) in the sales.customers table), and restricts results to invoices dated between 2015-05-01 and 2015-05-31.",
+      "sql_code": "SELECT \n    i.invoiceid, \n    i.invoicedate, \n    ct.amountexcludingtax\nFROM sales.invoices i\nJOIN sales.customertransactions ct ON ct.invoiceid = i.invoiceid\nWHERE i.customerid = 437\n  AND i.invoicedate >= '2015-05-01' AND i.invoicedate < '2015-06-01'",
+      "sql_response_from_db": [
+        "[{\"invoiceid\":46587,\"invoicedate\":\"2015-05-05T00:00:00.000\",\"amountexcludingtax\":3122.0},{\"invoiceid\":46600,\"invoicedate\":\"2015-05-05T00:00:00.000\",\"amountexcludingtax\":2560.0},{\"invoiceid\":46745,\"invoicedate\":\"2015-05-07T00:00:00.000\",\"amountexcludingtax\":24749.5},{\"invoiceid\":47577,\"invoicedate\":\"2015-05-21T00:00:00.000\",\"amountexcludingtax\":3049.2},{\"invoiceid\":47764,\"invoicedate\":\"2015-05-25T00:00:00.000\",\"amountexcludingtax\":2968.8},{\"invoiceid\":47787,\"invoicedate\":\"2015-05-26T00:00:00.000\",\"amountexcludingtax\":177.6},{\"invoiceid\":47961,\"invoicedate\":\"2015-05-27T00:00:00.000\",\"amountexcludingtax\":1558.0},{\"invoiceid\":48090,\"invoicedate\":\"2015-05-29T00:00:00.000\",\"amountexcludingtax\":43.0}]"
+      ],
+      "thoughts": "- Searching the data and writing SQL: Searching for: Wingtip Toys invoices May 2015 invoice total excluding tax\n- Searching the data and writing SQL: Searching for: sales.invoices invoice date total excluding tax\n- Searching the data and writing SQL: Searching for: sales.customers customer name buying group Wingtip Toys Cadogan\n- Searching the data and writing SQL: Searching for: Cadogan\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+      "sql_columns": [],
+      "custom_analyses_used": [],
+      "sql_is_snapshot": false
+    },
+    "error": null,
+    "sql_events": [
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "SELECT \n    i.invoiceid, \n    i.invoicedate, \n    ct.amountexcludingtax\nFROM sales.invoices i\nJOIN sales.customertransactions ct ON ct.invoiceid = i.invoiceid\nWHERE i.customerid = 437\n  AND i.invoicedate >= '2015-05-01' AND i.invoicedate < '2015-06-01'"
+      }
+    ],
+    "raw_events": [
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "react_sql_agent",
+        "thought": null,
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "react_sql_agent",
+        "thought": "Submitting the final query.",
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "SELECT \n    i.invoiceid, \n    i.invoicedate, \n    ct.amountexcludingtax\nFROM sales.invoices i\nJOIN sales.customertransactions ct ON ct.invoiceid = i.invoiceid\nWHERE i.customerid = 437\n  AND i.invoicedate >= '2015-05-01' AND i.invoicedate < '2015-06-01'"
+      },
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "result",
+        "answer": {
+          "response": "This query lists the invoices for customer Wingtip Toys (Cadogan, PA) in May 2015, returning the invoice ID, invoice date, and invoice total excluding tax. It joins the sales.invoices and sales.customertransactions tables on invoice ID, filters by customer ID 437 (which corresponds to Wingtip Toys (Cadogan, PA) in the sales.customers table), and restricts results to invoices dated between 2015-05-01 and 2015-05-31.",
+          "sql_code": "SELECT \n    i.invoiceid, \n    i.invoicedate, \n    ct.amountexcludingtax\nFROM sales.invoices i\nJOIN sales.customertransactions ct ON ct.invoiceid = i.invoiceid\nWHERE i.customerid = 437\n  AND i.invoicedate >= '2015-05-01' AND i.invoicedate < '2015-06-01'",
+          "sql_columns": [],
+          "custom_analyses_used": [],
+          "sql_response_from_db": [
+            "[{\"invoiceid\":46587,\"invoicedate\":\"2015-05-05T00:00:00.000\",\"amountexcludingtax\":3122.0},{\"invoiceid\":46600,\"invoicedate\":\"2015-05-05T00:00:00.000\",\"amountexcludingtax\":2560.0},{\"invoiceid\":46745,\"invoicedate\":\"2015-05-07T00:00:00.000\",\"amountexcludingtax\":24749.5},{\"invoiceid\":47577,\"invoicedate\":\"2015-05-21T00:00:00.000\",\"amountexcludingtax\":3049.2},{\"invoiceid\":47764,\"invoicedate\":\"2015-05-25T00:00:00.000\",\"amountexcludingtax\":2968.8},{\"invoiceid\":47787,\"invoicedate\":\"2015-05-26T00:00:00.000\",\"amountexcludingtax\":177.6},{\"invoiceid\":47961,\"invoicedate\":\"2015-05-27T00:00:00.000\",\"amountexcludingtax\":1558.0},{\"invoiceid\":48090,\"invoicedate\":\"2015-05-29T00:00:00.000\",\"amountexcludingtax\":43.0}]"
+          ],
+          "sql_is_snapshot": false,
+          "thoughts": "- Searching the data and writing SQL: Searching for: Wingtip Toys invoices May 2015 invoice total excluding tax\n- Searching the data and writing SQL: Searching for: sales.invoices invoice date total excluding tax\n- Searching the data and writing SQL: Searching for: sales.customers customer name buying group Wingtip Toys Cadogan\n- Searching the data and writing SQL: Searching for: Cadogan\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+        },
+        "target_db": "wideworldimporters"
+      }
+    ],
+    "elapsed_s": 86.76,
+    "status": "answered"
+  },
+  "execution": {
+    "ok": true,
+    "error": null,
+    "columns": [
+      "invoiceid",
+      "invoicedate",
+      "amountexcludingtax"
+    ],
+    "row_count": 8,
+    "elapsed_ms": 7.518800004618242
+  },
+  "comparisons": [
+    {
+      "reference": "ex_tax",
+      "exact": true,
+      "rounded_2dp": true,
+      "reference_rows": 8
+    },
+    {
+      "reference": "incl_tax",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 8
+    },
+    {
+      "reference": "qty_x_unitprice",
+      "exact": true,
+      "rounded_2dp": true,
+      "reference_rows": 8
+    }
+  ],
+  "verdict": "matches ex_tax, qty_x_unitprice"
+}

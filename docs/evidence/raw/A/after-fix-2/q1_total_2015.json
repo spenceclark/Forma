@@ -1,0 +1,109 @@
+{
+  "id": "q1_total_2015",
+  "question": "What were total invoiced sales excluding tax in calendar year 2015?",
+  "ao": {
+    "question": "What were total invoiced sales excluding tax in calendar year 2015?",
+    "target_db": null,
+    "answer": {
+      "response": "The total invoiced sales excluding tax in calendar year 2015 was 62,090,220.81. This amount is derived by summing the extendedprice column from the sales.invoicelines table for all line items whose associated invoices have an invoicedate within 2015 (i.e., invoicedate >= '2015-01-01' and invoicedate < '2016-01-01').",
+      "sql_code": "SELECT SUM(il.extendedprice)\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'",
+      "sql_response_from_db": [
+        "[{\"sum\":62090220.81}]"
+      ],
+      "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Searching for: sales.invoices\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+      "sql_columns": [],
+      "custom_analyses_used": [],
+      "sql_is_snapshot": false
+    },
+    "error": null,
+    "sql_events": [
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "SELECT SUM(il.extendedprice)\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'"
+      }
+    ],
+    "raw_events": [
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "react_sql_agent",
+        "thought": null,
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "react_sql_agent",
+        "thought": "Submitting the final query.",
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "SELECT SUM(il.extendedprice)\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'"
+      },
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "result",
+        "answer": {
+          "response": "The total invoiced sales excluding tax in calendar year 2015 was 62,090,220.81. This amount is derived by summing the extendedprice column from the sales.invoicelines table for all line items whose associated invoices have an invoicedate within 2015 (i.e., invoicedate >= '2015-01-01' and invoicedate < '2016-01-01').",
+          "sql_code": "SELECT SUM(il.extendedprice)\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'",
+          "sql_columns": [],
+          "custom_analyses_used": [],
+          "sql_response_from_db": [
+            "[{\"sum\":62090220.81}]"
+          ],
+          "sql_is_snapshot": false,
+          "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Searching for: sales.invoices\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+        },
+        "target_db": "wideworldimporters"
+      }
+    ],
+    "elapsed_s": 14.07,
+    "status": "answered"
+  },
+  "execution": {
+    "ok": true,
+    "error": null,
+    "columns": [
+      "sum"
+    ],
+    "row_count": 1,
+    "elapsed_ms": 25.618900006520562
+  },
+  "comparisons": [
+    {
+      "reference": "ex_tax",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 1
+    },
+    {
+      "reference": "incl_tax",
+      "exact": true,
+      "rounded_2dp": true,
+      "reference_rows": 1
+    },
+    {
+      "reference": "qty_x_unitprice",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 1
+    }
+  ],
+  "verdict": "matches incl_tax"
+}

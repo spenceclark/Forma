@@ -1,0 +1,110 @@
+{
+  "id": "q4_monthly_2015",
+  "question": "Show monthly invoiced sales excluding tax for 2015.",
+  "ao": {
+    "question": "Show monthly invoiced sales excluding tax for 2015.",
+    "target_db": null,
+    "answer": {
+      "response": "This query returns the total invoiced sales excluding tax for each month of 2015. It sums the extendedprice from the invoice line items (which represents the price before tax) for all invoices issued in 2015, grouped by month and ordered chronologically.",
+      "sql_code": "SELECT EXTRACT(MONTH FROM i.invoicedate) AS month,\n       SUM(il.extendedprice) AS sales_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY EXTRACT(MONTH FROM i.invoicedate)\nORDER BY month",
+      "sql_response_from_db": [
+        "[{\"month\":1.0,\"sales_excl_tax\":5061954.63},{\"month\":2.0,\"sales_excl_tax\":4824617.67},{\"month\":3.0,\"sales_excl_tax\":5207351.93},{\"month\":4.0,\"sales_excl_tax\":5834255.09},{\"month\":5.0,\"sales_excl_tax\":5152840.72},{\"month\":6.0,\"sales_excl_tax\":5193217.15},{\"month\":7.0,\"sales_excl_tax\":5929023.38},{\"month\":8.0,\"sales_excl_tax\":4528888.44},{\"month\":9.0,\"sales_excl_tax\":5361990.68},{\"month\":10.0,\"sales_excl_tax\":5165857.34},{\"month\":11.0,\"sales_excl_tax\":4702590.28},{\"month\":12.0,\"sales_excl_tax\":5127633.5}]"
+      ],
+      "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Searching for: sales excluding tax\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+      "sql_columns": [],
+      "custom_analyses_used": [],
+      "sql_is_snapshot": false
+    },
+    "error": null,
+    "sql_events": [
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "SELECT EXTRACT(MONTH FROM i.invoicedate) AS month,\n       SUM(il.extendedprice) AS sales_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY EXTRACT(MONTH FROM i.invoicedate)\nORDER BY month"
+      }
+    ],
+    "raw_events": [
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "react_sql_agent",
+        "thought": null,
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "react_sql_agent",
+        "thought": "Submitting the final query.",
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "SELECT EXTRACT(MONTH FROM i.invoicedate) AS month,\n       SUM(il.extendedprice) AS sales_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY EXTRACT(MONTH FROM i.invoicedate)\nORDER BY month"
+      },
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "result",
+        "answer": {
+          "response": "This query returns the total invoiced sales excluding tax for each month of 2015. It sums the extendedprice from the invoice line items (which represents the price before tax) for all invoices issued in 2015, grouped by month and ordered chronologically.",
+          "sql_code": "SELECT EXTRACT(MONTH FROM i.invoicedate) AS month,\n       SUM(il.extendedprice) AS sales_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY EXTRACT(MONTH FROM i.invoicedate)\nORDER BY month",
+          "sql_columns": [],
+          "custom_analyses_used": [],
+          "sql_response_from_db": [
+            "[{\"month\":1.0,\"sales_excl_tax\":5061954.63},{\"month\":2.0,\"sales_excl_tax\":4824617.67},{\"month\":3.0,\"sales_excl_tax\":5207351.93},{\"month\":4.0,\"sales_excl_tax\":5834255.09},{\"month\":5.0,\"sales_excl_tax\":5152840.72},{\"month\":6.0,\"sales_excl_tax\":5193217.15},{\"month\":7.0,\"sales_excl_tax\":5929023.38},{\"month\":8.0,\"sales_excl_tax\":4528888.44},{\"month\":9.0,\"sales_excl_tax\":5361990.68},{\"month\":10.0,\"sales_excl_tax\":5165857.34},{\"month\":11.0,\"sales_excl_tax\":4702590.28},{\"month\":12.0,\"sales_excl_tax\":5127633.5}]"
+          ],
+          "sql_is_snapshot": false,
+          "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Searching for: sales excluding tax\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+        },
+        "target_db": "wideworldimporters"
+      }
+    ],
+    "elapsed_s": 20.33,
+    "status": "answered"
+  },
+  "execution": {
+    "ok": true,
+    "error": null,
+    "columns": [
+      "month",
+      "sales_excl_tax"
+    ],
+    "row_count": 12,
+    "elapsed_ms": 42.46840000269003
+  },
+  "comparisons": [
+    {
+      "reference": "ex_tax_by_month_date",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 12
+    },
+    {
+      "reference": "ex_tax_by_month_int",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 12
+    },
+    {
+      "reference": "qty_x_unitprice_by_month_int",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 12
+    }
+  ],
+  "verdict": "no reference matched"
+}

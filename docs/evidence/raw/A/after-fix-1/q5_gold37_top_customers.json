@@ -1,0 +1,98 @@
+{
+  "id": "q5_gold37_top_customers",
+  "question": "What are the top 100 customers based on the highest cumulative transaction amounts?",
+  "ao": {
+    "question": "What are the top 100 customers based on the highest cumulative transaction amounts?",
+    "target_db": null,
+    "answer": {
+      "response": "The query computes the cumulative transaction amount (sum of transactionamount) for each customer from the sales.customertransactions table, joins each customer ID with the customer name from sales.customers, orders the results by total amount in descending order, and returns the top 100 customers.",
+      "sql_code": "WITH customer_totals AS (\n  SELECT customerid,\n         SUM(transactionamount) AS total_amount\n  FROM sales.customertransactions\n  GROUP BY customerid\n)\nSELECT c.customername, ct.total_amount\nFROM customer_totals ct\nJOIN sales.customers c ON ct.customerid = c.customerid\nORDER BY ct.total_amount DESC\nLIMIT 100",
+      "sql_response_from_db": [
+        "[{\"customername\":\"Wingtip Toys (Head Office)\",\"total_amount\":97053.58},{\"customername\":\"Tailspin Toys (Head Office)\",\"total_amount\":56435.84},{\"customername\":\"Kumar Naicker\",\"total_amount\":13212.12},{\"customername\":\"Linh Dao\",\"total_amount\":6728.65},{\"customername\":\"Rodrigo Figueiredo\",\"total_amount\":5975.4},{\"customername\":\"Shyam Poddar\",\"total_amount\":5767.83},{\"customername\":\"Dominic Davignon\",\"total_amount\":5732.98},{\"customername\":\"Lilli Sokk\",\"total_amount\":5689.31},{\"customername\":\"Ana Florea\",\"total_amount\":5511.15},{\"customername\":\"Liidia Lepp\",\"total_amount\":5422.25},{\"customername\":\"Satish Mittal\",\"total_amount\":5157.75},{\"customername\":\"Isa Hulsegge\",\"total_amount\":4713.85},{\"customername\":\"Suparna Bhattacharya\",\"total_amount\":4127.93},{\"customername\":\"Narendra Tickoo\",\"total_amount\":4038.8},{\"customername\":\"Sabine Alksne\",\"total_amount\":3876.65},{\"customername\":\"Kertu Sokk\",\"total_amount\":3545.22},{\"customername\":\"Cosmina Vlad\",\"total_amount\":3427.58},{\"customername\":\"Marcela Lucescu\",\"total_amount\":3276.35},{\"customername\":\"Emma Van Zant\",\"total_amount\":3091.2},{\"customername\":\"Nils Kaulins\",\"total_amount\":3034.85},{\"customername\":\"Geza Roman\",\"total_amount\":2685.25},{\"customername\":\"Manca Hrastovsek\",\"total_amount\":2217.33},{\"customername\":\"Meera Patel\",\"total_amount\":2157.4},{\"customername\":\"Can ozcan\",\"total_amount\":1910.73},{\"customername\":\"Neil Farrelly\",\"total_amount\":1834.25},{\"customername\":\"Taneli Riutta\",\"total_amount\":1517.08},{\"customername\":\"Alena Kellnerova\",\"total_amount\":1456.4},{\"customername\":\"Lakshmi Benipal\",\"total_amount\":1361.6},{\"customername\":\"Baalaamjali Devulapalli\",\"total_amount\":1361.6},{\"customername\":\"Joel Carrillo\",\"total_amount\":1223.6},{\"customername\":\"Olya Izmaylov\",\"total_amount\":745.2},{\"customername\":\"Pavel Bogdanov\",\"total_amount\":613.18},{\"customername\":\"Crina Grasu\",\"total_amount\":449.65},{\"customername\":\"Elina Kaleja\",\"total_amount\":426.08},{\"customername\":\"Prabodh Nair\",\"total_amount\":365.7},{\"customername\":\"Luis Saucedo\",\"total_amount\":325.45},{\"customername\":\"Milinka Zujovic\",\"total_amount\":235.75},{\"customername\":\"Sabine Zalite\",\"total_amount\":201.25},{\"customername\":\"Tuulikki Linna\",\"total_amount\":104.65},{\"customername\":\"Jack Walker\",\"total_amount\":0.0},{\"customername\":\"Bimla Prabhup\\u00c4\\u0081da\",\"total_amount\":0.0},{\"customername\":\"Sercan Celik\",\"total_amount\":0.0},{\"customername\":\"Clarissa Manfrin\",\"total_amount\":0.0},{\"customername\":\"Leila Carvalho\",\"total_amount\":0.0},{\"customername\":\"Celica Barajas\",\"total_amount\":0.0},{\"customername\":\"Ratan Poddar\",\"total_amount\":0.0},{\"customername\":\"Jayanta Thakur\",\"total_amount\":0.0},{\"customername\":\"Daakshaayaani Sankaramanchi\",\"total_amount\":0.0},{\"customername\":\"Risto Valbe\",\"total_amount\":0.0},{\"customername\":\"Gopalgobinda Sikdar\",\"total_amount\":0.0},{\"customername\":\"Alvin Bollinger\",\"total_amount\":0.0},{\"customername\":\"Ebru Erdogan\",\"total_amount\":0.0},{\"customername\":\"Bhagavaan Atluri\",\"total_amount\":0.0},{\"customername\":\"Caterina Pinto\",\"total_amount\":0.0},{\"customername\":\"Daakshaayaani Kommineni\",\"total_amount\":0.0},{\"customername\":\"Anna Mazzanti\",\"total_amount\":0.0},{\"customername\":\"Kristiina Ivanov\",\"total_amount\":0.0},{\"customername\":\"Gabriela Hernandes\",\"total_amount\":0.0},{\"customername\":\"Malorie Bousquet\",\"total_amount\":0.0},{\"customername\":\"Shah Alizadeh\",\"total_amount\":0.0},{\"customername\":\"Francisca Laureano\",\"total_amount\":0.0},{\"customername\":\"Amarasimha Vinjamuri\",\"total_amount\":0.0},{\"customername\":\"Surendra Sahu\",\"total_amount\":0.0},{\"customername\":\"Aleksandrs Riekstins\",\"total_amount\":0.0},{\"customername\":\"Emilie Hrdlickova\",\"total_amount\":0.0},{\"customername\":\"Durdanah Abbasi\",\"total_amount\":0.0},{\"customername\":\"Kwanjai Saowaluk\",\"total_amount\":0.0},{\"customername\":\"Marija Justina Pasek\",\"total_amount\":0.0},{\"customername\":\"Biju Deb\",\"total_amount\":0.0},{\"customername\":\"Knut Svensson\",\"total_amount\":0.0},{\"customername\":\"Madhu Dwivedi\",\"total_amount\":0.0},{\"customername\":\"Camille Authier\",\"total_amount\":0.0},{\"customername\":\"Maryann Huddleston\",\"total_amount\":0.0},{\"customername\":\"Santiago Vera\",\"total_amount\":0.0},{\"customername\":\"Edmee Glissen\",\"total_amount\":0.0},{\"customername\":\"Jitka Necesana\",\"total_amount\":0.0},{\"customername\":\"Miriam House\",\"total_amount\":0.0},{\"customername\":\"Juan Morse\",\"total_amount\":0.0},{\"customername\":\"Liia Orav\",\"total_amount\":0.0},{\"customername\":\"Jackson Kolios\",\"total_amount\":0.0},{\"customername\":\"Leyla Siavashi\",\"total_amount\":0.0},{\"customername\":\"Magdalena Michnova\",\"total_amount\":0.0},{\"customername\":\"Marie LeBatelier\",\"total_amount\":0.0},{\"customername\":\"Radha Barua\",\"total_amount\":0.0},{\"customername\":\"Anindya Ghatak\",\"total_amount\":0.0},{\"customername\":\"Chandrashekhar Dasgupta\",\"total_amount\":0.0},{\"customername\":\"Debbie Molina\",\"total_amount\":0.0},{\"customername\":\"Baran Jonsson\",\"total_amount\":0.0},{\"customername\":\"Jai Lamble\",\"total_amount\":0.0},{\"customername\":\"Sointu Savonheimo\",\"total_amount\":0.0},{\"customername\":\"Anil Sarkar\",\"total_amount\":0.0},{\"customername\":\"Philip Walker\",\"total_amount\":0.0},{\"customername\":\"Bahaar Asef zade\",\"total_amount\":0.0},{\"customername\":\"Leyla Asef zade\",\"total_amount\":0.0},{\"customername\":\"Daniel Martensson\",\"total_amount\":0.0},{\"customername\":\"Abel Spirlea\",\"total_amount\":0.0},{\"customername\":\"Leonardo Folliero\",\"total_amount\":0.0},{\"customername\":\"Allan Mannik\",\"total_amount\":0.0},{\"customername\":\"Agrita Kanepa\",\"total_amount\":0.0},{\"customername\":\"Hana Hlouskova\",\"total_amount\":0.0}]"
+      ],
+      "thoughts": "- Searching the data and writing SQL: Searching for: customer transaction\n- Searching the data and writing SQL: Searching for: sales.customers\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+      "sql_columns": [],
+      "custom_analyses_used": [],
+      "sql_is_snapshot": false
+    },
+    "error": null,
+    "sql_events": [
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "WITH customer_totals AS (\n  SELECT customerid,\n         SUM(transactionamount) AS total_amount\n  FROM sales.customertransactions\n  GROUP BY customerid\n)\nSELECT c.customername, ct.total_amount\nFROM customer_totals ct\nJOIN sales.customers c ON ct.customerid = c.customerid\nORDER BY ct.total_amount DESC\nLIMIT 100"
+      }
+    ],
+    "raw_events": [
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "react_sql_agent",
+        "thought": null,
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "react_sql_agent",
+        "thought": "Submitting the final query.",
+        "label": "Searching the data and writing SQL"
+      },
+      {
+        "type": "sql",
+        "node": "react_sql_agent",
+        "sql": "WITH customer_totals AS (\n  SELECT customerid,\n         SUM(transactionamount) AS total_amount\n  FROM sales.customertransactions\n  GROUP BY customerid\n)\nSELECT c.customername, ct.total_amount\nFROM customer_totals ct\nJOIN sales.customers c ON ct.customerid = c.customerid\nORDER BY ct.total_amount DESC\nLIMIT 100"
+      },
+      {
+        "type": "step",
+        "phase": "start",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "step",
+        "phase": "end",
+        "node": "format_and_respond",
+        "thought": null,
+        "label": "Formatting response"
+      },
+      {
+        "type": "result",
+        "answer": {
+          "response": "The query computes the cumulative transaction amount (sum of transactionamount) for each customer from the sales.customertransactions table, joins each customer ID with the customer name from sales.customers, orders the results by total amount in descending order, and returns the top 100 customers.",
+          "sql_code": "WITH customer_totals AS (\n  SELECT customerid,\n         SUM(transactionamount) AS total_amount\n  FROM sales.customertransactions\n  GROUP BY customerid\n)\nSELECT c.customername, ct.total_amount\nFROM customer_totals ct\nJOIN sales.customers c ON ct.customerid = c.customerid\nORDER BY ct.total_amount DESC\nLIMIT 100",
+          "sql_columns": [],
+          "custom_analyses_used": [],
+          "sql_response_from_db": [
+            "[{\"customername\":\"Wingtip Toys (Head Office)\",\"total_amount\":97053.58},{\"customername\":\"Tailspin Toys (Head Office)\",\"total_amount\":56435.84},{\"customername\":\"Kumar Naicker\",\"total_amount\":13212.12},{\"customername\":\"Linh Dao\",\"total_amount\":6728.65},{\"customername\":\"Rodrigo Figueiredo\",\"total_amount\":5975.4},{\"customername\":\"Shyam Poddar\",\"total_amount\":5767.83},{\"customername\":\"Dominic Davignon\",\"total_amount\":5732.98},{\"customername\":\"Lilli Sokk\",\"total_amount\":5689.31},{\"customername\":\"Ana Florea\",\"total_amount\":5511.15},{\"customername\":\"Liidia Lepp\",\"total_amount\":5422.25},{\"customername\":\"Satish Mittal\",\"total_amount\":5157.75},{\"customername\":\"Isa Hulsegge\",\"total_amount\":4713.85},{\"customername\":\"Suparna Bhattacharya\",\"total_amount\":4127.93},{\"customername\":\"Narendra Tickoo\",\"total_amount\":4038.8},{\"customername\":\"Sabine Alksne\",\"total_amount\":3876.65},{\"customername\":\"Kertu Sokk\",\"total_amount\":3545.22},{\"customername\":\"Cosmina Vlad\",\"total_amount\":3427.58},{\"customername\":\"Marcela Lucescu\",\"total_amount\":3276.35},{\"customername\":\"Emma Van Zant\",\"total_amount\":3091.2},{\"customername\":\"Nils Kaulins\",\"total_amount\":3034.85},{\"customername\":\"Geza Roman\",\"total_amount\":2685.25},{\"customername\":\"Manca Hrastovsek\",\"total_amount\":2217.33},{\"customername\":\"Meera Patel\",\"total_amount\":2157.4},{\"customername\":\"Can ozcan\",\"total_amount\":1910.73},{\"customername\":\"Neil Farrelly\",\"total_amount\":1834.25},{\"customername\":\"Taneli Riutta\",\"total_amount\":1517.08},{\"customername\":\"Alena Kellnerova\",\"total_amount\":1456.4},{\"customername\":\"Lakshmi Benipal\",\"total_amount\":1361.6},{\"customername\":\"Baalaamjali Devulapalli\",\"total_amount\":1361.6},{\"customername\":\"Joel Carrillo\",\"total_amount\":1223.6},{\"customername\":\"Olya Izmaylov\",\"total_amount\":745.2},{\"customername\":\"Pavel Bogdanov\",\"total_amount\":613.18},{\"customername\":\"Crina Grasu\",\"total_amount\":449.65},{\"customername\":\"Elina Kaleja\",\"total_amount\":426.08},{\"customername\":\"Prabodh Nair\",\"total_amount\":365.7},{\"customername\":\"Luis Saucedo\",\"total_amount\":325.45},{\"customername\":\"Milinka Zujovic\",\"total_amount\":235.75},{\"customername\":\"Sabine Zalite\",\"total_amount\":201.25},{\"customername\":\"Tuulikki Linna\",\"total_amount\":104.65},{\"customername\":\"Jack Walker\",\"total_amount\":0.0},{\"customername\":\"Bimla Prabhup\\u00c4\\u0081da\",\"total_amount\":0.0},{\"customername\":\"Sercan Celik\",\"total_amount\":0.0},{\"customername\":\"Clarissa Manfrin\",\"total_amount\":0.0},{\"customername\":\"Leila Carvalho\",\"total_amount\":0.0},{\"customername\":\"Celica Barajas\",\"total_amount\":0.0},{\"customername\":\"Ratan Poddar\",\"total_amount\":0.0},{\"customername\":\"Jayanta Thakur\",\"total_amount\":0.0},{\"customername\":\"Daakshaayaani Sankaramanchi\",\"total_amount\":0.0},{\"customername\":\"Risto Valbe\",\"total_amount\":0.0},{\"customername\":\"Gopalgobinda Sikdar\",\"total_amount\":0.0},{\"customername\":\"Alvin Bollinger\",\"total_amount\":0.0},{\"customername\":\"Ebru Erdogan\",\"total_amount\":0.0},{\"customername\":\"Bhagavaan Atluri\",\"total_amount\":0.0},{\"customername\":\"Caterina Pinto\",\"total_amount\":0.0},{\"customername\":\"Daakshaayaani Kommineni\",\"total_amount\":0.0},{\"customername\":\"Anna Mazzanti\",\"total_amount\":0.0},{\"customername\":\"Kristiina Ivanov\",\"total_amount\":0.0},{\"customername\":\"Gabriela Hernandes\",\"total_amount\":0.0},{\"customername\":\"Malorie Bousquet\",\"total_amount\":0.0},{\"customername\":\"Shah Alizadeh\",\"total_amount\":0.0},{\"customername\":\"Francisca Laureano\",\"total_amount\":0.0},{\"customername\":\"Amarasimha Vinjamuri\",\"total_amount\":0.0},{\"customername\":\"Surendra Sahu\",\"total_amount\":0.0},{\"customername\":\"Aleksandrs Riekstins\",\"total_amount\":0.0},{\"customername\":\"Emilie Hrdlickova\",\"total_amount\":0.0},{\"customername\":\"Durdanah Abbasi\",\"total_amount\":0.0},{\"customername\":\"Kwanjai Saowaluk\",\"total_amount\":0.0},{\"customername\":\"Marija Justina Pasek\",\"total_amount\":0.0},{\"customername\":\"Biju Deb\",\"total_amount\":0.0},{\"customername\":\"Knut Svensson\",\"total_amount\":0.0},{\"customername\":\"Madhu Dwivedi\",\"total_amount\":0.0},{\"customername\":\"Camille Authier\",\"total_amount\":0.0},{\"customername\":\"Maryann Huddleston\",\"total_amount\":0.0},{\"customername\":\"Santiago Vera\",\"total_amount\":0.0},{\"customername\":\"Edmee Glissen\",\"total_amount\":0.0},{\"customername\":\"Jitka Necesana\",\"total_amount\":0.0},{\"customername\":\"Miriam House\",\"total_amount\":0.0},{\"customername\":\"Juan Morse\",\"total_amount\":0.0},{\"customername\":\"Liia Orav\",\"total_amount\":0.0},{\"customername\":\"Jackson Kolios\",\"total_amount\":0.0},{\"customername\":\"Leyla Siavashi\",\"total_amount\":0.0},{\"customername\":\"Magdalena Michnova\",\"total_amount\":0.0},{\"customername\":\"Marie LeBatelier\",\"total_amount\":0.0},{\"customername\":\"Radha Barua\",\"total_amount\":0.0},{\"customername\":\"Anindya Ghatak\",\"total_amount\":0.0},{\"customername\":\"Chandrashekhar Dasgupta\",\"total_amount\":0.0},{\"customername\":\"Debbie Molina\",\"total_amount\":0.0},{\"customername\":\"Baran Jonsson\",\"total_amount\":0.0},{\"customername\":\"Jai Lamble\",\"total_amount\":0.0},{\"customername\":\"Sointu Savonheimo\",\"total_amount\":0.0},{\"customername\":\"Anil Sarkar\",\"total_amount\":0.0},{\"customername\":\"Philip Walker\",\"total_amount\":0.0},{\"customername\":\"Bahaar Asef zade\",\"total_amount\":0.0},{\"customername\":\"Leyla Asef zade\",\"total_amount\":0.0},{\"customername\":\"Daniel Martensson\",\"total_amount\":0.0},{\"customername\":\"Abel Spirlea\",\"total_amount\":0.0},{\"customername\":\"Leonardo Folliero\",\"total_amount\":0.0},{\"customername\":\"Allan Mannik\",\"total_amount\":0.0},{\"customername\":\"Agrita Kanepa\",\"total_amount\":0.0},{\"customername\":\"Hana Hlouskova\",\"total_amount\":0.0}]"
+          ],
+          "sql_is_snapshot": false,
+          "thoughts": "- Searching the data and writing SQL: Searching for: customer transaction\n- Searching the data and writing SQL: Searching for: sales.customers\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+        },
+        "target_db": "wideworldimporters"
+      }
+    ],
+    "elapsed_s": 26.59,
+    "status": "answered"
+  },
+  "execution": {
+    "ok": true,
+    "error": null,
+    "columns": [
+      "customername",
+      "total_amount"
+    ],
+    "row_count": 100,
+    "elapsed_ms": 20.67199999873992
+  },
+  "comparisons": [
+    {
+      "reference": "gold",
+      "exact": false,
+      "rounded_2dp": false,
+      "reference_rows": 100
+    }
+  ],
+  "verdict": "no reference matched"
+}
