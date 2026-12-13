@@ -45,6 +45,7 @@ from forma.queries.definition import (
     QueryProvenance,
 )
 from forma.queries.executor import COMPATIBLE_OIDS, Execution, Executor, describe_parameters
+from forma.queries.shape import ShapeError, shape_rows
 
 type ParamType = Literal["date", "integer", "decimal", "string", "boolean"]
 
@@ -113,7 +114,11 @@ original and parameters empty.
 5. Names are snake_case. Date bounds use start_* with >=, end_* with < (exclusive), \
 last_* with <= or as the upper bound of BETWEEN (inclusive). The name must match the \
 operator the query actually uses.
-6. Types: date (ISO YYYY-MM-DD), integer, decimal, string, boolean.
+6. Types: date (ISO YYYY-MM-DD), integer, decimal, string, boolean. For output \
+columns: decimal for money and other amounts, integer for ids, counts and extracted \
+years or month numbers, date for dates and month starts (date_trunc), string for names. \
+Every result value is converted to the declared type and the query is refused if one \
+does not fit.
 7. output_columns lists every result column in order, with the name exactly as \
 PostgreSQL will return it (the alias, or the column name; an unaliased aggregate is \
 named like "sum").
@@ -187,24 +192,6 @@ def _coerce(value: SqlLiteral | str, kind: ParamType) -> object:
             if isinstance(value, str):
                 return value.lower() == "true"
             return bool(value)
-
-
-def _value_type_ok(value: object, kind: ParamType) -> bool:
-    if value is None:
-        return True
-    match kind:
-        case "date":
-            return isinstance(value, dt.date)
-        case "integer":
-            return (isinstance(value, int) and not isinstance(value, bool)) or (
-                isinstance(value, Decimal) and value == value.to_integral_value()
-            )
-        case "decimal":
-            return isinstance(value, Decimal | int | float) and not isinstance(value, bool)
-        case "string":
-            return isinstance(value, str)
-        case "boolean":
-            return isinstance(value, bool)
 
 
 def _schema_for(param: ParamSpec) -> JsonObject:
@@ -383,18 +370,13 @@ class Parameteriser:
         ):
             return checks, None, None
 
-        declared = [c.name for c in proposal.output_columns]
-        type_errors = [
-            f"{c.name}: {row[i]!r} is not {c.type}"
-            for row in candidate.rows[:200]
-            for i, c in enumerate(proposal.output_columns[: len(row)])
-            if not _value_type_ok(row[i], c.type)
-        ][:3]
-        if not check(
-            "output_contract",
-            declared == candidate.columns and not type_errors,
-            f"declared {declared}, actual {candidate.columns}; {'; '.join(type_errors)}",
-        ):
+        output_schema = _output_schema(proposal.output_columns)
+        try:
+            shape_rows(candidate.columns, candidate.rows, output_schema)
+            shaped = ""
+        except ShapeError as exc:
+            shaped = str(exc)
+        if not check("output_contract", not shaped, shaped or f"{len(candidate.rows)} rows fit"):
             return checks, None, None
 
         probes = {p.name: p.value for p in proposal.probe_values}
@@ -420,7 +402,7 @@ class Parameteriser:
                 "required": names,
                 "additionalProperties": False,
             },
-            output_schema=_output_schema(proposal.output_columns),
+            output_schema=output_schema,
             defaults={
                 p.name: _json_default(v) for p, v in zip(proposal.parameters, defaults, strict=True)
             },

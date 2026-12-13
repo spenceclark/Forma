@@ -9,10 +9,8 @@ Every execution:
   transferred, and the extra row reports truncation.
 """
 
-import datetime as dt
 import time
 from dataclasses import dataclass
-from decimal import Decimal
 
 import psycopg
 from psycopg import RawCursor, RawServerCursor
@@ -20,6 +18,7 @@ from psycopg import RawCursor, RawServerCursor
 from forma.queries.admission import AdmissionError, check_allowlist
 from forma.queries.compare import Row
 from forma.queries.definition import JsonObject, QueryDefinition, QueryLimits, validate_inputs
+from forma.queries.shape import shape_rows
 
 
 @dataclass(frozen=True)
@@ -29,21 +28,14 @@ class Execution:
     truncated: bool
     elapsed_ms: float
 
-    def to_json_rows(self) -> list[JsonObject]:
-        return [
-            {c: _json_value(v) for c, v in zip(self.columns, row, strict=True)} for row in self.rows
-        ]
 
+@dataclass(frozen=True)
+class RunResult:
+    """What the run endpoint returns: rows in the contract's types."""
 
-def _json_value(value: object) -> object:
-    """Decimals as strings (no float rounding), dates as ISO strings."""
-    match value:
-        case Decimal():
-            return str(value)
-        case dt.datetime() | dt.date():
-            return value.isoformat()
-        case _:
-            return value
+    rows: list[JsonObject]
+    truncated: bool
+    elapsed_ms: float
 
 
 class Executor:
@@ -81,9 +73,15 @@ class Executor:
         )
 
     def run(self, definition: QueryDefinition, raw_json: str | bytes) -> Execution:
-        """The runtime path: validated inputs only, bound by position, never interpolated."""
+        """Validated inputs only, bound by position, never interpolated."""
         params = validate_inputs(definition, raw_json)
         return self.execute(definition.sql, params, definition.limits)
+
+    def run_shaped(self, definition: QueryDefinition, raw_json: str | bytes) -> RunResult:
+        """The runtime path: `run`, then rows converted to the declared output contract."""
+        execution = self.run(definition, raw_json)
+        rows = shape_rows(execution.columns, execution.rows, definition.output_schema)
+        return RunResult(rows=rows, truncated=execution.truncated, elapsed_ms=execution.elapsed_ms)
 
 
 # Postgres type OIDs accepted for each declared JSON parameter type.

@@ -1,0 +1,6 @@
+{
+  "description": "Spike D dashboard request. Written before the first build and not changed afterwards; any rewording after a failed build is reported as assisted.",
+  "written_at": "2026-12-13",
+  "request": "Build me a sales dashboard for invoiced sales excluding tax. Let me pick a date range, starting with calendar year 2015. Show the total for the range, a monthly trend, and a breakdown by stock group.",
+  "dataset_id": "wwi"
+}

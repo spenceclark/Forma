@@ -29,7 +29,7 @@ export interface QueryContract {
 }
 
 export interface AppBundle {
-  format: "forma.bundle/spike-b";
+  format: "forma.bundle/spike-b" | "forma.bundle/v1";
   app_id: string;
   title: string;
   created_at: string;
@@ -46,7 +46,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 /** A minimal structural check of a bundle fetched from the API. */
 export function assertBundle(value: unknown): AppBundle {
   if (!isRecord(value)) throw new Error("bundle is not an object");
-  if (value["format"] !== "forma.bundle/spike-b") throw new Error("unknown bundle format");
+  if (value["format"] !== "forma.bundle/spike-b" && value["format"] !== "forma.bundle/v1") throw new Error("unknown bundle format");
   if (typeof value["app_id"] !== "string") throw new Error("bundle has no app_id");
   if (typeof value["ui_source"] !== "string") throw new Error("bundle has no ui_source");
   const queries = value["queries"];

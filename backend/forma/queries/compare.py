@@ -59,3 +59,40 @@ def matches_reference(actual: Sequence[Row], expected: Sequence[Row], rounded: b
         _bag(actual, perm, rounded) == target
         for perm in itertools.permutations(range(width_a), width_e)
     )
+
+
+# --------------------------------------------------------------------------------------
+# Agreement across repeated asks
+# --------------------------------------------------------------------------------------
+
+
+def value_signature(rows: Sequence[Row]) -> Counter[tuple[str, ...]]:
+    """Rows as multisets of rounded values: column order and labels are ignored.
+
+    Two answers to the same question agree when they return the same values, even if
+    one aliases a column differently or orders columns differently.
+    """
+    return Counter(tuple(sorted(str(normalise(v, rounded=True)) for v in row)) for row in rows)
+
+
+def majority(results: Sequence[Sequence[Row] | None], min_votes: int) -> int | None:
+    """Index of a result that at least `min_votes` results agree with, else None.
+
+    `None` entries (no SQL, refused or failed SQL) count as votes for nothing.
+    Ties between two groups of equal size return None.
+    """
+    groups: list[tuple[Counter[tuple[str, ...]], list[int]]] = []
+    for i, rows in enumerate(results):
+        if rows is None:
+            continue
+        sig = value_signature(rows)
+        for existing, members in groups:
+            if existing == sig:
+                members.append(i)
+                break
+        else:
+            groups.append((sig, [i]))
+    sizes = sorted((len(m) for _, m in groups), reverse=True)
+    if not sizes or sizes[0] < min_votes or (len(sizes) > 1 and sizes[0] == sizes[1]):
+        return None
+    return next(m[0] for _, m in groups if len(m) == sizes[0])
