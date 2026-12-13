@@ -1,0 +1,234 @@
+{
+  "case_id": "c2_by_group",
+  "expect": "correct measure (quantity * unitprice)",
+  "rounds": [
+    {
+      "status": "admitted",
+      "attempts": [
+        {
+          "proposal": {
+            "status": "ok",
+            "reason": "The year filter is already a half-open date range on invoicedate, so both bounds can be replaced directly with parameters.",
+            "sql": "SELECT ws.stockgroupname,\n       SUM(il.quantity * il.unitprice) AS total_sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON i.invoiceid = il.invoiceid\nJOIN warehouse.stockitemstockgroups ssg ON ssg.stockitemid = il.stockitemid\nJOIN warehouse.stockgroups ws ON ws.stockgroupid = ssg.stockgroupid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2\nGROUP BY ws.stockgroupname\nORDER BY ws.stockgroupname",
+            "parameters": [
+              {
+                "name": "start_date",
+                "type": "date",
+                "label": "Start date",
+                "description": "First invoice date to include (inclusive)."
+              },
+              {
+                "name": "end_date",
+                "type": "date",
+                "label": "End date (exclusive)",
+                "description": "Invoices on or after this date are excluded."
+              }
+            ],
+            "output_columns": [
+              {
+                "name": "stockgroupname",
+                "type": "string",
+                "description": "Stock group name"
+              },
+              {
+                "name": "total_sales_excl_tax",
+                "type": "decimal",
+                "description": "Total invoiced sales excluding tax (quantity × unit price) for the stock group"
+              }
+            ],
+            "probe_values": [
+              {
+                "name": "start_date",
+                "value": "2014-01-01"
+              },
+              {
+                "name": "end_date",
+                "value": "2014-07-01"
+              }
+            ],
+            "query_id": "sales_excl_tax_by_stock_group",
+            "title": "Invoiced sales excluding tax by stock group",
+            "description": "Total invoiced sales value, excluding tax, for each stock group over a chosen invoice date range.",
+            "assumptions": [
+              "Sales are calculated as quantity × unit price on invoice lines, excluding tax.",
+              "Discounts, freight and other charges are not reflected beyond the unit price.",
+              "A stock item belonging to several stock groups is counted in full in each group, so group totals can add up to more than total sales.",
+              "The date range uses invoice date; the end date is exclusive."
+            ],
+            "reask_question": ""
+          },
+          "checks": [
+            {
+              "name": "allowlist_candidate",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "literal_parameterisation",
+              "passed": true,
+              "detail": "2 literal(s) → $n"
+            },
+            {
+              "name": "parameter_count",
+              "passed": true,
+              "detail": "2 declared, 2 placeholders"
+            },
+            {
+              "name": "boundary_names",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "postgres_types",
+              "passed": true,
+              "detail": "[1082, 1082]"
+            },
+            {
+              "name": "defaults_from_literals",
+              "passed": true,
+              "detail": "(datetime.date(2015, 1, 1), datetime.date(2016, 1, 1))"
+            },
+            {
+              "name": "same_result_at_defaults",
+              "passed": true,
+              "detail": "original 9 rows, candidate 9 rows"
+            },
+            {
+              "name": "output_contract",
+              "passed": true,
+              "detail": "declared ['stockgroupname', 'total_sales_excl_tax'], actual ['stockgroupname', 'total_sales_excl_tax']; "
+            },
+            {
+              "name": "probe_runs",
+              "passed": true,
+              "detail": "(datetime.date(2014, 1, 1), datetime.date(2014, 7, 1)) → 9 rows, changed=True"
+            }
+          ],
+          "model_ms": 7256.921100008185,
+          "request_id": "req_011ChyrSXbvnxQFAzRRZgWu1",
+          "usage": {
+            "input_tokens": 2642,
+            "output_tokens": 721
+          },
+          "served_by": "claude-opus-5-5"
+        }
+      ],
+      "definition": {
+        "id": "sales_excl_tax_by_stock_group",
+        "dataset_id": "wwi",
+        "title": "Invoiced sales excluding tax by stock group",
+        "description": "Total invoiced sales value, excluding tax, for each stock group over a chosen invoice date range.",
+        "sql": "SELECT ws.stockgroupname,\n       SUM(il.quantity * il.unitprice) AS total_sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON i.invoiceid = il.invoiceid\nJOIN warehouse.stockitemstockgroups ssg ON ssg.stockitemid = il.stockitemid\nJOIN warehouse.stockgroups ws ON ws.stockgroupid = ssg.stockgroupid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2\nGROUP BY ws.stockgroupname\nORDER BY ws.stockgroupname",
+        "parameters": [
+          "start_date",
+          "end_date"
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date",
+              "description": "First invoice date to include (inclusive).",
+              "title": "Start date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Invoices on or after this date are excluded.",
+              "title": "End date (exclusive)"
+            }
+          },
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "additionalProperties": false
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stockgroupname": {
+                    "type": "string",
+                    "description": "Stock group name"
+                  },
+                  "total_sales_excl_tax": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Total invoiced sales excluding tax (quantity × unit price) for the stock group"
+                  }
+                },
+                "required": [
+                  "stockgroupname",
+                  "total_sales_excl_tax"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "rows",
+            "truncated"
+          ],
+          "additionalProperties": false
+        },
+        "defaults": {
+          "start_date": "2015-01-01",
+          "end_date": "2016-01-01"
+        },
+        "limits": {
+          "max_rows": 500,
+          "timeout_ms": 5000
+        },
+        "assumptions": [
+          "Sales are calculated as quantity × unit price on invoice lines, excluding tax.",
+          "Discounts, freight and other charges are not reflected beyond the unit price.",
+          "A stock item belonging to several stock groups is counted in full in each group, so group totals can add up to more than total sales.",
+          "The date range uses invoice date; the end date is exclusive."
+        ],
+        "provenance": {
+          "ontology_question": "What were total invoiced sales excluding tax by stock group in 2015?",
+          "original_sql": "SELECT ws.stockgroupname,\n       SUM(il.quantity * il.unitprice) AS total_sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON i.invoiceid = il.invoiceid\nJOIN warehouse.stockitemstockgroups ssg ON ssg.stockitemid = il.stockitemid\nJOIN warehouse.stockgroups ws ON ws.stockgroupid = ssg.stockgroupid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY ws.stockgroupname\nORDER BY ws.stockgroupname",
+          "original_parameters": {},
+          "target_db": null,
+          "validation_evidence_id": null
+        }
+      },
+      "reask_question": null,
+      "default_rows": 9,
+      "probe_rows": 9,
+      "probe_changed_result": true
+    }
+  ],
+  "reask": null,
+  "oracle_defaults": {
+    "values": {
+      "start_date": "2015-01-01",
+      "end_date": "2016-01-01"
+    },
+    "rows": 9,
+    "matched": [
+      "ex_tax"
+    ]
+  },
+  "oracle_probe": {
+    "values": {
+      "start_date": "2014-01-01",
+      "end_date": "2014-07-01"
+    },
+    "rows": 9,
+    "matched": [
+      "ex_tax"
+    ]
+  },
+  "verdict": "admitted; oracle at defaults ['ex_tax'], at probe ['ex_tax']",
+  "elapsed_s": 7.6
+}

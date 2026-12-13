@@ -1,0 +1,305 @@
+{
+  "case_id": "c4_monthly_year_shape",
+  "expect": "needs_reask: original filters on EXTRACT(YEAR ...) = 2015; also wrong measure",
+  "rounds": [
+    {
+      "status": "needs_reask",
+      "attempts": [
+        {
+          "proposal": {
+            "status": "needs_reask",
+            "reason": "The original query keeps only the year 2015 by extracting the year from the invoice date and comparing it to 2015. A start and end date range cannot be made by replacing that single year literal. The query also groups by month number only, so a range spanning several years would merge the same month from different years. It needs to be regenerated with a start/end date comparison and grouping by year and month.",
+            "sql": "SELECT EXTRACT(MONTH FROM i.invoicedate) AS month,\n       SUM(il.extendedprice) AS sales_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY EXTRACT(MONTH FROM i.invoicedate)\nORDER BY month",
+            "parameters": [],
+            "output_columns": [
+              {
+                "name": "month",
+                "type": "decimal",
+                "description": "Month number of the invoice date (1-12)"
+              },
+              {
+                "name": "sales_excl_tax",
+                "type": "decimal",
+                "description": "Total invoiced line amount for the month"
+              }
+            ],
+            "probe_values": [],
+            "query_id": "monthly_invoiced_sales",
+            "title": "Monthly invoiced sales",
+            "description": "Total invoiced sales per month over a chosen invoice date period.",
+            "assumptions": [
+              "Sales are the sum of the invoice line extended price; whether this includes tax depends on how that amount is stored."
+            ],
+            "reask_question": "Show monthly invoiced sales excluding tax, broken down by year and month, for invoices dated from 2015-01-01 up to but not including 2016-01-01."
+          },
+          "checks": [
+            {
+              "name": "needs_reask",
+              "passed": true,
+              "detail": "The original query keeps only the year 2015 by extracting the year from the invoice date and comparing it to 2015. A start and end date range cannot be made by replacing that single year literal. The query also groups by month number only, so a range spanning several years would merge the same month from different years. It needs to be regenerated with a start/end date comparison and grouping by year and month."
+            }
+          ],
+          "model_ms": 8748.211500002071,
+          "request_id": "req_011ChyrenvWPRtq2rw9S1WML",
+          "usage": {
+            "input_tokens": 2567,
+            "output_tokens": 835
+          },
+          "served_by": "claude-opus-5-5"
+        }
+      ],
+      "definition": null,
+      "reask_question": "Show monthly invoiced sales excluding tax, broken down by year and month, for invoices dated from 2015-01-01 up to but not including 2016-01-01.",
+      "default_rows": null,
+      "probe_rows": null,
+      "probe_changed_result": null
+    },
+    {
+      "status": "admitted",
+      "attempts": [
+        {
+          "proposal": {
+            "status": "ok",
+            "reason": "The date range is implemented by two literal bounds (>= start, < end), so each can be replaced directly with a placeholder.",
+            "sql": "SELECT EXTRACT(YEAR FROM i.invoicedate) AS yr,\n       EXTRACT(MONTH FROM i.invoicedate) AS mo,\n       SUM(il.extendedprice) AS sales_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2\nGROUP BY yr, mo\nORDER BY yr, mo",
+            "parameters": [
+              {
+                "name": "start_date",
+                "type": "date",
+                "label": "Start date",
+                "description": "First invoice date to include (inclusive)."
+              },
+              {
+                "name": "end_date",
+                "type": "date",
+                "label": "End date (exclusive)",
+                "description": "Invoices dated on or after this date are excluded."
+              }
+            ],
+            "output_columns": [
+              {
+                "name": "yr",
+                "type": "decimal",
+                "description": "Calendar year of the invoice date."
+              },
+              {
+                "name": "mo",
+                "type": "decimal",
+                "description": "Calendar month number (1-12) of the invoice date."
+              },
+              {
+                "name": "sales_excluding_tax",
+                "type": "decimal",
+                "description": "Total of invoice line extended prices for the month."
+              }
+            ],
+            "probe_values": [
+              {
+                "name": "start_date",
+                "value": "2014-01-01"
+              },
+              {
+                "name": "end_date",
+                "value": "2014-07-01"
+              }
+            ],
+            "query_id": "monthly_invoiced_sales",
+            "title": "Monthly invoiced sales",
+            "description": "Total invoiced sales per year and month for invoices dated within the chosen date range.",
+            "assumptions": [
+              "Sales are the sum of the extended price on each invoice line; the figure is labelled as excluding tax, and whether tax is included depends on how the extended price is recorded.",
+              "Months are based on the invoice date, not the order or delivery date.",
+              "The end date is exclusive: invoices dated on the end date are not included.",
+              "Months with no invoices in the range do not appear in the result.",
+              "All invoices are counted regardless of customer, salesperson or credit notes; no returns are subtracted."
+            ],
+            "reask_question": ""
+          },
+          "checks": [
+            {
+              "name": "allowlist_candidate",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "literal_parameterisation",
+              "passed": true,
+              "detail": "2 literal(s) → $n"
+            },
+            {
+              "name": "parameter_count",
+              "passed": true,
+              "detail": "2 declared, 2 placeholders"
+            },
+            {
+              "name": "boundary_names",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "postgres_types",
+              "passed": true,
+              "detail": "[1082, 1082]"
+            },
+            {
+              "name": "defaults_from_literals",
+              "passed": true,
+              "detail": "(datetime.date(2015, 1, 1), datetime.date(2016, 1, 1))"
+            },
+            {
+              "name": "same_result_at_defaults",
+              "passed": true,
+              "detail": "original 12 rows, candidate 12 rows"
+            },
+            {
+              "name": "output_contract",
+              "passed": true,
+              "detail": "declared ['yr', 'mo', 'sales_excluding_tax'], actual ['yr', 'mo', 'sales_excluding_tax']; "
+            },
+            {
+              "name": "probe_runs",
+              "passed": true,
+              "detail": "(datetime.date(2014, 1, 1), datetime.date(2014, 7, 1)) → 6 rows, changed=True"
+            }
+          ],
+          "model_ms": 9239.966100009042,
+          "request_id": "req_011ChyrgYwgpCZZFUheHSZk8",
+          "usage": {
+            "input_tokens": 2695,
+            "output_tokens": 1020
+          },
+          "served_by": "claude-opus-5-5"
+        }
+      ],
+      "definition": {
+        "id": "monthly_invoiced_sales",
+        "dataset_id": "wwi",
+        "title": "Monthly invoiced sales",
+        "description": "Total invoiced sales per year and month for invoices dated within the chosen date range.",
+        "sql": "SELECT EXTRACT(YEAR FROM i.invoicedate) AS yr,\n       EXTRACT(MONTH FROM i.invoicedate) AS mo,\n       SUM(il.extendedprice) AS sales_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2\nGROUP BY yr, mo\nORDER BY yr, mo",
+        "parameters": [
+          "start_date",
+          "end_date"
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date",
+              "description": "First invoice date to include (inclusive).",
+              "title": "Start date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Invoices dated on or after this date are excluded.",
+              "title": "End date (exclusive)"
+            }
+          },
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "additionalProperties": false
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "yr": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Calendar year of the invoice date."
+                  },
+                  "mo": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Calendar month number (1-12) of the invoice date."
+                  },
+                  "sales_excluding_tax": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Total of invoice line extended prices for the month."
+                  }
+                },
+                "required": [
+                  "yr",
+                  "mo",
+                  "sales_excluding_tax"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "rows",
+            "truncated"
+          ],
+          "additionalProperties": false
+        },
+        "defaults": {
+          "start_date": "2015-01-01",
+          "end_date": "2016-01-01"
+        },
+        "limits": {
+          "max_rows": 500,
+          "timeout_ms": 5000
+        },
+        "assumptions": [
+          "Sales are the sum of the extended price on each invoice line; the figure is labelled as excluding tax, and whether tax is included depends on how the extended price is recorded.",
+          "Months are based on the invoice date, not the order or delivery date.",
+          "The end date is exclusive: invoices dated on the end date are not included.",
+          "Months with no invoices in the range do not appear in the result.",
+          "All invoices are counted regardless of customer, salesperson or credit notes; no returns are subtracted."
+        ],
+        "provenance": {
+          "ontology_question": "Show monthly invoiced sales excluding tax, broken down by year and month, for invoices dated from 2015-01-01 up to but not including 2016-01-01.",
+          "original_sql": "SELECT EXTRACT(YEAR FROM i.invoicedate) AS yr,\n       EXTRACT(MONTH FROM i.invoicedate) AS mo,\n       SUM(il.extendedprice) AS sales_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY yr, mo\nORDER BY yr, mo",
+          "original_parameters": {},
+          "target_db": null,
+          "validation_evidence_id": null
+        }
+      },
+      "reask_question": null,
+      "default_rows": 12,
+      "probe_rows": 6,
+      "probe_changed_result": true
+    }
+  ],
+  "reask": {
+    "question": "Show monthly invoiced sales excluding tax, broken down by year and month, for invoices dated from 2015-01-01 up to but not including 2016-01-01.",
+    "status": "answered",
+    "sql": "SELECT EXTRACT(YEAR FROM i.invoicedate) AS yr,\n       EXTRACT(MONTH FROM i.invoicedate) AS mo,\n       SUM(il.extendedprice) AS sales_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY yr, mo\nORDER BY yr, mo",
+    "elapsed_s": 15.12
+  },
+  "oracle_defaults": {
+    "values": {
+      "start_date": "2015-01-01",
+      "end_date": "2016-01-01"
+    },
+    "rows": 12,
+    "matched": [
+      "incl_tax_by_month_int"
+    ]
+  },
+  "oracle_probe": {
+    "values": {
+      "start_date": "2014-01-01",
+      "end_date": "2014-07-01"
+    },
+    "rows": 6,
+    "matched": [
+      "incl_tax_by_month_int"
+    ]
+  },
+  "verdict": "admitted; oracle at defaults ['incl_tax_by_month_int'], at probe ['incl_tax_by_month_int']",
+  "elapsed_s": 33.6
+}

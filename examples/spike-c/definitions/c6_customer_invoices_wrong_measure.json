@@ -1,0 +1,104 @@
+{
+  "id": "customer_invoices_by_date_range",
+  "dataset_id": "wwi",
+  "title": "Customer invoices in a date range",
+  "description": "Lists each invoice for one customer within the chosen date range, with its invoice ID, invoice date and invoice total.",
+  "sql": "SELECT i.invoiceid, i.invoicedate, CAST(SUM(il.extendedprice) AS NUMERIC) AS total_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.customerid = $1\n  AND i.invoicedate >= $2 AND i.invoicedate < $3\nGROUP BY i.invoiceid, i.invoicedate\nORDER BY i.invoiceid",
+  "parameters": [
+    "customer_id",
+    "start_date",
+    "end_date"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "integer",
+        "description": "Internal ID of the customer whose invoices are listed. 437 is Wingtip Toys (Cadogan, PA).",
+        "title": "Customer ID"
+      },
+      "start_date": {
+        "type": "string",
+        "format": "date",
+        "description": "First invoice date to include (inclusive).",
+        "title": "Start date"
+      },
+      "end_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Invoices dated on or after this date are excluded. To cover all of May 2015, enter 2015-06-01.",
+        "title": "End date (exclusive)"
+      }
+    },
+    "required": [
+      "customer_id",
+      "start_date",
+      "end_date"
+    ],
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "invoiceid": {
+              "type": "integer",
+              "description": "Invoice ID"
+            },
+            "invoicedate": {
+              "type": "string",
+              "format": "date",
+              "description": "Invoice date"
+            },
+            "total_excluding_tax": {
+              "type": "string",
+              "format": "decimal",
+              "description": "Invoice total: the sum of the extended price of all lines on the invoice"
+            }
+          },
+          "required": [
+            "invoiceid",
+            "invoicedate",
+            "total_excluding_tax"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "rows",
+      "truncated"
+    ],
+    "additionalProperties": false
+  },
+  "defaults": {
+    "customer_id": 437,
+    "start_date": "2015-05-01",
+    "end_date": "2015-06-01"
+  },
+  "limits": {
+    "max_rows": 500,
+    "timeout_ms": 5000
+  },
+  "assumptions": [
+    "The invoice total is the sum of the extended price of every line on the invoice. The column is labelled as excluding tax, but whether that is true depends on how the source system defines extended price; the query applies no tax adjustment of its own.",
+    "The customer is chosen by internal customer ID, not by name.",
+    "The date range includes the start date and excludes the end date.",
+    "Only invoices that have at least one invoice line are listed.",
+    "Invoices are sorted by invoice ID."
+  ],
+  "provenance": {
+    "ontology_question": "List the invoices for customer Wingtip Toys (Cadogan, PA) in May 2015 with invoice ID, invoice date and invoice total excluding tax.",
+    "original_sql": "SELECT i.invoiceid, i.invoicedate, CAST(SUM(il.extendedprice) AS NUMERIC) AS total_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.customerid = 437\n  AND i.invoicedate >= '2015-05-01' AND i.invoicedate < '2015-06-01'\nGROUP BY i.invoiceid, i.invoicedate\nORDER BY i.invoiceid",
+    "original_parameters": {},
+    "target_db": null,
+    "validation_evidence_id": null
+  }
+}

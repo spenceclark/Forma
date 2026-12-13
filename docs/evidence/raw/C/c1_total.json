@@ -1,0 +1,224 @@
+{
+  "case_id": "c1_total",
+  "expect": "correct measure (customertransactions.amountexcludingtax)",
+  "rounds": [
+    {
+      "status": "admitted",
+      "attempts": [
+        {
+          "proposal": {
+            "status": "ok",
+            "reason": "The date range is implemented by two literal bounds (>= start, < end) on transactiondate, which can be replaced directly with parameters.",
+            "sql": "SELECT SUM(amountexcludingtax) AS total_invoiced_sales_excl_tax\nFROM sales.customertransactions\nWHERE transactiondate >= $1 AND transactiondate < $2",
+            "parameters": [
+              {
+                "name": "start_date",
+                "type": "date",
+                "label": "Start date",
+                "description": "First transaction date included in the total (inclusive)."
+              },
+              {
+                "name": "end_date",
+                "type": "date",
+                "label": "End date (exclusive)",
+                "description": "Transactions on or after this date are excluded. For example, use 2016-01-01 to include all of 2015."
+              }
+            ],
+            "output_columns": [
+              {
+                "name": "total_invoiced_sales_excl_tax",
+                "type": "decimal",
+                "description": "Sum of transaction amounts excluding tax for customer transactions dated within the selected range."
+              }
+            ],
+            "probe_values": [
+              {
+                "name": "start_date",
+                "value": "2014-01-01"
+              },
+              {
+                "name": "end_date",
+                "value": "2015-01-01"
+              }
+            ],
+            "query_id": "total_sales_excl_tax_by_date_range",
+            "title": "Total Invoiced Sales Excluding Tax",
+            "description": "Shows the total value of customer transactions, excluding tax, for transactions dated from the start date up to but not including the end date.",
+            "assumptions": [
+              "Amounts exclude tax (the amountexcludingtax column is summed).",
+              "All rows in sales.customertransactions within the date range are included; the query does not filter by transaction type, so any non-invoice transactions (e.g. payments) contribute their excluding-tax amount as well.",
+              "The period is based on transaction date: start date is inclusive and end date is exclusive.",
+              "If no transactions fall in the range, the result is empty (null) rather than zero."
+            ],
+            "reask_question": ""
+          },
+          "checks": [
+            {
+              "name": "allowlist_candidate",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "literal_parameterisation",
+              "passed": true,
+              "detail": "2 literal(s) → $n"
+            },
+            {
+              "name": "parameter_count",
+              "passed": true,
+              "detail": "2 declared, 2 placeholders"
+            },
+            {
+              "name": "boundary_names",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "postgres_types",
+              "passed": true,
+              "detail": "[1082, 1082]"
+            },
+            {
+              "name": "defaults_from_literals",
+              "passed": true,
+              "detail": "(datetime.date(2015, 1, 1), datetime.date(2016, 1, 1))"
+            },
+            {
+              "name": "same_result_at_defaults",
+              "passed": true,
+              "detail": "original 1 rows, candidate 1 rows"
+            },
+            {
+              "name": "output_contract",
+              "passed": true,
+              "detail": "declared ['total_invoiced_sales_excl_tax'], actual ['total_invoiced_sales_excl_tax']; "
+            },
+            {
+              "name": "probe_runs",
+              "passed": true,
+              "detail": "(datetime.date(2014, 1, 1), datetime.date(2015, 1, 1)) → 1 rows, changed=True"
+            }
+          ],
+          "model_ms": 7881.32489999407,
+          "request_id": "req_011ChyrRwPPFq5Rkp94iU4wT",
+          "usage": {
+            "input_tokens": 2284,
+            "output_tokens": 793
+          },
+          "served_by": "claude-opus-5-5"
+        }
+      ],
+      "definition": {
+        "id": "total_sales_excl_tax_by_date_range",
+        "dataset_id": "wwi",
+        "title": "Total Invoiced Sales Excluding Tax",
+        "description": "Shows the total value of customer transactions, excluding tax, for transactions dated from the start date up to but not including the end date.",
+        "sql": "SELECT SUM(amountexcludingtax) AS total_invoiced_sales_excl_tax\nFROM sales.customertransactions\nWHERE transactiondate >= $1 AND transactiondate < $2",
+        "parameters": [
+          "start_date",
+          "end_date"
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date",
+              "description": "First transaction date included in the total (inclusive).",
+              "title": "Start date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Transactions on or after this date are excluded. For example, use 2016-01-01 to include all of 2015.",
+              "title": "End date (exclusive)"
+            }
+          },
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "additionalProperties": false
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "total_invoiced_sales_excl_tax": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Sum of transaction amounts excluding tax for customer transactions dated within the selected range."
+                  }
+                },
+                "required": [
+                  "total_invoiced_sales_excl_tax"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "rows",
+            "truncated"
+          ],
+          "additionalProperties": false
+        },
+        "defaults": {
+          "start_date": "2015-01-01",
+          "end_date": "2016-01-01"
+        },
+        "limits": {
+          "max_rows": 500,
+          "timeout_ms": 5000
+        },
+        "assumptions": [
+          "Amounts exclude tax (the amountexcludingtax column is summed).",
+          "All rows in sales.customertransactions within the date range are included; the query does not filter by transaction type, so any non-invoice transactions (e.g. payments) contribute their excluding-tax amount as well.",
+          "The period is based on transaction date: start date is inclusive and end date is exclusive.",
+          "If no transactions fall in the range, the result is empty (null) rather than zero."
+        ],
+        "provenance": {
+          "ontology_question": "What were total invoiced sales excluding tax in calendar year 2015?",
+          "original_sql": "SELECT SUM(amountexcludingtax) AS total_invoiced_sales_excl_tax\nFROM sales.customertransactions\nWHERE transactiondate >= '2015-01-01' AND transactiondate < '2016-01-01'",
+          "original_parameters": {},
+          "target_db": null,
+          "validation_evidence_id": null
+        }
+      },
+      "reask_question": null,
+      "default_rows": 1,
+      "probe_rows": 1,
+      "probe_changed_result": true
+    }
+  ],
+  "reask": null,
+  "oracle_defaults": {
+    "values": {
+      "start_date": "2015-01-01",
+      "end_date": "2016-01-01"
+    },
+    "rows": 1,
+    "matched": [
+      "ex_tax"
+    ]
+  },
+  "oracle_probe": {
+    "values": {
+      "start_date": "2014-01-01",
+      "end_date": "2015-01-01"
+    },
+    "rows": 1,
+    "matched": [
+      "ex_tax"
+    ]
+  },
+  "verdict": "admitted; oracle at defaults ['ex_tax'], at probe ['ex_tax']",
+  "elapsed_s": 8.1
+}

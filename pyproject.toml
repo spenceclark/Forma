@@ -5,8 +5,10 @@ description = "The Application Nobody Built: generated read-only business apps t
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "anthropic>=2.20.0",
     "fastapi>=0.115",
     "httpx>=0.28",
+    "pglast>=8.9",
     "psycopg[binary]>=3.2",
     "pydantic>=2.10",
     "pydantic-settings>=2.7",

@@ -1,0 +1,267 @@
+{
+  "case_id": "c3_customer_invoices",
+  "expect": "correct measure (customertransactions.amountexcludingtax)",
+  "rounds": [
+    {
+      "status": "admitted",
+      "attempts": [
+        {
+          "proposal": {
+            "status": "ok",
+            "reason": "Customer ID and the half-open invoice date range are plain literals and can be replaced by parameters.",
+            "sql": "SELECT \n    i.invoiceid, \n    i.invoicedate, \n    ct.amountexcludingtax\nFROM sales.invoices i\nJOIN sales.customertransactions ct ON ct.invoiceid = i.invoiceid\nWHERE i.customerid = $1\n  AND i.invoicedate >= $2 AND i.invoicedate < $3",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "type": "integer",
+                "label": "Customer ID",
+                "description": "Internal ID of the customer whose invoices are listed (437 = Wingtip Toys (Cadogan, PA))."
+              },
+              {
+                "name": "start_date",
+                "type": "date",
+                "label": "Start date",
+                "description": "First invoice date included (inclusive)."
+              },
+              {
+                "name": "end_date",
+                "type": "date",
+                "label": "End date (exclusive)",
+                "description": "Invoices on or after this date are excluded."
+              }
+            ],
+            "output_columns": [
+              {
+                "name": "invoiceid",
+                "type": "integer",
+                "description": "Invoice ID"
+              },
+              {
+                "name": "invoicedate",
+                "type": "date",
+                "description": "Invoice date"
+              },
+              {
+                "name": "amountexcludingtax",
+                "type": "decimal",
+                "description": "Invoice total excluding tax, from the customer transaction ledger"
+              }
+            ],
+            "probe_values": [
+              {
+                "name": "customer_id",
+                "value": "438"
+              },
+              {
+                "name": "start_date",
+                "value": "2015-08-01"
+              },
+              {
+                "name": "end_date",
+                "value": "2015-11-01"
+              }
+            ],
+            "query_id": "customer_invoices_by_date_range",
+            "title": "Customer invoices in a date range",
+            "description": "Lists each invoice for a chosen customer within a date range, with invoice ID, invoice date and total excluding tax.",
+            "assumptions": [
+              "Amounts exclude tax and come from the customer transactions ledger entry linked to each invoice.",
+              "The customer is selected by internal customer ID, not by name.",
+              "The end date is exclusive: invoices dated on the end date are not included.",
+              "Only invoices that have a matching customer transaction are listed; an invoice with several linked transactions appears once per transaction.",
+              "Rows are not sorted in any guaranteed order."
+            ],
+            "reask_question": ""
+          },
+          "checks": [
+            {
+              "name": "allowlist_candidate",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "literal_parameterisation",
+              "passed": true,
+              "detail": "3 literal(s) → $n"
+            },
+            {
+              "name": "parameter_count",
+              "passed": true,
+              "detail": "3 declared, 3 placeholders"
+            },
+            {
+              "name": "boundary_names",
+              "passed": true,
+              "detail": ""
+            },
+            {
+              "name": "postgres_types",
+              "passed": true,
+              "detail": "[23, 1082, 1082]"
+            },
+            {
+              "name": "defaults_from_literals",
+              "passed": true,
+              "detail": "(437, datetime.date(2015, 5, 1), datetime.date(2015, 6, 1))"
+            },
+            {
+              "name": "same_result_at_defaults",
+              "passed": true,
+              "detail": "original 8 rows, candidate 8 rows"
+            },
+            {
+              "name": "output_contract",
+              "passed": true,
+              "detail": "declared ['invoiceid', 'invoicedate', 'amountexcludingtax'], actual ['invoiceid', 'invoicedate', 'amountexcludingtax']; "
+            },
+            {
+              "name": "probe_runs",
+              "passed": true,
+              "detail": "(438, datetime.date(2015, 8, 1), datetime.date(2015, 11, 1)) → 6 rows, changed=True"
+            }
+          ],
+          "model_ms": 7275.486600003205,
+          "request_id": "req_011ChyrT67nJRhcW9zfyWPRb",
+          "usage": {
+            "input_tokens": 2626,
+            "output_tokens": 730
+          },
+          "served_by": "claude-opus-5-5"
+        }
+      ],
+      "definition": {
+        "id": "customer_invoices_by_date_range",
+        "dataset_id": "wwi",
+        "title": "Customer invoices in a date range",
+        "description": "Lists each invoice for a chosen customer within a date range, with invoice ID, invoice date and total excluding tax.",
+        "sql": "SELECT \n    i.invoiceid, \n    i.invoicedate, \n    ct.amountexcludingtax\nFROM sales.invoices i\nJOIN sales.customertransactions ct ON ct.invoiceid = i.invoiceid\nWHERE i.customerid = $1\n  AND i.invoicedate >= $2 AND i.invoicedate < $3",
+        "parameters": [
+          "customer_id",
+          "start_date",
+          "end_date"
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "customer_id": {
+              "type": "integer",
+              "description": "Internal ID of the customer whose invoices are listed (437 = Wingtip Toys (Cadogan, PA)).",
+              "title": "Customer ID"
+            },
+            "start_date": {
+              "type": "string",
+              "format": "date",
+              "description": "First invoice date included (inclusive).",
+              "title": "Start date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Invoices on or after this date are excluded.",
+              "title": "End date (exclusive)"
+            }
+          },
+          "required": [
+            "customer_id",
+            "start_date",
+            "end_date"
+          ],
+          "additionalProperties": false
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "invoiceid": {
+                    "type": "integer",
+                    "description": "Invoice ID"
+                  },
+                  "invoicedate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Invoice date"
+                  },
+                  "amountexcludingtax": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Invoice total excluding tax, from the customer transaction ledger"
+                  }
+                },
+                "required": [
+                  "invoiceid",
+                  "invoicedate",
+                  "amountexcludingtax"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "rows",
+            "truncated"
+          ],
+          "additionalProperties": false
+        },
+        "defaults": {
+          "customer_id": 437,
+          "start_date": "2015-05-01",
+          "end_date": "2015-06-01"
+        },
+        "limits": {
+          "max_rows": 500,
+          "timeout_ms": 5000
+        },
+        "assumptions": [
+          "Amounts exclude tax and come from the customer transactions ledger entry linked to each invoice.",
+          "The customer is selected by internal customer ID, not by name.",
+          "The end date is exclusive: invoices dated on the end date are not included.",
+          "Only invoices that have a matching customer transaction are listed; an invoice with several linked transactions appears once per transaction.",
+          "Rows are not sorted in any guaranteed order."
+        ],
+        "provenance": {
+          "ontology_question": "List the invoices for customer Wingtip Toys (Cadogan, PA) in May 2015 with invoice ID, invoice date and invoice total excluding tax.",
+          "original_sql": "SELECT \n    i.invoiceid, \n    i.invoicedate, \n    ct.amountexcludingtax\nFROM sales.invoices i\nJOIN sales.customertransactions ct ON ct.invoiceid = i.invoiceid\nWHERE i.customerid = 437\n  AND i.invoicedate >= '2015-05-01' AND i.invoicedate < '2015-06-01'",
+          "original_parameters": {},
+          "target_db": null,
+          "validation_evidence_id": null
+        }
+      },
+      "reask_question": null,
+      "default_rows": 8,
+      "probe_rows": 6,
+      "probe_changed_result": true
+    }
+  ],
+  "reask": null,
+  "oracle_defaults": {
+    "values": {
+      "customer_id": "437",
+      "start_date": "2015-05-01",
+      "end_date": "2015-06-01"
+    },
+    "rows": 8,
+    "matched": [
+      "ex_tax"
+    ]
+  },
+  "oracle_probe": {
+    "values": {
+      "customer_id": "438",
+      "start_date": "2015-08-01",
+      "end_date": "2015-11-01"
+    },
+    "rows": 6,
+    "matched": [
+      "ex_tax"
+    ]
+  },
+  "verdict": "admitted; oracle at defaults ['ex_tax'], at probe ['ex_tax']",
+  "elapsed_s": 7.4
+}

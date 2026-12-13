@@ -1,0 +1,84 @@
+{
+  "id": "total_sales_excl_tax_by_date_range",
+  "dataset_id": "wwi",
+  "title": "Total Invoiced Sales Excluding Tax",
+  "description": "Shows the total value of customer transactions, excluding tax, for transactions dated from the start date up to but not including the end date.",
+  "sql": "SELECT SUM(amountexcludingtax) AS total_invoiced_sales_excl_tax\nFROM sales.customertransactions\nWHERE transactiondate >= $1 AND transactiondate < $2",
+  "parameters": [
+    "start_date",
+    "end_date"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "start_date": {
+        "type": "string",
+        "format": "date",
+        "description": "First transaction date included in the total (inclusive).",
+        "title": "Start date"
+      },
+      "end_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Transactions on or after this date are excluded. For example, use 2016-01-01 to include all of 2015.",
+        "title": "End date (exclusive)"
+      }
+    },
+    "required": [
+      "start_date",
+      "end_date"
+    ],
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "total_invoiced_sales_excl_tax": {
+              "type": "string",
+              "format": "decimal",
+              "description": "Sum of transaction amounts excluding tax for customer transactions dated within the selected range."
+            }
+          },
+          "required": [
+            "total_invoiced_sales_excl_tax"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "rows",
+      "truncated"
+    ],
+    "additionalProperties": false
+  },
+  "defaults": {
+    "start_date": "2015-01-01",
+    "end_date": "2016-01-01"
+  },
+  "limits": {
+    "max_rows": 500,
+    "timeout_ms": 5000
+  },
+  "assumptions": [
+    "Amounts exclude tax (the amountexcludingtax column is summed).",
+    "All rows in sales.customertransactions within the date range are included; the query does not filter by transaction type, so any non-invoice transactions (e.g. payments) contribute their excluding-tax amount as well.",
+    "The period is based on transaction date: start date is inclusive and end date is exclusive.",
+    "If no transactions fall in the range, the result is empty (null) rather than zero."
+  ],
+  "provenance": {
+    "ontology_question": "What were total invoiced sales excluding tax in calendar year 2015?",
+    "original_sql": "SELECT SUM(amountexcludingtax) AS total_invoiced_sales_excl_tax\nFROM sales.customertransactions\nWHERE transactiondate >= '2015-01-01' AND transactiondate < '2016-01-01'",
+    "original_parameters": {},
+    "target_db": null,
+    "validation_evidence_id": null
+  }
+}

@@ -77,6 +77,16 @@ class AutoOntologyClient:
         response.raise_for_status()
         return response.json()
 
+    # --- ontology curation (catalog:edit) ----------------------------------
+
+    def send_json(self, method: str, path: str, body: JsonObject) -> JsonValue:
+        """POST/PUT/PATCH with a JSON body; raises with AO's detail on 4xx/5xx."""
+        response = self._http.request(method, path, json=body)
+        if response.is_error:
+            msg = f"{method} {path} → {response.status_code}: {response.text[:500]}"
+            raise httpx.HTTPStatusError(msg, request=response.request, response=response)
+        return response.json()
+
     # --- question answering (SSE) ------------------------------------------
 
     def _events(self, body: JsonObject) -> Iterator[JsonObject]:
@@ -92,10 +102,15 @@ class AutoOntologyClient:
                 if isinstance(event, dict):
                     yield event
 
-    def ask(self, question: str, target_db: str | None = None) -> QuestionResult:
+    def ask(
+        self, question: str, target_db: str | None = None, evidence: str | None = None
+    ) -> QuestionResult:
+        """Ask one question. `evidence` is AO's separate, authoritative context field."""
         body: JsonObject = {"question": question}
         if target_db is not None:
             body["target_db"] = target_db
+        if evidence is not None:
+            body["evidence"] = evidence
         started = time.perf_counter()
         raw: list[JsonObject] = []
         sql_events: list[JsonObject] = []

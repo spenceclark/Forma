@@ -1,0 +1,72 @@
+{
+  "description": "Spike C build cases. Each starts from SQL that Auto Ontology actually returned in Spike A (docs/evidence/raw/A/...). The oracle is evaluation-only: hand-written, half-open references with named roles (start inclusive, end exclusive, customer_id). The builder never sees it.",
+  "oracle_roles": {
+    "start": "first date included",
+    "end": "first date excluded",
+    "customer_id": "sales.customers.customerid"
+  },
+  "cases": [
+    {
+      "id": "c1_total",
+      "source": "after-fix-1/q1_total_2015.json",
+      "controls": ["date range"],
+      "expect": "correct measure (customertransactions.amountexcludingtax)",
+      "oracle": {
+        "ex_tax": "select sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s",
+        "incl_tax": "select sum(il.extendedprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s"
+      }
+    },
+    {
+      "id": "c2_by_group",
+      "source": "after-fix-1/q2_by_stock_group_2015.json",
+      "controls": ["date range"],
+      "expect": "correct measure (quantity * unitprice)",
+      "oracle": {
+        "ex_tax": "select sg.stockgroupname, sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid join warehouse.stockitemstockgroups sisg on sisg.stockitemid = il.stockitemid join warehouse.stockgroups sg on sg.stockgroupid = sisg.stockgroupid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by sg.stockgroupname",
+        "incl_tax": "select sg.stockgroupname, sum(il.extendedprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid join warehouse.stockitemstockgroups sisg on sisg.stockitemid = il.stockitemid join warehouse.stockgroups sg on sg.stockgroupid = sisg.stockgroupid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by sg.stockgroupname"
+      }
+    },
+    {
+      "id": "c3_customer_invoices",
+      "source": "after-fix-1/q3_customer_invoices_may_2015.json",
+      "controls": ["customer", "date range"],
+      "expect": "correct measure (customertransactions.amountexcludingtax)",
+      "oracle": {
+        "ex_tax": "select i.invoiceid, i.invoicedate, sum(il.extendedprice - il.taxamount) from sales.invoices i join sales.invoicelines il on il.invoiceid = i.invoiceid where i.customerid = %(customer_id)s and i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by i.invoiceid, i.invoicedate",
+        "incl_tax": "select i.invoiceid, i.invoicedate, sum(il.extendedprice) from sales.invoices i join sales.invoicelines il on il.invoiceid = i.invoiceid where i.customerid = %(customer_id)s and i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by i.invoiceid, i.invoicedate"
+      }
+    },
+    {
+      "id": "c4_monthly_year_shape",
+      "source": "after-fix-1/q4_monthly_2015.json",
+      "controls": ["date range"],
+      "expect": "needs_reask: original filters on EXTRACT(YEAR ...) = 2015; also wrong measure",
+      "oracle": {
+        "ex_tax_by_month_date": "select date_trunc('month', i.invoicedate), sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by 1",
+        "ex_tax_by_month_int": "select extract(month from i.invoicedate), sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by 1",
+        "incl_tax_by_month_date": "select date_trunc('month', i.invoicedate), sum(il.extendedprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by 1",
+        "incl_tax_by_month_int": "select extract(month from i.invoicedate), sum(il.extendedprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by 1"
+      }
+    },
+    {
+      "id": "c5_monthly_wrong_measure",
+      "source": "after-fix-2/q4_monthly_2015.json",
+      "controls": ["date range"],
+      "expect": "admitted structurally, wrong measure (extendedprice includes tax)",
+      "oracle": {
+        "ex_tax_by_month_date": "select date_trunc('month', i.invoicedate), sum(il.extendedprice - il.taxamount) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by 1",
+        "incl_tax_by_month_date": "select date_trunc('month', i.invoicedate), sum(il.extendedprice) from sales.invoicelines il join sales.invoices i on i.invoiceid = il.invoiceid where i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by 1"
+      }
+    },
+    {
+      "id": "c6_customer_invoices_wrong_measure",
+      "source": "after-fix-2/q3_customer_invoices_may_2015.json",
+      "controls": ["customer", "date range"],
+      "expect": "admitted structurally, wrong measure (extendedprice includes tax)",
+      "oracle": {
+        "ex_tax": "select i.invoiceid, i.invoicedate, sum(il.extendedprice - il.taxamount) from sales.invoices i join sales.invoicelines il on il.invoiceid = i.invoiceid where i.customerid = %(customer_id)s and i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by i.invoiceid, i.invoicedate",
+        "incl_tax": "select i.invoiceid, i.invoicedate, sum(il.extendedprice) from sales.invoices i join sales.invoicelines il on il.invoiceid = i.invoiceid where i.customerid = %(customer_id)s and i.invoicedate >= %(start)s and i.invoicedate < %(end)s group by i.invoiceid, i.invoicedate"
+      }
+    }
+  ]
+}
