@@ -12,7 +12,7 @@ import os
 import sys
 import urllib.request
 from decimal import Decimal
-from typing import Any
+from typing import Any, LiteralString
 
 import psycopg
 
@@ -21,19 +21,24 @@ from forma.settings import get_settings
 BASE = os.environ.get("FORMA_RUNTIME_URL", "http://127.0.0.1:8101")
 RANGES = [("2015-01-01", "2016-01-01"), ("2016-01-01", "2016-04-01"), ("2013-06-01", "2013-07-01")]
 
-TOP = """select i.customerid, c.customername, sum(il.extendedprice - il.taxamount)
+TOP: LiteralString = """select i.customerid, c.customername, sum(il.extendedprice - il.taxamount)
   from sales.invoices i join sales.invoicelines il on il.invoiceid = i.invoiceid
   join sales.customers c on c.customerid = i.customerid
   where i.invoicedate >= %(s)s and i.invoicedate < %(e)s
   group by 1, 2 order by 3 desc, 1 limit 20"""
-MONTHLY = """select date_trunc('month', i.invoicedate)::date, sum(il.extendedprice - il.taxamount)
+MONTHLY: LiteralString = """select date_trunc('month', i.invoicedate)::date,
+  sum(il.extendedprice - il.taxamount)
   from sales.invoices i join sales.invoicelines il on il.invoiceid = i.invoiceid
   where i.customerid = %(c)s and i.invoicedate >= %(s)s and i.invoicedate < %(e)s
   group by 1 order by 1"""
-INVOICES = """select i.invoiceid, i.invoicedate, sum(il.extendedprice - il.taxamount)
+INVOICES: LiteralString = """select i.invoiceid, i.invoicedate, sum(il.extendedprice - il.taxamount)
   from sales.invoices i join sales.invoicelines il on il.invoiceid = i.invoiceid
   where i.customerid = %(c)s and i.invoicedate >= %(s)s and i.invoicedate < %(e)s
   group by 1, 2 order by 2, 1"""
+DETAIL: tuple[tuple[str, LiteralString], ...] = (
+    ("customer_monthly_sales", MONTHLY),
+    ("customer_invoices", INVOICES),
+)
 
 
 def run(app: str, query: str, params: dict[str, Any]) -> list[tuple[str, ...]]:
@@ -72,10 +77,7 @@ def main(app: str) -> None:
             )
             picks = [ref_top[0][0], ref_top[-1][0]] if ref_top else []
             for cid in picks:
-                for qid, sql in (
-                    ("customer_monthly_sales", MONTHLY),
-                    ("customer_invoices", INVOICES),
-                ):
+                for qid, sql in DETAIL:
                     ref = norm(db.execute(sql, {**p, "c": int(cid)}).fetchall())
                     got = run(
                         app, qid, {"customer_id": int(cid), "start_date": start, "end_date": end}
