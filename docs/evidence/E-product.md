@@ -69,23 +69,42 @@ uncovered entity. With one reading, each of those questions fails about 40% of t
 time. Coverage is now read up to 3 times and passes on the first 1.0. Every reading is
 recorded, and build 3 needed the second one once.
 
-This loosens a gate, and it is a judgement call. A question that never reaches full
-coverage still fails. Correctness still rests on agreement, admission and the reference
-checks below.
+This loosens a gate, and it is a judgement call. A negative control after the change
+shows the gate was weak to begin with:
+
+| Out-of-scope question | 5 readings |
+|---|---|
+| Each employee's annual salary by department | 0.0 ×5 |
+| Each customer's credit score and net promoter score | 0.6667 ×5 |
+| Daily temperature in each delivery city during 2015 | 1.0, 1.0, 1.0, 0.6667, 1.0 |
+
+WWI has no weather data, yet the temperature question passes coverage on most single
+readings, and almost always with three. Coverage only screens out some questions.
+Correctness rests on agreement, admission, the parameteriser's probe and the reference
+checks below, not on coverage.
+
+The inspection drawer shows only the final coverage reading, so `customer_invoices`
+shows 1.0 there. The 0.8333 that came first is only in the build JSON.
 
 **Change after build 2: the selection is always a control.** When a query has
 `selected_from`, the pipeline adds the selected id to the parameteriser's controls,
-whatever the planner listed (test: `test_the_selected_id_is_always_a_control`). The
+whatever the planner listed (test: `test_the_selected_id_is_always_a_control`). The same
+commit (e50c164) also changed the planner prompt: a master-detail query must now list
+the selected item among its controls. So build 3 ran on a changed planner prompt as
+well as a changed pipeline. The
 gate that stopped build 2 is the selection check: the detail query must have an input
 whose default is the selected id. It worked as intended. Without it, build 2 would have
 shipped an app that always shows customer 996.
 
-**The dissenting answer in build 3.** One of the three `top_customers` answers used a
-CTE and returned different values, and the other two agreed. The majority was
-admitted. The parameteriser's own assumptions record the business choice AO's answers
+**The dissenting answer in build 3.** Ask 1 of `top_customers` took customer names
+from `sales.customers_archive`, the customer history table. It used the latest version
+of each customer and an inner join, and returned a different top 20: the first is 874
+Daniel Martensson at 129,160.35, so the join drops customers that the current table
+keeps. Asks 2 and 3 used `sales.customers` and agreed with each other, and that
+majority was admitted. Majority voting caught a wrong answer here. The parameteriser's own assumptions record the business choice AO's answers
 made: "Sales are attributed to the customer recorded on the invoice". That choice
-matters. Grouped by bill-to customer, the top two would be the Tailspin and Wingtip
-head offices at about 16.6M each, instead of 996 at 149,631.70. The planner did not
+matters. Grouped by bill-to customer, the top two would be ids 401 and 1, "Wingtip Toys (Head
+Office)" and "Tailspin Toys (Head Office)" (names checked), at about 16.6M each, instead of 996 at 149,631.70. The planner did not
 ask about it, and it is visible in the inspection drawer.
 
 Cost of the three builds at list price: about $0.07, $0.11 and $0.25 of Claude. Build 3
@@ -112,7 +131,8 @@ Amounts use `@FormatMoney` (`$149,631.70`).
   the browser moved to its Run screen.
 - **Runtime-only** (`--runtime-only`, port 8102): the Library lists both apps and has no
   New button (`screens/1-…`). The app runs with 0 errors (`screens/5-…`). The drawer
-  shows the request and assumptions but no SQL.
+  shows the request and assumptions. The whole `/inspect` response in runtime-only mode
+(9,298 bytes) has no `sql` field and no SQL text.
 
 ### Against independent reference SQL
 
@@ -123,12 +143,19 @@ then the monthly and invoice queries for the first and twentieth customer.
 
 **Result: 15 of 15 result sets equal** (`raw/E/oracle_customer_explorer.txt`).
 
+The selected-customer total and invoice count are not separate queries. The program
+computes them from `customer_invoices` rows (`@Sum`, `@Count`), so the oracle covers
+them only indirectly, through equal rows. On screen they were checked by eye for two
+customers: 996 (149,631.70 and 37 invoices) and 820 (143,589.50). They cannot be cut
+short by the row limit. `customer_invoices` allows 500 rows, and no customer has more
+than 144 invoices across the whole dataset.
+
 The admitted top-20 query orders by amount only, with no tie-break, so a tie at rank 20
 could make it differ from the reference's ordering. There was no tie in these ranges.
 
 ## Tests
 
-163 tests pass: Python, ruff and basedpyright are clean, and the frontend typechecks.
+164 tests pass: Python, ruff and basedpyright are clean, and the frontend typechecks.
 None of the new tests call Claude or AO.
 
 - `test_builder_api.py` uses a fake pipeline. It covers:
@@ -161,4 +188,13 @@ None of the new tests call Claude or AO.
 - **Process cleanup.** The Spike D kill-switch server outlived its stopped task: the
   shell wrapper stopped, but the Python child kept port 8101. It was found and stopped
   during E.
+- **App 1 was not rebuilt through the Create screen.** The sales dashboard was
+  generated in D by the build script, which used the same pipeline steps before they
+  became a library. Only app 2 went through the Create screen.
+- **Not driven in the UI:**
+  - changing the date range in app 2;
+  - View clicks in the saved app in runtime-only mode.
+
+  Runtime-only checks of app 2 went through the API (the oracle script) and one page
+  load. The preview in builder mode exercised the View click.
 - **App 3 (product performance, stretch)** was not started.
