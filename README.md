@@ -196,4 +196,4 @@ uv run ruff check && uv run basedpyright
 - Other dependencies are under their own licences. See `uv.lock` and
   `frontend/package-lock.json`.
 
-Forma's own code does not have a licence yet.
+Forma's own code is licensed under the Apache License 2.0. See [LICENSE](LICENSE).

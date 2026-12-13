@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "The Application Nobody Built: generated read-only business apps that run without AI"
 readme = "README.md"
 requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = [
     "anthropic>=2.20.0",
     "fastapi>=0.115",
