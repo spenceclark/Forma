@@ -126,3 +126,53 @@ def test_selections_fail_when_no_input_defaults_to_the_selected_id() -> None:
     )
     with pytest.raises(BuildFailed, match="expected one input"):
         Pipeline._selections(_evidence([qb]), {"detail": detail})  # pyright: ignore[reportPrivateUsage]
+
+
+def test_the_selected_id_is_always_a_control(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Spike E build 2: the planner listed only "date range", so the id stayed a literal."""
+    from types import SimpleNamespace
+    from typing import cast
+
+    import forma.builder.pipeline as pl
+    from forma.builder.discover import AskRecord, Discovery
+    from forma.builder.parameterise import BuildOutcome, BuildRequest
+    from forma.queries.executor import RunResult
+
+    master = _definition("top", {"customerid": "integer", "name": "string"}, {})
+    seen: list[BuildRequest] = []
+
+    class FakeParameteriser:
+        def build(self, request: BuildRequest) -> BuildOutcome:
+            seen.append(request)
+            return BuildOutcome(status="rejected", attempts=[])
+
+    def fake_discover(*_: object, **__: object) -> Discovery:
+        ask = AskRecord(
+            n=1, elapsed_s=0, status="ok", sql="SELECT 1", admitted=True, rows=1, error=None
+        )
+        return Discovery(
+            question="q",
+            coverage=1.0,
+            evidence=None,
+            evidence_attributes=[],
+            asks=[ask],
+            chosen=0,
+            elapsed_s=0,
+        )
+
+    monkeypatch.setattr(pl, "discover", fake_discover)
+    executor = SimpleNamespace(
+        run_shaped=lambda *_: RunResult(
+            rows=[{"customerid": 996, "name": "x"}], truncated=False, elapsed_ms=1
+        )
+    )
+    deps = SimpleNamespace(executor=executor, parameteriser=FakeParameteriser(), target_db="wwi")
+    pipeline = Pipeline(cast("pl.PipelineDeps", deps))
+    planned = _q("detail", "invoices for customer ID {selected} in 2015", "top")
+    qb = pipeline._build_query(  # pyright: ignore[reportPrivateUsage]
+        _evidence([]), cast("pl.AutoOntologyClient", object()), planned, {"top": master}
+    )
+    assert qb.selected == {"from_query": "top", "column": "customerid", "value": 996}
+    [request] = seen
+    assert request.question == "invoices for customer ID 996 in 2015"
+    assert any("customerid" in c and "996" in c for c in request.controls)

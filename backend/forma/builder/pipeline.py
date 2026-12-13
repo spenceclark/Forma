@@ -273,6 +273,7 @@ class Pipeline:
         qid = planned.query_id
         qb = QueryBuild(query_id=qid, discoveries=[], outcomes=[], definition=None, failure=None)
         question = planned.question
+        controls = list(planned.controls)
         if planned.selected_from:
             master = admitted[planned.selected_from]
             result = d.executor.run_shaped(master, json.dumps(master.defaults))
@@ -282,6 +283,12 @@ class Pipeline:
             column, value = selection_key(master, result.rows[0])
             qb.selected = {"from_query": master.id, "column": column, "value": value}
             question = question.replace(SELECTED, str(value))
+            # The selection is always a control, whatever the planner listed: without it the
+            # parameteriser keeps the id as a literal and the app is stuck on one item.
+            controls.append(
+                f"the item selected from {master.id} rows: its {column} (here the literal "
+                f"{value!r}) must become an input"
+            )
         for _ in range(2):  # the planned question, then at most one re-ask
             self._emit(ev, "discovering", f"Asking the ontology: {question}", qid)
             found = discover(ao, d.executor, question, d.target_db)
@@ -299,7 +306,7 @@ class Pipeline:
                 BuildRequest(
                     question=question,
                     original_sql=found.sql,
-                    controls=planned.controls,
+                    controls=controls,
                     target_db=d.target_db,
                 )
             )

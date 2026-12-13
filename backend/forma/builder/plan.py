@@ -67,7 +67,8 @@ query's rows (a customer, a product), that other query must return the item's st
 ID as well as its name, and the detail question must contain the placeholder \
 {selected} exactly once where the concrete ID goes (for example "... for the customer \
 with customer ID {selected} ..."). Set selected_from to the other query's query_id and \
-list that query earlier. Otherwise selected_from is null and no {selected} appears.
+list that query earlier, and include the selected item in its controls. Otherwise \
+selected_from is null and no {selected} appears.
   query_id is a unique snake_case id; controls lists the user-adjustable inputs this \
 query needs, in words (for example "date range"); purpose says which part of the \
 screen it feeds.
