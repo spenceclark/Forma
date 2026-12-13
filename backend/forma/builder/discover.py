@@ -26,6 +26,7 @@ from forma.queries.executor import Executor
 
 VALIDATION_LIMITS = QueryLimits(max_rows=10_000, timeout_ms=30_000)
 MIN_COVERAGE = 1.0
+COVERAGE_READINGS = 3
 
 
 class AskRecord(BaseModel):
@@ -41,6 +42,7 @@ class AskRecord(BaseModel):
 class Discovery(BaseModel):
     question: str
     coverage: float | None
+    coverage_readings: list[float | None] = []
     evidence: str | None
     evidence_attributes: list[str]
     asks: list[AskRecord]
@@ -53,13 +55,29 @@ class Discovery(BaseModel):
         return self.asks[self.chosen].sql if self.chosen is not None else None
 
 
-def certified_evidence(
-    ao: AutoOntologyClient, question: str
-) -> tuple[float | None, str | None, list[str]]:
-    """Coverage of the question, and the certified SqlAttribute definitions it touches."""
-    coverage_doc = ao.check_answerable(question)
-    data: Any = coverage_doc.get("data", {}) if isinstance(coverage_doc, dict) else {}
+def _coverage_reading(ao: AutoOntologyClient, question: str) -> tuple[float | None, Any]:
+    doc = ao.check_answerable(question)
+    data: Any = doc.get("data", {}) if isinstance(doc, dict) else {}
     coverage = data.get("coverage") if isinstance(data, dict) else None
+    return (float(coverage) if coverage is not None else None), data
+
+
+def certified_evidence(
+    ao: AutoOntologyClient, question: str, max_readings: int = COVERAGE_READINGS
+) -> tuple[float | None, str | None, list[str], list[float | None]]:
+    """Coverage of the question, the certified SqlAttributes it touches, and every reading.
+
+    AO's coverage check varies between calls on the same question (measured in Spike E:
+    1.0 in 3 of 5 and 0.8333 in 2 of 5, with no uncovered entity named). It is read up to
+    `max_readings` times and passes on the first full-coverage reading; all are recorded.
+    """
+    readings: list[float | None] = []
+    coverage, data = None, {}
+    for _ in range(max_readings):
+        coverage, data = _coverage_reading(ao, question)
+        readings.append(coverage)
+        if coverage is not None and coverage >= MIN_COVERAGE:
+            break
     lines: list[str] = []
     names: list[str] = []
     for cand in data.get("candidates") or [] if isinstance(data, dict) else []:
@@ -75,7 +93,7 @@ def certified_evidence(
             f"{attr.get('description')} Defined as: {attr.get('expression')}"
         )
     evidence = "Certified metric definitions:\n" + "\n".join(lines) if lines else None
-    return (float(coverage) if coverage is not None else None), evidence, names
+    return coverage, evidence, names, readings
 
 
 def discover(
@@ -88,10 +106,10 @@ def discover(
     concurrency: int = 2,
 ) -> Discovery:
     started = time.perf_counter()
-    coverage, evidence, names = certified_evidence(ao, question)
+    coverage, evidence, names, readings = certified_evidence(ao, question)
     if coverage is not None and coverage < MIN_COVERAGE:
         return Discovery(
-            question=question, coverage=coverage, evidence=evidence,
+            question=question, coverage=coverage, coverage_readings=readings, evidence=evidence,
             evidence_attributes=names, asks=[], chosen=None,
             elapsed_s=round(time.perf_counter() - started, 1),
         )  # fmt: skip
@@ -126,7 +144,8 @@ def discover(
     votes = [rows for _, rows in results]
     chosen = majority(votes, min_votes=min_votes)
     return Discovery(
-        question=question, coverage=coverage, evidence=evidence, evidence_attributes=names,
+        question=question, coverage=coverage, coverage_readings=readings, evidence=evidence,
+        evidence_attributes=names,
         asks=[r for r, _ in results], chosen=chosen, agreement=agreement(votes),
         elapsed_s=round(time.perf_counter() - started, 1),
     )  # fmt: skip

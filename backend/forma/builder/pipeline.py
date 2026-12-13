@@ -288,7 +288,8 @@ class Pipeline:
             qb.discoveries.append(found)
             if found.sql is None:
                 qb.failure = (
-                    f"the ontology gave no agreed answer (coverage {found.coverage}, "
+                    f"the ontology gave no agreed answer (coverage readings "
+                    f"{found.coverage_readings}, "
                     f"agreement {found.agreement})"
                 )
                 return qb
