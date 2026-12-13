@@ -154,6 +154,8 @@ def main(request_path: Path, clarification: str | None) -> None:
             "claude_calls": len(calls),
             "claude_input_tokens": sum(c.input_tokens for c in calls),
             "claude_output_tokens": sum(c.output_tokens for c in calls),
+            "claude_cache_write_tokens": sum(c.cache_write_tokens for c in calls),
+            "claude_cache_read_tokens": sum(c.cache_read_tokens for c in calls),
             "claude_ms": round(sum(c.ms for c in calls)),
             "ao_asks": len(asks),
             "ao_ask_seconds": round(sum(a.elapsed_s for a in asks), 1),

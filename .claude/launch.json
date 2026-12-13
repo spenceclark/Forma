@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "forma-preview",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "python", "-m", "forma.api", "--port", "8100", "--static", "frontend/dist"],
+      "port": 8100
+    },
+    {
+      "name": "forma-runtime",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "python", "-m", "forma.api", "--runtime-only", "--port", "8101", "--static", "frontend/dist"],
+      "port": 8101
+    }
+  ]
+}

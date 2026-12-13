@@ -1,0 +1,51 @@
+planning…
+{
+ "status": "ok",
+ "title": "Invoiced Sales Dashboard (Excluding Tax)",
+ "purpose": "Shows invoiced sales excluding tax for a chosen date range (default calendar year 2015): a headline total, a monthly trend, and a breakdown by stock group.",
+ "queries": [
+  {
+   "query_id": "total_sales",
+   "question": "What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return a single total.",
+   "controls": [
+    "date range"
+   ],
+   "purpose": "Feeds the headline total sales figure for the selected range."
+  },
+  {
+   "query_id": "monthly_sales_trend",
+   "question": "What is the invoiced sales amount excluding tax for each calendar month, with the month's first day as a date, for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per month, ordered by month.",
+   "controls": [
+    "date range"
+   ],
+   "purpose": "Feeds the monthly trend chart."
+  },
+  {
+   "query_id": "sales_by_stock_group",
+   "question": "What is the invoiced sales amount excluding tax for each stock group, for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per stock group with the stock group name and the sales amount, ordered from highest to lowest sales.",
+   "controls": [
+    "date range"
+   ],
+   "purpose": "Feeds the breakdown-by-stock-group chart or table."
+  }
+ ],
+ "ambiguities": [
+  "Invoiced sales excluding tax is assumed to be the sum of invoice line amounts before tax (the line's extended price minus tax, or quantity times unit price), not including tax, and the date used is the invoice date.",
+  "A stock item can belong to more than one stock group, so the stock group breakdown may count the same sale under several groups and its rows may add up to more than the headline total."
+ ],
+ "clarifying_question": ""
+}
+  [total_sales] asking AO: What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return a single total.
+  [total_sales] coverage=1.0 evidence=['Invoice Line.Amount Excluding Tax'] answers usable=[True, True, True] chosen=0 (36.2s)
+  [total_sales] parameterise: admitted
+  [monthly_sales_trend] asking AO: What is the invoiced sales amount excluding tax for each calendar month, with the month's first day as a date, for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per month, ordered by month.
+  [monthly_sales_trend] coverage=1.0 evidence=['Invoice Line.Amount Excluding Tax'] answers usable=[True, True, True] chosen=0 (37.1s)
+  [monthly_sales_trend] parameterise: admitted
+  [sales_by_stock_group] asking AO: What is the invoiced sales amount excluding tax for each stock group, for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per stock group with the stock group name and the sales amount, ordered from highest to lowest sales.
+  [sales_by_stock_group] coverage=1.0 evidence=['Invoice Line.Amount Excluding Tax'] answers usable=[True, True, True] chosen=0 (117.2s)
+  [sales_by_stock_group] parameterise: admitted
+generating UI…
+  ui attempt 1: ok=True errors=[]
+BUILD draft: build-0faad8f73126 draft=draft-20301d11 240.3s totals={'claude_calls': 5, 'claude_input_tokens': 10503, 'claude_output_tokens': 4391, 'claude_ms': 39270, 'ao_asks': 9, 'ao_ask_seconds': 312.0, 'ao_ask_seconds_max': 88.71}
+DRAFT draft-20301d11 saved; preview at /?app=draft-20301d11
+exit 0

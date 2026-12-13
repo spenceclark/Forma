@@ -4,3 +4,6 @@ the-application-nobody-built-spec.md
 .env
 vendor/
 var/
+
+__pycache__/
+*.pyc
