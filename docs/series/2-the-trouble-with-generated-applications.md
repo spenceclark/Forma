@@ -479,6 +479,94 @@ against references the builder never saw. A generated app inherits its meaning f
 the data layer it was built on. If that meaning is wrong, the app is wrong
 deterministically.
 
+## Appendix: the record
+
+For readers checking the work rather than reading the story: everything done by
+hand, the experiment's five questions with short answers, and the deliverables.
+
+### The manual work, all of it
+
+- two ontology changes, the first taking about 10 minutes;
+- two pipeline fixes found by failed builds (re-reading coverage, and always passing the
+  selection);
+- two planner-prompt changes:
+  - the date template made domain-neutral after app 1;
+  - master-detail queries told to list the selection among their controls, with the
+    selection fix;
+- the `@FormatMoney` and `@FormatNumber` functions, added after app 1 showed
+  unformatted money;
+- one sign-in to mint the AO token;
+- Windows workarounds for the seed and the vendor clones.
+
+Nothing in either app's queries or interface was edited by hand.
+
+### The five questions the experiment set out to answer
+
+**Can Auto Ontology discover the right semantics and produce SQL that can be reused
+outside its UI?**
+
+- **Reusable SQL: yes.** Every answer inspected was a single schema-qualified `SELECT`
+  that ran unchanged under a restricted role. It always named its target database, and it
+  parameterised cleanly.
+- **The right semantics: only with help.** Out of the box, one wrong generated
+  description made the headline metric wrong most of the time. A certified metric
+  definition fixed it (17 of 20). Repeated asks with a majority vote then caught most of
+  what was left.
+
+**Can an agent turn one-off SQL into typed, parameterised definitions without changing
+the meaning?**
+
+- Yes, where "meaning" means AO's meaning. Every parameterisation in the trials was
+  admitted on its first attempt. Each was checked by parse-tree equivalence and by row
+  equality against AO's own result, then probed with other values.
+- Checking whether AO's meaning was the *intended* one needed independent reference SQL.
+
+**Can OpenUI generate a useful interface against query contracts discovered at runtime,
+not a fixed set of business tools?**
+
+- Yes. Tool names and schemas come from each app's own query definitions. A spike
+  renamed every query id with no frontend change.
+- Every generated program passed static validation on its first attempt.
+- The gaps were in the stock components (date picker, money formatting, error
+  visibility), not in the binding model.
+
+**Can a saved app run independently of Auto Ontology and the model, including filtering,
+refresh and navigation?**
+
+- Yes, demonstrated with AO stopped, credentials removed and outbound connections
+  blocked in the process.
+- The run covered filtering, refresh, reload, paging, navigation and master-detail
+  selection.
+- 42 of 42 responses equalled the reference SQL.
+
+**How much application-specific code, manual correction, generation time and inference
+cost remain?**
+
+- **Application-specific code:** none.
+- **Manual correction:** two one-off ontology corrections, made before the apps and not
+  for them.
+- **Build time:** 2.5 to 7 minutes, mostly AO.
+- **Cost:** about $0.25 of Claude per build, plus AO's uncounted NVIDIA usage.
+- **At runtime:** zero model calls.
+
+### Deliverables checklist
+
+| Item | Status |
+|---|---|
+| Pinned versions, reproducible setup, data seed, model settings, licences | Done: `README.md` |
+| Four investigation spikes, with capabilities, failures and workarounds | Done: `docs/evidence/A`–`D` |
+| Two distinct read-only apps from natural language, same dataset, renderer and execution service | Done, with assisted ontology |
+| Saved and reopened through the library with live data and reactive controls | Done |
+| One multi-query app and one master-detail app, no bespoke screens or query endpoints | Done |
+| Parameterisation and key results checked against independent references; failures published | Done: `docs/evidence/C`, `E`, `F` |
+| Saved apps run with inference and AO disabled; runtime measured | Done, process-level guard (second run) |
+| Read-only boundary documented; no production-security claim | Done |
+| Screenshots, sanitised traces, example bundles, article | Screenshots and traces in `docs/evidence/raw/`, bundles in `examples/apps/`, this two-part series. No video. |
+| Third app (stretch) | Not attempted |
+
+The evidence for every number in both parts is in `docs/evidence/`. Each stage has a note, and
+`raw/` holds the build traces, run logs and screenshots behind it.
+
 ---
 
 *Every number here has a note and raw material in `docs/evidence/`: build traces, run

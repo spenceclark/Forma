@@ -15,7 +15,9 @@ At runtime, a saved app is the OpenUI program plus its admitted queries. A small
 runs those queries read-only, and the stock OpenUI renderer draws them. Neither AO nor
 any model is involved.
 
-- **Write-up:** [docs/article.md](docs/article.md).
+- **Write-up**, in two parts:
+  - [Part 1: The Application Nobody Built](docs/series/1-the-application-nobody-built.md), what was built and what it suggests;
+  - [Part 2: The Trouble with Generated Applications](docs/series/2-the-trouble-with-generated-applications.md), how it works, how it was tested, and the record.
 - **Evidence:** one note per stage, in [docs/evidence/](docs/evidence/). The raw build
   traces, run logs and screenshots are in `docs/evidence/raw/`.
 - **Plan:** [docs/plan.md](docs/plan.md).
