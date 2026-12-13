@@ -273,7 +273,8 @@ def _bind(
         original_cast, o = _type_name(o), cast("Node", o["arg"])
     if o.get("@") != "A_Const":
         raise _Mismatch(path, f"${number} replaces {o.get('@')}, not a literal")
-    if cast_to is not None and original_cast is not None and cast_to != original_cast:
+    if cast_to != original_cast:
+        # Adding, dropping or changing a cast changes how Postgres types the value.
         raise _Mismatch(path, f"${number} cast {cast_to} differs from original {original_cast}")
     value = _const_value(o)
     if number in mapping.literals and mapping.literals[number] != value:

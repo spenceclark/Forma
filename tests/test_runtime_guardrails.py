@@ -122,6 +122,17 @@ def test_timeout_cancels_a_slow_admitted_query(executor: Executor) -> None:
         executor.execute(slow, None, QueryLimits(timeout_ms=300))
 
 
+def test_row_cap_stops_reading_instead_of_transferring_everything(executor: Executor) -> None:
+    """A 52-billion-row cross join: only a streaming read can return 7 rows in time."""
+    huge = (
+        "SELECT a.invoicelineid, b.invoicelineid "
+        "FROM sales.invoicelines a CROSS JOIN sales.invoicelines b"
+    )
+    result = executor.execute(huge, None, QueryLimits(max_rows=7, timeout_ms=2_000))
+    assert len(result.rows) == 7
+    assert result.truncated
+
+
 def test_row_cap_truncates_and_says_so(executor: Executor) -> None:
     result = executor.execute(
         "SELECT invoiceid FROM sales.invoices ORDER BY invoiceid", None, QueryLimits(max_rows=7)

@@ -1,0 +1,75 @@
+{
+  "question": "Show monthly invoiced sales excluding tax for 2015.",
+  "target_db": "wideworldimporters",
+  "answer": {
+    "response": "Monthly invoiced sales excluding tax for 2015 are calculated by summing the amount excluding tax (extended price minus tax amount) from each invoice line in the sales.invoicelines table, joined to sales.invoices to filter invoices dated in 2015, then grouping by month. The figures use the certified definition of \"Amount Excluding Tax (of Invoice Line)\".",
+    "sql_code": "SELECT \n    DATE_TRUNC('month', i.invoicedate) AS month,\n    SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY DATE_TRUNC('month', i.invoicedate)\nORDER BY month",
+    "sql_response_from_db": [
+      "[{\"month\":\"2015-01-01T00:00:00.000Z\",\"sales_excl_tax\":4401699.25},{\"month\":\"2015-02-01T00:00:00.000Z\",\"sales_excl_tax\":4195319.25},{\"month\":\"2015-03-01T00:00:00.000Z\",\"sales_excl_tax\":4528131.65},{\"month\":\"2015-04-01T00:00:00.000Z\",\"sales_excl_tax\":5073264.75},{\"month\":\"2015-05-01T00:00:00.000Z\",\"sales_excl_tax\":4480730.55},{\"month\":\"2015-06-01T00:00:00.000Z\",\"sales_excl_tax\":4515840.45},{\"month\":\"2015-07-01T00:00:00.000Z\",\"sales_excl_tax\":5155672.0},{\"month\":\"2015-08-01T00:00:00.000Z\",\"sales_excl_tax\":3938163.4},{\"month\":\"2015-09-01T00:00:00.000Z\",\"sales_excl_tax\":4662600.0},{\"month\":\"2015-10-01T00:00:00.000Z\",\"sales_excl_tax\":4492049.4},{\"month\":\"2015-11-01T00:00:00.000Z\",\"sales_excl_tax\":4089208.5},{\"month\":\"2015-12-01T00:00:00.000Z\",\"sales_excl_tax\":4458811.25}]"
+    ],
+    "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+    "sql_columns": [],
+    "custom_analyses_used": [],
+    "sql_is_snapshot": false
+  },
+  "error": null,
+  "sql_events": [
+    {
+      "type": "sql",
+      "node": "react_sql_agent",
+      "sql": "SELECT \n    DATE_TRUNC('month', i.invoicedate) AS month,\n    SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY DATE_TRUNC('month', i.invoicedate)\nORDER BY month"
+    }
+  ],
+  "raw_events": [
+    {
+      "type": "step",
+      "phase": "start",
+      "node": "react_sql_agent",
+      "thought": null,
+      "label": "Searching the data and writing SQL"
+    },
+    {
+      "type": "step",
+      "phase": "end",
+      "node": "react_sql_agent",
+      "thought": "Submitting the final query.",
+      "label": "Searching the data and writing SQL"
+    },
+    {
+      "type": "sql",
+      "node": "react_sql_agent",
+      "sql": "SELECT \n    DATE_TRUNC('month', i.invoicedate) AS month,\n    SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY DATE_TRUNC('month', i.invoicedate)\nORDER BY month"
+    },
+    {
+      "type": "step",
+      "phase": "start",
+      "node": "format_and_respond",
+      "thought": null,
+      "label": "Formatting response"
+    },
+    {
+      "type": "step",
+      "phase": "end",
+      "node": "format_and_respond",
+      "thought": null,
+      "label": "Formatting response"
+    },
+    {
+      "type": "result",
+      "answer": {
+        "response": "Monthly invoiced sales excluding tax for 2015 are calculated by summing the amount excluding tax (extended price minus tax amount) from each invoice line in the sales.invoicelines table, joined to sales.invoices to filter invoices dated in 2015, then grouping by month. The figures use the certified definition of \"Amount Excluding Tax (of Invoice Line)\".",
+        "sql_code": "SELECT \n    DATE_TRUNC('month', i.invoicedate) AS month,\n    SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE EXTRACT(YEAR FROM i.invoicedate) = 2015\nGROUP BY DATE_TRUNC('month', i.invoicedate)\nORDER BY month",
+        "sql_columns": [],
+        "custom_analyses_used": [],
+        "sql_response_from_db": [
+          "[{\"month\":\"2015-01-01T00:00:00.000Z\",\"sales_excl_tax\":4401699.25},{\"month\":\"2015-02-01T00:00:00.000Z\",\"sales_excl_tax\":4195319.25},{\"month\":\"2015-03-01T00:00:00.000Z\",\"sales_excl_tax\":4528131.65},{\"month\":\"2015-04-01T00:00:00.000Z\",\"sales_excl_tax\":5073264.75},{\"month\":\"2015-05-01T00:00:00.000Z\",\"sales_excl_tax\":4480730.55},{\"month\":\"2015-06-01T00:00:00.000Z\",\"sales_excl_tax\":4515840.45},{\"month\":\"2015-07-01T00:00:00.000Z\",\"sales_excl_tax\":5155672.0},{\"month\":\"2015-08-01T00:00:00.000Z\",\"sales_excl_tax\":3938163.4},{\"month\":\"2015-09-01T00:00:00.000Z\",\"sales_excl_tax\":4662600.0},{\"month\":\"2015-10-01T00:00:00.000Z\",\"sales_excl_tax\":4492049.4},{\"month\":\"2015-11-01T00:00:00.000Z\",\"sales_excl_tax\":4089208.5},{\"month\":\"2015-12-01T00:00:00.000Z\",\"sales_excl_tax\":4458811.25}]"
+        ],
+        "sql_is_snapshot": false,
+        "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+      },
+      "target_db": "wideworldimporters"
+    }
+  ],
+  "elapsed_s": 18.08,
+  "status": "answered"
+}

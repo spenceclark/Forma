@@ -1,6 +1,6 @@
 # Spike C — Query parameterisation and guardrails
 
-**Gate §9C: PASS, with one material caveat carried into D.**
+**Gate §9C: PASS for the query layer, with one material caveat carried into D.** The HTTP run route that uses this executor is built and re-tested in D.
 
 A query produced by the model was admitted after deterministic checks, reused with other values and run through the restricted interface. Invalid or tampered candidates were rejected without running.
 
@@ -57,10 +57,10 @@ All checks run on the parse tree of the exact text that will execute.
    - It returns `$n` → literal, and rejects:
      - placeholders standing in for a column or expression;
      - one placeholder replacing two different values;
-     - a changed cast;
+     - a cast that was added, dropped or changed (Postgres would type the value differently);
      - gaps in the numbering;
      - an original that already contains placeholders.
-   - Joins, grain, measures, filters, aliases, `ORDER BY` and `LIMIT` cannot change through this path. The tests cover 13 tampered variants.
+   - Joins, grain, measures, filters, aliases, `ORDER BY` and `LIMIT` cannot change through this path. The tests cover 15 tampered variants.
 4. **Placeholder usage.** For each `$n`, the operators it is compared with, which feed the boundary-name rule above.
 5. **Postgres type inference.** `PREPARE` + `DESCRIBE` (nothing runs) returns the server's inferred type for each `$n`. It must fit the declared JSON type; for example, `$1` against `customerid` gives int4, and a date column gives `date`.
 
@@ -85,18 +85,25 @@ Every run follows the same steps:
 2. Uses the extended protocol. The server itself refuses `SELECT 1; SELECT 2` ("cannot insert multiple commands into a prepared statement"), tested.
 3. Runs in a `SET TRANSACTION READ ONLY` transaction.
 4. Sets the per-query `statement_timeout` with `set_config(..., true)`.
-5. Fetches `max_rows + 1` rows to set `truncated`.
+5. Reads through a server-side cursor (`RawServerCursor`, `DECLARE … CURSOR`) and fetches only `max_rows + 1` rows to set `truncated`.
+   - The first version used a client cursor. That honoured `truncated` but transferred the whole result: 228k rows to return 7, in 165 ms against 3 ms.
+   - The test now runs a 52-billion-row cross join with `max_rows=7` and a 2 s timeout. It fails on the old executor and passes on the new one.
+   - The server cursor is also sent on the extended protocol, so all three multi-statement forms are still refused by the server.
 
 Results come back with decimals as strings and dates in ISO format. One executor serves validation (10,000 rows, 30 s), probes and the runtime.
 
-**Not built yet (plan §4.6, moved to D):** the concurrency semaphore, a byte cap, and mapping errors to the run endpoint's structured error body.
+**Not built yet (plan §4.6, moved to D):**
+- the concurrency semaphore;
+- a byte cap;
+- mapping errors to the run endpoint's structured error body;
+- the HTTP route itself. Spike B's stub still has a duplicate `input_model`; D replaces it with `queries.definition`.
 
-## C5 — Guardrail tests (110 passing)
+## C5 — Guardrail tests (113 passing)
 
 | File | Tests | What it covers |
 |---|---|---|
-| `tests/test_admission.py` | 75 | 30 hostile statements, all 15 Spike A answers admitted, a wrong-but-well-formed query admitted (by design), 13 tampered parameterisations, boundary names, definition and input validation |
-| `tests/test_runtime_guardrails.py` | 22 | the checks below, run as `forma_runtime` against the live database |
+| `tests/test_admission.py` | 77 | 30 hostile statements, all 15 Spike A answers admitted, a wrong-but-well-formed query admitted (by design), 15 tampered parameterisations, boundary names, definition and input validation |
+| `tests/test_runtime_guardrails.py` | 23 | the checks below, run as `forma_runtime` against the live database |
 | `tests/test_run_contract.py` | 13 | the run request contract and app scoping on the Spike B route; comparison semantics (duplicates kept, nulls ≠ 0, Decimal scale ignored, row order ignored, column order not) |
 
 `test_runtime_guardrails.py` covers:
@@ -106,7 +113,7 @@ Results come back with decimals as strings and dates in ISO format. One executor
   - the executor refuses `pg_sleep` before reaching the database;
   - the server refuses a second statement;
   - a 300 ms timeout cancels an admitted cross join;
-  - the row cap truncates and says so.
+  - the row cap truncates and says so, and stops reading instead of transferring everything.
 - **Bound strings:** five injection strings match nothing, the real name finds its row, and an oversized string is rejected.
 
 `test_run_contract.py` checks these refusals:
@@ -163,7 +170,7 @@ Probe values covered other periods (2014, H1 2014, Aug–Oct 2015, Jan 2016) and
 1. **Every case was admitted on its first proposal.** The repair path was exercised only by the unit tests. Each call used about 2.3–2.7k input and 0.7–1.1k output tokens, roughly $0.03 at $4/$20 per MTok. Claude Spike C total: 7 recorded calls plus 2 unrecorded (a smoke test, and c4's first run, below); under $0.30.
 2. **`needs_reask` works as intended (c4).** Claude refused to turn `EXTRACT(YEAR FROM d) = 2015` into a date range. It also noted that grouping by month number alone would merge months across years.
    - *Disclosed failure:* the first version of rule 4 produced a re-ask question with SQL fragments (`i.invoicedate >= start date`, `date_trunc`) and **no concrete dates**. That run crashed before writing its report: the oracle's connection was killed by `forma_runtime`'s 30 s idle-in-transaction timeout during the long re-ask.
-   - The rule now requires business language with the original's concrete values. The re-ask became "…for invoices dated from 2015-01-01 up to but not including 2016-01-01", and Auto Ontology returned range-shaped SQL grouped by year and month, which was admitted. Auto Ontology again chose `extendedprice`.
+   - The rule now requires business language with the original's concrete values. c1–c3 were built before this change, and c4–c6 after it. The rule applies only to `needs_reask`, which c1–c3 never reached. The re-ask became "…for invoices dated from 2015-01-01 up to but not including 2016-01-01", and Auto Ontology returned range-shaped SQL grouped by year and month, which was admitted. Auto Ontology again chose `extendedprice`.
 3. **Admission is structural and passed three wrong measures (c4–c6), as designed.** Each sums `extendedprice` (which includes tax) under an "excl. tax" alias. The original and candidate agree row for row, so check 7 passes; only the oracle catches them.
 4. **Soft signal.** Claude's `assumptions` hedged on all three wrong measures ("the label says it excludes tax, but the query does not itself subtract any tax amount") and stated "amounts exclude tax" flatly on the correct ones.
    - It also flagged real modelling questions: c1 sums `customertransactions` without filtering transaction type; c2 counts an item in every stock group it belongs to.
@@ -213,10 +220,14 @@ Per question (exact match, out of 5):
 1. **Both levers work, and their effects are large.** Exact matches went from 4/20 to 15/20 with evidence and 17/20 with the attribute. Use of the tax-inclusive measure fell from 12/20 to 1/20 in both. With 20 asks per condition, evidence and attribute can't be told apart. They were not tested together.
 2. **The lever has to state the metric.** A corrected column description changed nothing at baseline (12/20 tax-inclusive, consistent with Spike A's 0–3 of 4).
    - Passing the definition with the question fixed it, and so did certifying it as SQL on the term.
-   - In the failing Spike A runs the corrected description never appeared in AO's events, which points to a retrieval miss rather than the model ignoring it.
+   - Whether the failures came from a retrieval miss or from the model ignoring the description can't be told: AO's events never carry retrieved descriptions, including on correct runs.
 3. **Agreement is not correctness without the levers.** At baseline four of five Q2 runs agreed on the tax-inclusive figure, so self-agreement alone would have admitted a wrong answer with confidence. With a lever applied, the majority result was right on 7 of 8 question-condition pairs. In the eighth (evidence Q3) there was no SQL-backed majority, so the check reported it as ambiguous instead of passing a wrong figure.
 4. **Customer-specific questions fail differently.** Q3 failed under both levers through no SQL (3 runs), the wrong customer (1) and the inclusive measure (2). Name→id resolution belongs to Forma, not Auto Ontology: `customer_id` becomes a parameter anyway. The builder should ask for the shape ("invoices for a customer in May 2015") and pick the customer through a lookup query.
 5. **Cost of the attribute:** median latency went from 27 to 43 s per ask, at build time only. This is not significant at 20 asks.
+6. **Are the asks independent, and is the attribute actually used?**
+   - **Carry-over is ruled out on the code.** Our asks omit `conversation_id`, which AO documents as "statelessly, with no history". The prompt's question/SQL "pairs" come only from the request payload and are labelled as being from other databases; the chat router never sets them. There is no answer cache in the retrieval or chat code, and `custom_analyses_used` was empty in all 60 runs.
+   - **The attribute is retrieved without a recompile.** Three more asks with the raw events kept (`raw/C/levers/attribute-trace/`) all used `extendedprice - taxamount`. In one, AO's answer text says the figures "use the certified definition of 'Amount Excluding Tax (of Invoice Line)'".
+   - **Caveat:** the attribute condition still ran after the evidence condition, on a shared AO instance whose model providers may cache.
 
 **Builder design this supports, for D:**
 - Certify the metrics an app uses as SqlAttributes. This is a one-time ontology step, recorded as "assisted".
@@ -233,10 +244,10 @@ The hand-written oracle stays an evaluation tool, outside the build path.
 |---|---|
 | A model-produced query is admitted after deterministic checks | ✓ 6/6 cases, first attempt |
 | Reused with alternative values | ✓ every probe ran and changed the result; oracle-checked at the probe values |
-| Executed through the restricted interface | ✓ `forma_runtime`, read-only transaction, timeout, row cap; privileges tested with read-only switched off |
-| Invalid or unsupported candidates rejected, not executed | ✓ 30 hostile statements, 13 tamperings, `needs_reask` for an unsupported shape, 10 invalid inputs |
+| Executed through the restricted interface | ✓ for the executor: `forma_runtime`, read-only transaction, timeout, streaming row cap; privileges tested with read-only switched off. **Partial** for the endpoint: no HTTP route calls `Executor.run` yet (D). |
+| Invalid or unsupported candidates rejected, not executed | ✓ 30 hostile statements, 15 tamperings, `needs_reask` for an unsupported shape, 10 invalid inputs |
 | Parser verified on the observed dialect, repeated placeholders and casts | ✓ pglast on all 15 Auto Ontology answers; `$1` repeated; `DATE '…'` → `$n::date` |
-| SQL and credentials can't be supplied to the runtime; app scoping enforced | ✓ on the Spike B route's request model; to be re-checked on the real route in D |
+| SQL and credentials can't be supplied to the runtime; app scoping enforced | **Partial:** tested on the Spike B stub route, which uses its own copy of the input validator. Must be re-tested on the real route in D. |
 
 ## Carried into Spike D
 

@@ -1,0 +1,75 @@
+{
+  "question": "What were total invoiced sales excluding tax in calendar year 2015?",
+  "target_db": "wideworldimporters",
+  "answer": {
+    "response": "The total invoiced sales excluding tax for calendar year 2015 were calculated by summing the invoice‑line amount extended price minus tax amount (extendedprice − taxamount) from the sales.invoicelines table, joined to sales.invoices on invoiceid, and filtered to invoices with an invoicedate in 2015. The resulting total is 53,991,490.45.",
+    "sql_code": "SELECT SUM(il.extendedprice - il.taxamount) AS total_invoiced_sales_excluding_tax_2015\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'",
+    "sql_response_from_db": [
+      "[{\"total_invoiced_sales_excluding_tax_2015\":53991490.45}]"
+    ],
+    "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+    "sql_columns": [],
+    "custom_analyses_used": [],
+    "sql_is_snapshot": false
+  },
+  "error": null,
+  "sql_events": [
+    {
+      "type": "sql",
+      "node": "react_sql_agent",
+      "sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_invoiced_sales_excluding_tax_2015\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'"
+    }
+  ],
+  "raw_events": [
+    {
+      "type": "step",
+      "phase": "start",
+      "node": "react_sql_agent",
+      "thought": null,
+      "label": "Searching the data and writing SQL"
+    },
+    {
+      "type": "step",
+      "phase": "end",
+      "node": "react_sql_agent",
+      "thought": "Submitting the final query.",
+      "label": "Searching the data and writing SQL"
+    },
+    {
+      "type": "sql",
+      "node": "react_sql_agent",
+      "sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_invoiced_sales_excluding_tax_2015\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'"
+    },
+    {
+      "type": "step",
+      "phase": "start",
+      "node": "format_and_respond",
+      "thought": null,
+      "label": "Formatting response"
+    },
+    {
+      "type": "step",
+      "phase": "end",
+      "node": "format_and_respond",
+      "thought": null,
+      "label": "Formatting response"
+    },
+    {
+      "type": "result",
+      "answer": {
+        "response": "The total invoiced sales excluding tax for calendar year 2015 were calculated by summing the invoice‑line amount extended price minus tax amount (extendedprice − taxamount) from the sales.invoicelines table, joined to sales.invoices on invoiceid, and filtered to invoices with an invoicedate in 2015. The resulting total is 53,991,490.45.",
+        "sql_code": "SELECT SUM(il.extendedprice - il.taxamount) AS total_invoiced_sales_excluding_tax_2015\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'",
+        "sql_columns": [],
+        "custom_analyses_used": [],
+        "sql_response_from_db": [
+          "[{\"total_invoiced_sales_excluding_tax_2015\":53991490.45}]"
+        ],
+        "sql_is_snapshot": false,
+        "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+      },
+      "target_db": "wideworldimporters"
+    }
+  ],
+  "elapsed_s": 13.35,
+  "status": "answered"
+}

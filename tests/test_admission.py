@@ -117,6 +117,8 @@ TAMPERED = {
     "param replaces column": FAITHFUL.replace("i.customerid = $1", "$1 = 437"),
     "one param two values": FAITHFUL.replace("i.invoicedate >= $2", "i.invoicedate >= $1"),
     "changed cast": FAITHFUL.replace("$3::date", "$3::timestamp"),
+    "added cast": FAITHFUL.replace("i.invoicedate >= $2", "i.invoicedate >= $2::timestamp"),
+    "dropped cast": FAITHFUL.replace("$3::date", "$3"),
     "placeholder gap": FAITHFUL.replace("$3", "$4"),
     "second statement": FAITHFUL + "; select 1",
 }

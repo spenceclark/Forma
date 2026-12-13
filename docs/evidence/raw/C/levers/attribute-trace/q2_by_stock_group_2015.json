@@ -1,0 +1,75 @@
+{
+  "question": "What were total invoiced sales excluding tax by stock group in 2015?",
+  "target_db": "wideworldimporters",
+  "answer": {
+    "response": "Total invoiced sales excluding tax for each stock group in 2015, calculated by summing the extended price minus tax amount from invoice lines, filtered to invoices issued in 2015, and grouped by stock group name.",
+    "sql_code": "SELECT sg.stockgroupname, SUM(il.extendedprice - il.taxamount) AS total_sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices inv ON il.invoiceid = inv.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups ss ON st.stockitemid = ss.stockitemid\nJOIN warehouse.stockgroups sg ON ss.stockgroupid = sg.stockgroupid\nWHERE inv.invoicedate >= '2015-01-01' AND inv.invoicedate < '2016-01-01'\nGROUP BY sg.stockgroupname\nORDER BY sg.stockgroupname",
+    "sql_response_from_db": [
+      "[{\"stockgroupname\":\"Clothing\",\"total_sales_excl_tax\":14465011.0},{\"stockgroupname\":\"Computing Novelties\",\"total_sales_excl_tax\":11640593.0},{\"stockgroupname\":\"Furry Footwear\",\"total_sales_excl_tax\":1642336.0},{\"stockgroupname\":\"Mugs\",\"total_sales_excl_tax\":1004484.0},{\"stockgroupname\":\"Novelty Items\",\"total_sales_excl_tax\":10802831.0},{\"stockgroupname\":\"Packaging Materials\",\"total_sales_excl_tax\":31812768.45},{\"stockgroupname\":\"Toys\",\"total_sales_excl_tax\":4827598.0},{\"stockgroupname\":\"T-Shirts\",\"total_sales_excl_tax\":8754480.0},{\"stockgroupname\":\"USB Novelties\",\"total_sales_excl_tax\":1585259.0}]"
+    ],
+    "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax stock group 2015\n- Searching the data and writing SQL: Searching for: sales invoices invoicedate\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query.",
+    "sql_columns": [],
+    "custom_analyses_used": [],
+    "sql_is_snapshot": false
+  },
+  "error": null,
+  "sql_events": [
+    {
+      "type": "sql",
+      "node": "react_sql_agent",
+      "sql": "SELECT sg.stockgroupname, SUM(il.extendedprice - il.taxamount) AS total_sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices inv ON il.invoiceid = inv.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups ss ON st.stockitemid = ss.stockitemid\nJOIN warehouse.stockgroups sg ON ss.stockgroupid = sg.stockgroupid\nWHERE inv.invoicedate >= '2015-01-01' AND inv.invoicedate < '2016-01-01'\nGROUP BY sg.stockgroupname\nORDER BY sg.stockgroupname"
+    }
+  ],
+  "raw_events": [
+    {
+      "type": "step",
+      "phase": "start",
+      "node": "react_sql_agent",
+      "thought": null,
+      "label": "Searching the data and writing SQL"
+    },
+    {
+      "type": "step",
+      "phase": "end",
+      "node": "react_sql_agent",
+      "thought": "Submitting the final query.",
+      "label": "Searching the data and writing SQL"
+    },
+    {
+      "type": "sql",
+      "node": "react_sql_agent",
+      "sql": "SELECT sg.stockgroupname, SUM(il.extendedprice - il.taxamount) AS total_sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices inv ON il.invoiceid = inv.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups ss ON st.stockitemid = ss.stockitemid\nJOIN warehouse.stockgroups sg ON ss.stockgroupid = sg.stockgroupid\nWHERE inv.invoicedate >= '2015-01-01' AND inv.invoicedate < '2016-01-01'\nGROUP BY sg.stockgroupname\nORDER BY sg.stockgroupname"
+    },
+    {
+      "type": "step",
+      "phase": "start",
+      "node": "format_and_respond",
+      "thought": null,
+      "label": "Formatting response"
+    },
+    {
+      "type": "step",
+      "phase": "end",
+      "node": "format_and_respond",
+      "thought": null,
+      "label": "Formatting response"
+    },
+    {
+      "type": "result",
+      "answer": {
+        "response": "Total invoiced sales excluding tax for each stock group in 2015, calculated by summing the extended price minus tax amount from invoice lines, filtered to invoices issued in 2015, and grouped by stock group name.",
+        "sql_code": "SELECT sg.stockgroupname, SUM(il.extendedprice - il.taxamount) AS total_sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices inv ON il.invoiceid = inv.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups ss ON st.stockitemid = ss.stockitemid\nJOIN warehouse.stockgroups sg ON ss.stockgroupid = sg.stockgroupid\nWHERE inv.invoicedate >= '2015-01-01' AND inv.invoicedate < '2016-01-01'\nGROUP BY sg.stockgroupname\nORDER BY sg.stockgroupname",
+        "sql_columns": [],
+        "custom_analyses_used": [],
+        "sql_response_from_db": [
+          "[{\"stockgroupname\":\"Clothing\",\"total_sales_excl_tax\":14465011.0},{\"stockgroupname\":\"Computing Novelties\",\"total_sales_excl_tax\":11640593.0},{\"stockgroupname\":\"Furry Footwear\",\"total_sales_excl_tax\":1642336.0},{\"stockgroupname\":\"Mugs\",\"total_sales_excl_tax\":1004484.0},{\"stockgroupname\":\"Novelty Items\",\"total_sales_excl_tax\":10802831.0},{\"stockgroupname\":\"Packaging Materials\",\"total_sales_excl_tax\":31812768.45},{\"stockgroupname\":\"Toys\",\"total_sales_excl_tax\":4827598.0},{\"stockgroupname\":\"T-Shirts\",\"total_sales_excl_tax\":8754480.0},{\"stockgroupname\":\"USB Novelties\",\"total_sales_excl_tax\":1585259.0}]"
+        ],
+        "sql_is_snapshot": false,
+        "thoughts": "- Searching the data and writing SQL: Searching for: invoiced sales excluding tax stock group 2015\n- Searching the data and writing SQL: Searching for: sales invoices invoicedate\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+      },
+      "target_db": "wideworldimporters"
+    }
+  ],
+  "elapsed_s": 19.08,
+  "status": "answered"
+}

@@ -2,10 +2,11 @@
 
 Every execution:
 - re-runs the allowlist on the exact text (defence in depth: stored SQL is re-checked);
-- uses the extended protocol (`prepare=True`), so the server itself refuses a second
-  statement even if one slipped past the parser;
 - runs in an explicit READ ONLY transaction with a per-query `statement_timeout`;
-- fetches at most `max_rows + 1` rows to report truncation without reading everything.
+- reads through a server-side cursor (DECLARE ... CURSOR, sent on the extended
+  protocol, so the server itself refuses a second statement even if one slipped
+  past the parser) and fetches only `max_rows + 1` rows: a large result is never
+  transferred, and the extra row reports truncation.
 """
 
 import datetime as dt
@@ -14,7 +15,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 import psycopg
-from psycopg import RawCursor
+from psycopg import RawCursor, RawServerCursor
 
 from forma.queries.admission import AdmissionError, check_allowlist
 from forma.queries.compare import Row
@@ -60,15 +61,17 @@ class Executor:
         with (
             psycopg.connect(self._conninfo, cursor_factory=RawCursor, autocommit=True) as conn,
             conn.transaction(),
-            conn.cursor() as cur,
         ):
-            cur.execute("SET TRANSACTION READ ONLY")
-            cur.execute(
-                "SELECT set_config('statement_timeout', $1, true)", (f"{limits.timeout_ms}ms",)
-            )
-            cur.execute(sql.encode(), params or (), prepare=True)
-            fetched: list[Row] = [tuple(r) for r in cur.fetchmany(limits.max_rows + 1)]
-            columns = [d.name for d in cur.description or []]
+            with conn.cursor() as setup:
+                setup.execute("SET TRANSACTION READ ONLY")
+                setup.execute(
+                    "SELECT set_config('statement_timeout', $1, true)",
+                    (f"{limits.timeout_ms}ms",),
+                )
+            with RawServerCursor(conn, "forma_run") as cur:
+                cur.execute(sql.encode(), params or ())
+                fetched: list[Row] = [tuple(r) for r in cur.fetchmany(limits.max_rows + 1)]
+                columns = [d.name for d in cur.description or []]
         truncated = len(fetched) > limits.max_rows
         return Execution(
             columns=columns,
