@@ -1,0 +1,97 @@
+INFO:     Started server process [334508]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8111 (Press CTRL+C to quit)
+egress guard on; credentials removed from env: ['ANTHROPIC_BASE_URL', 'OPENAI_API_KEY']
+positive control https://api.anthropic.com/v1/models: refused by guard: egress blocked: lookup of 'api.anthropic.com'
+positive control tcp 1.1.1.1:443: refused by guard: egress blocked: lookup of '1.1.1.1'
+positive control raw connect 1.1.1.1:443: refused by guard: egress blocked: connect to ('1.1.1.1', 443)
+runtime-only: no builder, no model SDK loaded; serving published apps only
+INFO:     127.0.0.1:55201 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /assets/index-C24JLFw1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /assets/index-CorHVa1T.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /api/apps HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /?app=sales-dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /assets/index-CorHVa1T.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /assets/index-C24JLFw1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /api/apps/sales-dashboard/bundle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55216 - "GET /assets/rehype-katex-BVvj1A0Q.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/sales-dashboard/queries/total_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/sales-dashboard/queries/monthly_sales_trend/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "POST /api/apps/sales-dashboard/queries/sales_by_stock_group/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "POST /api/apps/sales-dashboard/queries/total_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/sales-dashboard/queries/monthly_sales_trend/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/sales-dashboard/queries/sales_by_stock_group/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/sales-dashboard/queries/total_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "POST /api/apps/sales-dashboard/queries/sales_by_stock_group/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/sales-dashboard/queries/monthly_sales_trend/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/sales-dashboard/queries/total_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "POST /api/apps/sales-dashboard/queries/monthly_sales_trend/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/sales-dashboard/queries/sales_by_stock_group/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/sales-dashboard/queries/total_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "POST /api/apps/sales-dashboard/queries/monthly_sales_trend/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/sales-dashboard/queries/sales_by_stock_group/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/sales-dashboard/queries/total_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "POST /api/apps/sales-dashboard/queries/monthly_sales_trend/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/sales-dashboard/queries/sales_by_stock_group/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /?app=sales-dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "GET /assets/index-CorHVa1T.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /assets/index-C24JLFw1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /api/apps/sales-dashboard/bundle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55257 - "GET /assets/rehype-katex-BVvj1A0Q.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/sales-dashboard/queries/total_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "POST /api/apps/sales-dashboard/queries/monthly_sales_trend/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/sales-dashboard/queries/sales_by_stock_group/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /assets/index-C24JLFw1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "GET /assets/index-CorHVa1T.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /api/apps HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /?app=customer-explorer-invoiced-sales-excluding-tax-a8ff HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "GET /assets/index-CorHVa1T.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /assets/index-C24JLFw1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "GET /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/bundle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55257 - "GET /assets/rehype-katex-BVvj1A0Q.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55215 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_monthly_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_invoices/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/top_customers/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_monthly_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_invoices/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_invoices/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_monthly_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_monthly_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_invoices/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/top_customers/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_invoices/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_monthly_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/top_customers/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_invoices/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_monthly_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /?app=customer-explorer-invoiced-sales-excluding-tax-a8ff HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /assets/index-C24JLFw1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "GET /assets/index-CorHVa1T.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/bundle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55287 - "GET /assets/rehype-katex-BVvj1A0Q.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_invoices/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/customer_monthly_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/customer-explorer-invoiced-sales-excluding-tax-a8ff/queries/top_customers/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /assets/index-C24JLFw1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "GET /assets/index-CorHVa1T.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /api/apps HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /?app=sales-dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /assets/index-C24JLFw1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "GET /assets/index-CorHVa1T.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "GET /api/apps/sales-dashboard/bundle HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55287 - "GET /assets/rehype-katex-BVvj1A0Q.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55212 - "POST /api/apps/sales-dashboard/queries/total_sales/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55275 - "POST /api/apps/sales-dashboard/queries/monthly_sales_trend/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55214 - "POST /api/apps/sales-dashboard/queries/sales_by_stock_group/run HTTP/1.1" 200 OK

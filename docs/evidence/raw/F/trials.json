@@ -1,0 +1,61 @@
+[
+  {
+    "app": 1,
+    "n": 1,
+    "first_build": "build-7a82df4dcadb",
+    "build_id": "build-7a82df4dcadb",
+    "status": "draft",
+    "failure": null,
+    "elapsed_s": 173.7,
+    "app_id": "trial-app1-1"
+  },
+  {
+    "app": 2,
+    "n": 1,
+    "first_build": "build-234f030e2366",
+    "build_id": "build-234f030e2366",
+    "status": "failed",
+    "failure": "customer_invoices: the ontology gave no agreed answer (coverage readings [0.8333, 0.8333, 0.8333], agreement [])",
+    "elapsed_s": 153.8
+  },
+  {
+    "app": 1,
+    "n": 2,
+    "first_build": "build-5ddbe2bde48f",
+    "build_id": "build-5ddbe2bde48f",
+    "status": "draft",
+    "failure": null,
+    "elapsed_s": 402.6,
+    "app_id": "trial-app1-2"
+  },
+  {
+    "app": 2,
+    "n": 2,
+    "first_build": "build-6dbb10e855bd",
+    "build_id": "build-6dbb10e855bd",
+    "status": "draft",
+    "failure": null,
+    "elapsed_s": 364.1,
+    "app_id": "trial-app2-2"
+  },
+  {
+    "app": 1,
+    "n": 3,
+    "first_build": "build-57da34ebfb31",
+    "build_id": "build-57da34ebfb31",
+    "status": "draft",
+    "failure": null,
+    "elapsed_s": 206.0,
+    "app_id": "trial-app1-3"
+  },
+  {
+    "app": 2,
+    "n": 3,
+    "first_build": "build-8ac9d5ac8c06",
+    "build_id": "build-8ac9d5ac8c06",
+    "status": "draft",
+    "failure": null,
+    "elapsed_s": 273.1,
+    "app_id": "trial-app2-3"
+  }
+]

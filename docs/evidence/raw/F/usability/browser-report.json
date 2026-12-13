@@ -1,0 +1,3106 @@
+{
+  "mode": "usability",
+  "base": "http://127.0.0.1:8112",
+  "timezone": "Pacific/Kiritimati",
+  "steps": [
+    {
+      "step": "1. trial-app2-3: open",
+      "runs": [
+        {
+          "app": "trial-app2-3",
+          "query": "customer_monthly_sales",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 11
+        },
+        {
+          "app": "trial-app2-3",
+          "query": "customer_invoices",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 37
+        },
+        {
+          "app": "trial-app2-3",
+          "query": "top_customers",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 20
+        }
+      ],
+      "query_ms": 1430,
+      "dom_ms": 1433,
+      "page_load": true
+    },
+    {
+      "step": "2. trial-app2-3: start date 2015-07-01",
+      "runs": [
+        {
+          "app": "trial-app2-3",
+          "query": "customer_invoices",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 19
+        },
+        {
+          "app": "trial-app2-3",
+          "query": "customer_monthly_sales",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 5
+        },
+        {
+          "app": "trial-app2-3",
+          "query": "top_customers",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 20
+        }
+      ],
+      "query_ms": 182,
+      "dom_ms": 207,
+      "page_load": false
+    },
+    {
+      "step": "3. trial-app2-3: select row 2",
+      "runs": [
+        {
+          "app": "trial-app2-3",
+          "query": "customer_monthly_sales",
+          "params": {
+            "customer_id": 27,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 6
+        },
+        {
+          "app": "trial-app2-3",
+          "query": "customer_invoices",
+          "params": {
+            "customer_id": 27,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 24
+        }
+      ],
+      "query_ms": 55,
+      "dom_ms": 60,
+      "page_load": false
+    },
+    {
+      "step": "4. trial-app1-3: open",
+      "runs": [
+        {
+          "app": "trial-app1-3",
+          "query": "total_sales",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 1
+        },
+        {
+          "app": "trial-app1-3",
+          "query": "monthly_sales_trend",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 12
+        },
+        {
+          "app": "trial-app1-3",
+          "query": "sales_by_stock_group",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 9
+        }
+      ],
+      "query_ms": 1479,
+      "dom_ms": 1486,
+      "page_load": true
+    },
+    {
+      "step": "5. trial-app1-3: start date 2015-07-01",
+      "runs": [
+        {
+          "app": "trial-app1-3",
+          "query": "total_sales",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 1
+        },
+        {
+          "app": "trial-app1-3",
+          "query": "monthly_sales_trend",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 6
+        },
+        {
+          "app": "trial-app1-3",
+          "query": "sales_by_stock_group",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 9
+        }
+      ],
+      "query_ms": 133,
+      "dom_ms": 171,
+      "page_load": false
+    },
+    {
+      "step": "6. trial-app2-2: open",
+      "runs": [
+        {
+          "app": "trial-app2-2",
+          "query": "customer_invoices",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 37
+        },
+        {
+          "app": "trial-app2-2",
+          "query": "customer_monthly_sales",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 11
+        },
+        {
+          "app": "trial-app2-2",
+          "query": "top_customers",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 20
+        }
+      ],
+      "query_ms": 1426,
+      "dom_ms": 1433,
+      "page_load": true
+    },
+    {
+      "step": "7. trial-app2-2: start date 2015-07-01",
+      "runs": [
+        {
+          "app": "trial-app2-2",
+          "query": "customer_invoices",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 19
+        },
+        {
+          "app": "trial-app2-2",
+          "query": "customer_monthly_sales",
+          "params": {
+            "customer_id": 996,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 5
+        },
+        {
+          "app": "trial-app2-2",
+          "query": "top_customers",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 20
+        }
+      ],
+      "query_ms": 140,
+      "dom_ms": 162,
+      "page_load": false
+    },
+    {
+      "step": "8. trial-app2-2: select row 2",
+      "runs": [
+        {
+          "app": "trial-app2-2",
+          "query": "customer_monthly_sales",
+          "params": {
+            "customer_id": 27,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 6
+        },
+        {
+          "app": "trial-app2-2",
+          "query": "customer_invoices",
+          "params": {
+            "customer_id": 27,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 24
+        }
+      ],
+      "query_ms": 54,
+      "dom_ms": 59,
+      "page_load": false
+    },
+    {
+      "step": "9. trial-app1-2: open",
+      "runs": [
+        {
+          "app": "trial-app1-2",
+          "query": "total_sales",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 1
+        },
+        {
+          "app": "trial-app1-2",
+          "query": "monthly_sales_trend",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 12
+        },
+        {
+          "app": "trial-app1-2",
+          "query": "sales_by_stock_group",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 9
+        }
+      ],
+      "query_ms": 1439,
+      "dom_ms": 1447,
+      "page_load": true
+    },
+    {
+      "step": "10. trial-app1-2: start date 2015-07-01",
+      "runs": [
+        {
+          "app": "trial-app1-2",
+          "query": "total_sales",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 1
+        },
+        {
+          "app": "trial-app1-2",
+          "query": "monthly_sales_trend",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 6
+        },
+        {
+          "app": "trial-app1-2",
+          "query": "sales_by_stock_group",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 9
+        }
+      ],
+      "query_ms": 151,
+      "dom_ms": 190,
+      "page_load": false
+    },
+    {
+      "step": "11. trial-app1-1: open",
+      "runs": [
+        {
+          "app": "trial-app1-1",
+          "query": "total_sales",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 1
+        },
+        {
+          "app": "trial-app1-1",
+          "query": "monthly_sales_trend",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 12
+        },
+        {
+          "app": "trial-app1-1",
+          "query": "sales_by_stock_group",
+          "params": {
+            "start_date": "2015-01-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 9
+        }
+      ],
+      "query_ms": 1450,
+      "dom_ms": 1457,
+      "page_load": true
+    },
+    {
+      "step": "12. trial-app1-1: start date 2015-07-01",
+      "runs": [
+        {
+          "app": "trial-app1-1",
+          "query": "total_sales",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 1
+        },
+        {
+          "app": "trial-app1-1",
+          "query": "monthly_sales_trend",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 6
+        },
+        {
+          "app": "trial-app1-1",
+          "query": "sales_by_stock_group",
+          "params": {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          },
+          "status": 200,
+          "rows": 9
+        }
+      ],
+      "query_ms": 137,
+      "dom_ms": 175,
+      "page_load": false
+    }
+  ],
+  "checks": [
+    {
+      "step": "1. trial-app2-3: open",
+      "name": "trial-app2-3: every query loads, 0 OpenUI and 0 query errors",
+      "ok": true,
+      "kind": "check",
+      "openuiErrors": 0,
+      "queryErrors": 0,
+      "statuses": [
+        [
+          "customer_monthly_sales",
+          200
+        ],
+        [
+          "customer_invoices",
+          200
+        ],
+        [
+          "top_customers",
+          200
+        ]
+      ]
+    },
+    {
+      "step": "2. trial-app2-3: start date 2015-07-01",
+      "name": "trial-app2-3: picking a start date re-queries with that date",
+      "ok": true,
+      "kind": "check",
+      "runs": [
+        [
+          "customer_invoices",
+          {
+            "customer_id": 996,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "customer_monthly_sales",
+          {
+            "customer_id": 996,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "top_customers",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ]
+      ]
+    },
+    {
+      "step": "3. trial-app2-3: select row 2",
+      "name": "trial-app2-3: selecting row 2 re-queries the detail with another customer id",
+      "ok": true,
+      "kind": "check",
+      "ids": [
+        27,
+        27
+      ],
+      "runs": [
+        "customer_monthly_sales",
+        "customer_invoices"
+      ]
+    },
+    {
+      "step": "4. trial-app1-3: open",
+      "name": "trial-app1-3: every query loads, 0 OpenUI and 0 query errors",
+      "ok": true,
+      "kind": "check",
+      "openuiErrors": 0,
+      "queryErrors": 0,
+      "statuses": [
+        [
+          "total_sales",
+          200
+        ],
+        [
+          "monthly_sales_trend",
+          200
+        ],
+        [
+          "sales_by_stock_group",
+          200
+        ]
+      ]
+    },
+    {
+      "step": "5. trial-app1-3: start date 2015-07-01",
+      "name": "trial-app1-3: picking a start date re-queries with that date",
+      "ok": true,
+      "kind": "check",
+      "runs": [
+        [
+          "total_sales",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "monthly_sales_trend",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "sales_by_stock_group",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ]
+      ]
+    },
+    {
+      "step": "6. trial-app2-2: open",
+      "name": "trial-app2-2: every query loads, 0 OpenUI and 0 query errors",
+      "ok": true,
+      "kind": "check",
+      "openuiErrors": 0,
+      "queryErrors": 0,
+      "statuses": [
+        [
+          "customer_invoices",
+          200
+        ],
+        [
+          "customer_monthly_sales",
+          200
+        ],
+        [
+          "top_customers",
+          200
+        ]
+      ]
+    },
+    {
+      "step": "7. trial-app2-2: start date 2015-07-01",
+      "name": "trial-app2-2: picking a start date re-queries with that date",
+      "ok": true,
+      "kind": "check",
+      "runs": [
+        [
+          "customer_invoices",
+          {
+            "customer_id": 996,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "customer_monthly_sales",
+          {
+            "customer_id": 996,
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "top_customers",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ]
+      ]
+    },
+    {
+      "step": "8. trial-app2-2: select row 2",
+      "name": "trial-app2-2: selecting row 2 re-queries the detail with another customer id",
+      "ok": true,
+      "kind": "check",
+      "ids": [
+        27,
+        27
+      ],
+      "runs": [
+        "customer_monthly_sales",
+        "customer_invoices"
+      ]
+    },
+    {
+      "step": "9. trial-app1-2: open",
+      "name": "trial-app1-2: every query loads, 0 OpenUI and 0 query errors",
+      "ok": true,
+      "kind": "check",
+      "openuiErrors": 0,
+      "queryErrors": 0,
+      "statuses": [
+        [
+          "total_sales",
+          200
+        ],
+        [
+          "monthly_sales_trend",
+          200
+        ],
+        [
+          "sales_by_stock_group",
+          200
+        ]
+      ]
+    },
+    {
+      "step": "10. trial-app1-2: start date 2015-07-01",
+      "name": "trial-app1-2: picking a start date re-queries with that date",
+      "ok": true,
+      "kind": "check",
+      "runs": [
+        [
+          "total_sales",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "monthly_sales_trend",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "sales_by_stock_group",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ]
+      ]
+    },
+    {
+      "step": "11. trial-app1-1: open",
+      "name": "trial-app1-1: every query loads, 0 OpenUI and 0 query errors",
+      "ok": true,
+      "kind": "check",
+      "openuiErrors": 0,
+      "queryErrors": 0,
+      "statuses": [
+        [
+          "total_sales",
+          200
+        ],
+        [
+          "monthly_sales_trend",
+          200
+        ],
+        [
+          "sales_by_stock_group",
+          200
+        ]
+      ]
+    },
+    {
+      "step": "12. trial-app1-1: start date 2015-07-01",
+      "name": "trial-app1-1: picking a start date re-queries with that date",
+      "ok": true,
+      "kind": "check",
+      "runs": [
+        [
+          "total_sales",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "monthly_sales_trend",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ],
+        [
+          "sales_by_stock_group",
+          {
+            "start_date": "2015-07-01",
+            "end_date": "2016-01-01"
+          }
+        ]
+      ]
+    },
+    {
+      "step": "whole run",
+      "name": "no request left localhost",
+      "ok": true,
+      "kind": "check",
+      "hosts": [
+        "127.0.0.1:8112"
+      ],
+      "blocked": []
+    },
+    {
+      "step": "whole run",
+      "name": "no build or generation endpoint was called",
+      "ok": true,
+      "kind": "check"
+    },
+    {
+      "step": "whole run",
+      "name": "no console errors",
+      "ok": true,
+      "kind": "check",
+      "consoleErrors": []
+    }
+  ],
+  "runs": [
+    {
+      "step": "1. trial-app2-3: open",
+      "app": "trial-app2-3",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-01-01",
+          "invoiced_sales_excluding_tax": "9165.00"
+        },
+        {
+          "month": "2015-02-01",
+          "invoiced_sales_excluding_tax": "2794.00"
+        },
+        {
+          "month": "2015-03-01",
+          "invoiced_sales_excluding_tax": "549.50"
+        },
+        {
+          "month": "2015-04-01",
+          "invoiced_sales_excluding_tax": "28577.40"
+        },
+        {
+          "month": "2015-05-01",
+          "invoiced_sales_excluding_tax": "508.00"
+        },
+        {
+          "month": "2015-06-01",
+          "invoiced_sales_excluding_tax": "20138.00"
+        },
+        {
+          "month": "2015-07-01",
+          "invoiced_sales_excluding_tax": "2258.00"
+        },
+        {
+          "month": "2015-08-01",
+          "invoiced_sales_excluding_tax": "45809.20"
+        },
+        {
+          "month": "2015-09-01",
+          "invoiced_sales_excluding_tax": "15875.40"
+        },
+        {
+          "month": "2015-10-01",
+          "invoiced_sales_excluding_tax": "2646.00"
+        },
+        {
+          "month": "2015-11-01",
+          "invoiced_sales_excluding_tax": "21311.20"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "1. trial-app2-3: open",
+      "app": "trial-app2-3",
+      "query": "customer_invoices",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "invoiceid": 40081,
+          "invoicedate": "2015-01-20",
+          "amount_excl_tax": "5557.00"
+        },
+        {
+          "invoiceid": 40105,
+          "invoicedate": "2015-01-20",
+          "amount_excl_tax": "1841.00"
+        },
+        {
+          "invoiceid": 40223,
+          "invoicedate": "2015-01-22",
+          "amount_excl_tax": "864.00"
+        },
+        {
+          "invoiceid": 40507,
+          "invoicedate": "2015-01-27",
+          "amount_excl_tax": "39.00"
+        },
+        {
+          "invoiceid": 40720,
+          "invoicedate": "2015-01-30",
+          "amount_excl_tax": "864.00"
+        },
+        {
+          "invoiceid": 41087,
+          "invoicedate": "2015-02-05",
+          "amount_excl_tax": "2582.00"
+        },
+        {
+          "invoiceid": 42171,
+          "invoicedate": "2015-02-24",
+          "amount_excl_tax": "212.00"
+        },
+        {
+          "invoiceid": 42942,
+          "invoicedate": "2015-03-10",
+          "amount_excl_tax": "549.50"
+        },
+        {
+          "invoiceid": 44509,
+          "invoicedate": "2015-04-03",
+          "amount_excl_tax": "5020.00"
+        },
+        {
+          "invoiceid": 44868,
+          "invoicedate": "2015-04-09",
+          "amount_excl_tax": "960.00"
+        },
+        {
+          "invoiceid": 45065,
+          "invoicedate": "2015-04-13",
+          "amount_excl_tax": "266.40"
+        },
+        {
+          "invoiceid": 45507,
+          "invoicedate": "2015-04-18",
+          "amount_excl_tax": "802.00"
+        },
+        {
+          "invoiceid": 45806,
+          "invoicedate": "2015-04-23",
+          "amount_excl_tax": "9959.00"
+        },
+        {
+          "invoiceid": 45902,
+          "invoicedate": "2015-04-24",
+          "amount_excl_tax": "11570.00"
+        },
+        {
+          "invoiceid": 46459,
+          "invoicedate": "2015-05-04",
+          "amount_excl_tax": "508.00"
+        },
+        {
+          "invoiceid": 48284,
+          "invoicedate": "2015-06-02",
+          "amount_excl_tax": "13639.00"
+        },
+        {
+          "invoiceid": 49303,
+          "invoicedate": "2015-06-17",
+          "amount_excl_tax": "3696.00"
+        },
+        {
+          "invoiceid": 49509,
+          "invoicedate": "2015-06-22",
+          "amount_excl_tax": "2803.00"
+        },
+        {
+          "invoiceid": 51669,
+          "invoicedate": "2015-07-24",
+          "amount_excl_tax": "2258.00"
+        },
+        {
+          "invoiceid": 52336,
+          "invoicedate": "2015-08-04",
+          "amount_excl_tax": "17544.00"
+        },
+        {
+          "invoiceid": 53405,
+          "invoicedate": "2015-08-24",
+          "amount_excl_tax": "6628.00"
+        },
+        {
+          "invoiceid": 53458,
+          "invoicedate": "2015-08-24",
+          "amount_excl_tax": "2816.00"
+        },
+        {
+          "invoiceid": 53537,
+          "invoicedate": "2015-08-26",
+          "amount_excl_tax": "7667.00"
+        },
+        {
+          "invoiceid": 53728,
+          "invoicedate": "2015-08-28",
+          "amount_excl_tax": "10649.20"
+        },
+        {
+          "invoiceid": 53804,
+          "invoicedate": "2015-08-29",
+          "amount_excl_tax": "505.00"
+        },
+        {
+          "invoiceid": 54473,
+          "invoicedate": "2015-09-09",
+          "amount_excl_tax": "9040.00"
+        },
+        {
+          "invoiceid": 54873,
+          "invoicedate": "2015-09-16",
+          "amount_excl_tax": "5121.00"
+        },
+        {
+          "invoiceid": 55486,
+          "invoicedate": "2015-09-25",
+          "amount_excl_tax": "1290.90"
+        },
+        {
+          "invoiceid": 55502,
+          "invoicedate": "2015-09-25",
+          "amount_excl_tax": "423.50"
+        },
+        {
+          "invoiceid": 56422,
+          "invoicedate": "2015-10-10",
+          "amount_excl_tax": "497.00"
+        },
+        {
+          "invoiceid": 56499,
+          "invoicedate": "2015-10-13",
+          "amount_excl_tax": "2149.00"
+        },
+        {
+          "invoiceid": 57748,
+          "invoicedate": "2015-11-02",
+          "amount_excl_tax": "10820.00"
+        },
+        {
+          "invoiceid": 57851,
+          "invoicedate": "2015-11-03",
+          "amount_excl_tax": "5250.00"
+        },
+        {
+          "invoiceid": 58217,
+          "invoicedate": "2015-11-09",
+          "amount_excl_tax": "693.00"
+        },
+        {
+          "invoiceid": 58603,
+          "invoicedate": "2015-11-16",
+          "amount_excl_tax": "1861.40"
+        },
+        {
+          "invoiceid": 59222,
+          "invoicedate": "2015-11-25",
+          "amount_excl_tax": "2254.80"
+        },
+        {
+          "invoiceid": 59329,
+          "invoicedate": "2015-11-27",
+          "amount_excl_tax": "432.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "1. trial-app2-3: open",
+      "app": "trial-app2-3",
+      "query": "top_customers",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "customerid": 996,
+          "customername": "Laszlo Gardenier",
+          "total_excl_tax": "149631.70"
+        },
+        {
+          "customerid": 820,
+          "customername": "Knut Svensson",
+          "total_excl_tax": "143589.50"
+        },
+        {
+          "customerid": 582,
+          "customername": "Wingtip Toys (Montoya, NM)",
+          "total_excl_tax": "142624.95"
+        },
+        {
+          "customerid": 947,
+          "customername": "Svetlana Todorovic",
+          "total_excl_tax": "141414.10"
+        },
+        {
+          "customerid": 474,
+          "customername": "Wingtip Toys (Bokeelia, FL)",
+          "total_excl_tax": "140297.05"
+        },
+        {
+          "customerid": 1007,
+          "customername": "Irma Berzina",
+          "total_excl_tax": "139665.00"
+        },
+        {
+          "customerid": 102,
+          "customername": "Tailspin Toys (Fieldbrook, CA)",
+          "total_excl_tax": "136188.70"
+        },
+        {
+          "customerid": 182,
+          "customername": "Tailspin Toys (Hayes Center, NE)",
+          "total_excl_tax": "135793.55"
+        },
+        {
+          "customerid": 132,
+          "customername": "Tailspin Toys (Minidoka, ID)",
+          "total_excl_tax": "133443.40"
+        },
+        {
+          "customerid": 948,
+          "customername": "Richard Zahradnicek",
+          "total_excl_tax": "131344.20"
+        },
+        {
+          "customerid": 517,
+          "customername": "Wingtip Toys (Licking, MO)",
+          "total_excl_tax": "130721.60"
+        },
+        {
+          "customerid": 27,
+          "customername": "Tailspin Toys (Bowlus, MN)",
+          "total_excl_tax": "130261.05"
+        },
+        {
+          "customerid": 439,
+          "customername": "Wingtip Toys (Cylon, WI)",
+          "total_excl_tax": "129770.95"
+        },
+        {
+          "customerid": 55,
+          "customername": "Tailspin Toys (Gum Branch, GA)",
+          "total_excl_tax": "129741.65"
+        },
+        {
+          "customerid": 841,
+          "customername": "Camille Authier",
+          "total_excl_tax": "129505.45"
+        },
+        {
+          "customerid": 874,
+          "customername": "Daniel Martensson",
+          "total_excl_tax": "129160.35"
+        },
+        {
+          "customerid": 569,
+          "customername": "Wingtip Toys (West Frostproof, FL)",
+          "total_excl_tax": "128009.15"
+        },
+        {
+          "customerid": 14,
+          "customername": "Tailspin Toys (Long Meadow, MD)",
+          "total_excl_tax": "127267.75"
+        },
+        {
+          "customerid": 118,
+          "customername": "Tailspin Toys (Vassalboro, ME)",
+          "total_excl_tax": "126930.15"
+        },
+        {
+          "customerid": 583,
+          "customername": "Wingtip Toys (Knights Landing, CA)",
+          "total_excl_tax": "126601.75"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "2. trial-app2-3: start date 2015-07-01",
+      "app": "trial-app2-3",
+      "query": "customer_invoices",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "invoiceid": 51669,
+          "invoicedate": "2015-07-24",
+          "amount_excl_tax": "2258.00"
+        },
+        {
+          "invoiceid": 52336,
+          "invoicedate": "2015-08-04",
+          "amount_excl_tax": "17544.00"
+        },
+        {
+          "invoiceid": 53405,
+          "invoicedate": "2015-08-24",
+          "amount_excl_tax": "6628.00"
+        },
+        {
+          "invoiceid": 53458,
+          "invoicedate": "2015-08-24",
+          "amount_excl_tax": "2816.00"
+        },
+        {
+          "invoiceid": 53537,
+          "invoicedate": "2015-08-26",
+          "amount_excl_tax": "7667.00"
+        },
+        {
+          "invoiceid": 53728,
+          "invoicedate": "2015-08-28",
+          "amount_excl_tax": "10649.20"
+        },
+        {
+          "invoiceid": 53804,
+          "invoicedate": "2015-08-29",
+          "amount_excl_tax": "505.00"
+        },
+        {
+          "invoiceid": 54473,
+          "invoicedate": "2015-09-09",
+          "amount_excl_tax": "9040.00"
+        },
+        {
+          "invoiceid": 54873,
+          "invoicedate": "2015-09-16",
+          "amount_excl_tax": "5121.00"
+        },
+        {
+          "invoiceid": 55486,
+          "invoicedate": "2015-09-25",
+          "amount_excl_tax": "1290.90"
+        },
+        {
+          "invoiceid": 55502,
+          "invoicedate": "2015-09-25",
+          "amount_excl_tax": "423.50"
+        },
+        {
+          "invoiceid": 56422,
+          "invoicedate": "2015-10-10",
+          "amount_excl_tax": "497.00"
+        },
+        {
+          "invoiceid": 56499,
+          "invoicedate": "2015-10-13",
+          "amount_excl_tax": "2149.00"
+        },
+        {
+          "invoiceid": 57748,
+          "invoicedate": "2015-11-02",
+          "amount_excl_tax": "10820.00"
+        },
+        {
+          "invoiceid": 57851,
+          "invoicedate": "2015-11-03",
+          "amount_excl_tax": "5250.00"
+        },
+        {
+          "invoiceid": 58217,
+          "invoicedate": "2015-11-09",
+          "amount_excl_tax": "693.00"
+        },
+        {
+          "invoiceid": 58603,
+          "invoicedate": "2015-11-16",
+          "amount_excl_tax": "1861.40"
+        },
+        {
+          "invoiceid": 59222,
+          "invoicedate": "2015-11-25",
+          "amount_excl_tax": "2254.80"
+        },
+        {
+          "invoiceid": 59329,
+          "invoicedate": "2015-11-27",
+          "amount_excl_tax": "432.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "2. trial-app2-3: start date 2015-07-01",
+      "app": "trial-app2-3",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-07-01",
+          "invoiced_sales_excluding_tax": "2258.00"
+        },
+        {
+          "month": "2015-08-01",
+          "invoiced_sales_excluding_tax": "45809.20"
+        },
+        {
+          "month": "2015-09-01",
+          "invoiced_sales_excluding_tax": "15875.40"
+        },
+        {
+          "month": "2015-10-01",
+          "invoiced_sales_excluding_tax": "2646.00"
+        },
+        {
+          "month": "2015-11-01",
+          "invoiced_sales_excluding_tax": "21311.20"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "2. trial-app2-3: start date 2015-07-01",
+      "app": "trial-app2-3",
+      "query": "top_customers",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "customerid": 474,
+          "customername": "Wingtip Toys (Bokeelia, FL)",
+          "total_excl_tax": "92862.90"
+        },
+        {
+          "customerid": 27,
+          "customername": "Tailspin Toys (Bowlus, MN)",
+          "total_excl_tax": "89699.60"
+        },
+        {
+          "customerid": 17,
+          "customername": "Tailspin Toys (East Fultonham, OH)",
+          "total_excl_tax": "89388.20"
+        },
+        {
+          "customerid": 996,
+          "customername": "Laszlo Gardenier",
+          "total_excl_tax": "87899.80"
+        },
+        {
+          "customerid": 478,
+          "customername": "Wingtip Toys (Stoneboro, PA)",
+          "total_excl_tax": "84406.35"
+        },
+        {
+          "customerid": 144,
+          "customername": "Tailspin Toys (Larose, LA)",
+          "total_excl_tax": "82390.45"
+        },
+        {
+          "customerid": 449,
+          "customername": "Wingtip Toys (Delray, WV)",
+          "total_excl_tax": "81049.85"
+        },
+        {
+          "customerid": 182,
+          "customername": "Tailspin Toys (Hayes Center, NE)",
+          "total_excl_tax": "79299.15"
+        },
+        {
+          "customerid": 861,
+          "customername": "Amarasimha Vinjamuri",
+          "total_excl_tax": "78491.25"
+        },
+        {
+          "customerid": 1037,
+          "customername": "David Jaramillo",
+          "total_excl_tax": "76619.05"
+        },
+        {
+          "customerid": 1045,
+          "customername": "Matteo Cattaneo",
+          "total_excl_tax": "76577.00"
+        },
+        {
+          "customerid": 494,
+          "customername": "Wingtip Toys (Pikeview, CO)",
+          "total_excl_tax": "75250.90"
+        },
+        {
+          "customerid": 807,
+          "customername": "Gunnar Lohmus",
+          "total_excl_tax": "74611.40"
+        },
+        {
+          "customerid": 930,
+          "customername": "Shantanu Huq",
+          "total_excl_tax": "73700.45"
+        },
+        {
+          "customerid": 569,
+          "customername": "Wingtip Toys (West Frostproof, FL)",
+          "total_excl_tax": "73103.00"
+        },
+        {
+          "customerid": 885,
+          "customername": "Chandrashekhar Dasgupta",
+          "total_excl_tax": "73092.40"
+        },
+        {
+          "customerid": 922,
+          "customername": "Sumati Chatterjee",
+          "total_excl_tax": "72768.70"
+        },
+        {
+          "customerid": 485,
+          "customername": "Wingtip Toys (Bonner Springs, KS)",
+          "total_excl_tax": "72675.00"
+        },
+        {
+          "customerid": 14,
+          "customername": "Tailspin Toys (Long Meadow, MD)",
+          "total_excl_tax": "71633.30"
+        },
+        {
+          "customerid": 981,
+          "customername": "Mahmut ozbek",
+          "total_excl_tax": "70748.65"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "3. trial-app2-3: select row 2",
+      "app": "trial-app2-3",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 27,
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-07-01",
+          "invoiced_sales_excluding_tax": "6488.00"
+        },
+        {
+          "month": "2015-08-01",
+          "invoiced_sales_excluding_tax": "43811.10"
+        },
+        {
+          "month": "2015-09-01",
+          "invoiced_sales_excluding_tax": "14793.00"
+        },
+        {
+          "month": "2015-10-01",
+          "invoiced_sales_excluding_tax": "8248.00"
+        },
+        {
+          "month": "2015-11-01",
+          "invoiced_sales_excluding_tax": "787.50"
+        },
+        {
+          "month": "2015-12-01",
+          "invoiced_sales_excluding_tax": "15572.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "3. trial-app2-3: select row 2",
+      "app": "trial-app2-3",
+      "query": "customer_invoices",
+      "params": {
+        "customer_id": 27,
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "invoiceid": 50856,
+          "invoicedate": "2015-07-13",
+          "amount_excl_tax": "1084.00"
+        },
+        {
+          "invoiceid": 51260,
+          "invoicedate": "2015-07-18",
+          "amount_excl_tax": "409.00"
+        },
+        {
+          "invoiceid": 51620,
+          "invoicedate": "2015-07-23",
+          "amount_excl_tax": "2838.00"
+        },
+        {
+          "invoiceid": 51828,
+          "invoicedate": "2015-07-27",
+          "amount_excl_tax": "298.25"
+        },
+        {
+          "invoiceid": 52071,
+          "invoicedate": "2015-07-30",
+          "amount_excl_tax": "1858.75"
+        },
+        {
+          "invoiceid": 52233,
+          "invoicedate": "2015-08-01",
+          "amount_excl_tax": "17281.60"
+        },
+        {
+          "invoiceid": 52644,
+          "invoicedate": "2015-08-10",
+          "amount_excl_tax": "22819.50"
+        },
+        {
+          "invoiceid": 52726,
+          "invoicedate": "2015-08-11",
+          "amount_excl_tax": "2314.00"
+        },
+        {
+          "invoiceid": 52888,
+          "invoicedate": "2015-08-13",
+          "amount_excl_tax": "1396.00"
+        },
+        {
+          "invoiceid": 54698,
+          "invoicedate": "2015-09-12",
+          "amount_excl_tax": "139.00"
+        },
+        {
+          "invoiceid": 54771,
+          "invoicedate": "2015-09-14",
+          "amount_excl_tax": "130.00"
+        },
+        {
+          "invoiceid": 54917,
+          "invoicedate": "2015-09-17",
+          "amount_excl_tax": "9834.00"
+        },
+        {
+          "invoiceid": 55142,
+          "invoicedate": "2015-09-21",
+          "amount_excl_tax": "3808.00"
+        },
+        {
+          "invoiceid": 55331,
+          "invoicedate": "2015-09-23",
+          "amount_excl_tax": "388.00"
+        },
+        {
+          "invoiceid": 55497,
+          "invoicedate": "2015-09-25",
+          "amount_excl_tax": "494.00"
+        },
+        {
+          "invoiceid": 56183,
+          "invoicedate": "2015-10-07",
+          "amount_excl_tax": "4368.00"
+        },
+        {
+          "invoiceid": 56856,
+          "invoicedate": "2015-10-19",
+          "amount_excl_tax": "3880.00"
+        },
+        {
+          "invoiceid": 57718,
+          "invoicedate": "2015-11-02",
+          "amount_excl_tax": "787.50"
+        },
+        {
+          "invoiceid": 59623,
+          "invoicedate": "2015-12-03",
+          "amount_excl_tax": "3637.00"
+        },
+        {
+          "invoiceid": 59890,
+          "invoicedate": "2015-12-07",
+          "amount_excl_tax": "2249.50"
+        },
+        {
+          "invoiceid": 60226,
+          "invoicedate": "2015-12-12",
+          "amount_excl_tax": "1977.00"
+        },
+        {
+          "invoiceid": 60521,
+          "invoicedate": "2015-12-17",
+          "amount_excl_tax": "5133.00"
+        },
+        {
+          "invoiceid": 60793,
+          "invoicedate": "2015-12-23",
+          "amount_excl_tax": "1929.50"
+        },
+        {
+          "invoiceid": 61229,
+          "invoicedate": "2015-12-31",
+          "amount_excl_tax": "646.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "4. trial-app1-3: open",
+      "app": "trial-app1-3",
+      "query": "total_sales",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "total_excluding_tax": "53991490.45"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "4. trial-app1-3: open",
+      "app": "trial-app1-3",
+      "query": "monthly_sales_trend",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month_start": "2015-01-01",
+          "sales_excl_tax": "4401699.25"
+        },
+        {
+          "month_start": "2015-02-01",
+          "sales_excl_tax": "4195319.25"
+        },
+        {
+          "month_start": "2015-03-01",
+          "sales_excl_tax": "4528131.65"
+        },
+        {
+          "month_start": "2015-04-01",
+          "sales_excl_tax": "5073264.75"
+        },
+        {
+          "month_start": "2015-05-01",
+          "sales_excl_tax": "4480730.55"
+        },
+        {
+          "month_start": "2015-06-01",
+          "sales_excl_tax": "4515840.45"
+        },
+        {
+          "month_start": "2015-07-01",
+          "sales_excl_tax": "5155672.00"
+        },
+        {
+          "month_start": "2015-08-01",
+          "sales_excl_tax": "3938163.40"
+        },
+        {
+          "month_start": "2015-09-01",
+          "sales_excl_tax": "4662600.00"
+        },
+        {
+          "month_start": "2015-10-01",
+          "sales_excl_tax": "4492049.40"
+        },
+        {
+          "month_start": "2015-11-01",
+          "sales_excl_tax": "4089208.50"
+        },
+        {
+          "month_start": "2015-12-01",
+          "sales_excl_tax": "4458811.25"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "4. trial-app1-3: open",
+      "app": "trial-app1-3",
+      "query": "sales_by_stock_group",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "stockgroupname": "Packaging Materials",
+          "amount_excluding_tax": "31812768.45"
+        },
+        {
+          "stockgroupname": "Clothing",
+          "amount_excluding_tax": "14465011.00"
+        },
+        {
+          "stockgroupname": "Computing Novelties",
+          "amount_excluding_tax": "11640593.00"
+        },
+        {
+          "stockgroupname": "Novelty Items",
+          "amount_excluding_tax": "10802831.00"
+        },
+        {
+          "stockgroupname": "T-Shirts",
+          "amount_excluding_tax": "8754480.00"
+        },
+        {
+          "stockgroupname": "Toys",
+          "amount_excluding_tax": "4827598.00"
+        },
+        {
+          "stockgroupname": "Furry Footwear",
+          "amount_excluding_tax": "1642336.00"
+        },
+        {
+          "stockgroupname": "USB Novelties",
+          "amount_excluding_tax": "1585259.00"
+        },
+        {
+          "stockgroupname": "Mugs",
+          "amount_excluding_tax": "1004484.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "5. trial-app1-3: start date 2015-07-01",
+      "app": "trial-app1-3",
+      "query": "total_sales",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "total_excluding_tax": "26796504.55"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "5. trial-app1-3: start date 2015-07-01",
+      "app": "trial-app1-3",
+      "query": "monthly_sales_trend",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month_start": "2015-07-01",
+          "sales_excl_tax": "5155672.00"
+        },
+        {
+          "month_start": "2015-08-01",
+          "sales_excl_tax": "3938163.40"
+        },
+        {
+          "month_start": "2015-09-01",
+          "sales_excl_tax": "4662600.00"
+        },
+        {
+          "month_start": "2015-10-01",
+          "sales_excl_tax": "4492049.40"
+        },
+        {
+          "month_start": "2015-11-01",
+          "sales_excl_tax": "4089208.50"
+        },
+        {
+          "month_start": "2015-12-01",
+          "sales_excl_tax": "4458811.25"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "5. trial-app1-3: start date 2015-07-01",
+      "app": "trial-app1-3",
+      "query": "sales_by_stock_group",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "stockgroupname": "Packaging Materials",
+          "amount_excluding_tax": "15654479.55"
+        },
+        {
+          "stockgroupname": "Clothing",
+          "amount_excluding_tax": "7296916.00"
+        },
+        {
+          "stockgroupname": "Computing Novelties",
+          "amount_excluding_tax": "5876666.00"
+        },
+        {
+          "stockgroupname": "Novelty Items",
+          "amount_excluding_tax": "5395165.00"
+        },
+        {
+          "stockgroupname": "T-Shirts",
+          "amount_excluding_tax": "4426920.00"
+        },
+        {
+          "stockgroupname": "Toys",
+          "amount_excluding_tax": "2395363.00"
+        },
+        {
+          "stockgroupname": "Furry Footwear",
+          "amount_excluding_tax": "824164.00"
+        },
+        {
+          "stockgroupname": "USB Novelties",
+          "amount_excluding_tax": "805079.00"
+        },
+        {
+          "stockgroupname": "Mugs",
+          "amount_excluding_tax": "510172.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "6. trial-app2-2: open",
+      "app": "trial-app2-2",
+      "query": "customer_invoices",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "invoice_number": 40081,
+          "invoice_date": "2015-01-20",
+          "amount_excl_tax": "5557.00"
+        },
+        {
+          "invoice_number": 40105,
+          "invoice_date": "2015-01-20",
+          "amount_excl_tax": "1841.00"
+        },
+        {
+          "invoice_number": 40223,
+          "invoice_date": "2015-01-22",
+          "amount_excl_tax": "864.00"
+        },
+        {
+          "invoice_number": 40507,
+          "invoice_date": "2015-01-27",
+          "amount_excl_tax": "39.00"
+        },
+        {
+          "invoice_number": 40720,
+          "invoice_date": "2015-01-30",
+          "amount_excl_tax": "864.00"
+        },
+        {
+          "invoice_number": 41087,
+          "invoice_date": "2015-02-05",
+          "amount_excl_tax": "2582.00"
+        },
+        {
+          "invoice_number": 42171,
+          "invoice_date": "2015-02-24",
+          "amount_excl_tax": "212.00"
+        },
+        {
+          "invoice_number": 42942,
+          "invoice_date": "2015-03-10",
+          "amount_excl_tax": "549.50"
+        },
+        {
+          "invoice_number": 44509,
+          "invoice_date": "2015-04-03",
+          "amount_excl_tax": "5020.00"
+        },
+        {
+          "invoice_number": 44868,
+          "invoice_date": "2015-04-09",
+          "amount_excl_tax": "960.00"
+        },
+        {
+          "invoice_number": 45065,
+          "invoice_date": "2015-04-13",
+          "amount_excl_tax": "266.40"
+        },
+        {
+          "invoice_number": 45507,
+          "invoice_date": "2015-04-18",
+          "amount_excl_tax": "802.00"
+        },
+        {
+          "invoice_number": 45806,
+          "invoice_date": "2015-04-23",
+          "amount_excl_tax": "9959.00"
+        },
+        {
+          "invoice_number": 45902,
+          "invoice_date": "2015-04-24",
+          "amount_excl_tax": "11570.00"
+        },
+        {
+          "invoice_number": 46459,
+          "invoice_date": "2015-05-04",
+          "amount_excl_tax": "508.00"
+        },
+        {
+          "invoice_number": 48284,
+          "invoice_date": "2015-06-02",
+          "amount_excl_tax": "13639.00"
+        },
+        {
+          "invoice_number": 49303,
+          "invoice_date": "2015-06-17",
+          "amount_excl_tax": "3696.00"
+        },
+        {
+          "invoice_number": 49509,
+          "invoice_date": "2015-06-22",
+          "amount_excl_tax": "2803.00"
+        },
+        {
+          "invoice_number": 51669,
+          "invoice_date": "2015-07-24",
+          "amount_excl_tax": "2258.00"
+        },
+        {
+          "invoice_number": 52336,
+          "invoice_date": "2015-08-04",
+          "amount_excl_tax": "17544.00"
+        },
+        {
+          "invoice_number": 53405,
+          "invoice_date": "2015-08-24",
+          "amount_excl_tax": "6628.00"
+        },
+        {
+          "invoice_number": 53458,
+          "invoice_date": "2015-08-24",
+          "amount_excl_tax": "2816.00"
+        },
+        {
+          "invoice_number": 53537,
+          "invoice_date": "2015-08-26",
+          "amount_excl_tax": "7667.00"
+        },
+        {
+          "invoice_number": 53728,
+          "invoice_date": "2015-08-28",
+          "amount_excl_tax": "10649.20"
+        },
+        {
+          "invoice_number": 53804,
+          "invoice_date": "2015-08-29",
+          "amount_excl_tax": "505.00"
+        },
+        {
+          "invoice_number": 54473,
+          "invoice_date": "2015-09-09",
+          "amount_excl_tax": "9040.00"
+        },
+        {
+          "invoice_number": 54873,
+          "invoice_date": "2015-09-16",
+          "amount_excl_tax": "5121.00"
+        },
+        {
+          "invoice_number": 55486,
+          "invoice_date": "2015-09-25",
+          "amount_excl_tax": "1290.90"
+        },
+        {
+          "invoice_number": 55502,
+          "invoice_date": "2015-09-25",
+          "amount_excl_tax": "423.50"
+        },
+        {
+          "invoice_number": 56422,
+          "invoice_date": "2015-10-10",
+          "amount_excl_tax": "497.00"
+        },
+        {
+          "invoice_number": 56499,
+          "invoice_date": "2015-10-13",
+          "amount_excl_tax": "2149.00"
+        },
+        {
+          "invoice_number": 57748,
+          "invoice_date": "2015-11-02",
+          "amount_excl_tax": "10820.00"
+        },
+        {
+          "invoice_number": 57851,
+          "invoice_date": "2015-11-03",
+          "amount_excl_tax": "5250.00"
+        },
+        {
+          "invoice_number": 58217,
+          "invoice_date": "2015-11-09",
+          "amount_excl_tax": "693.00"
+        },
+        {
+          "invoice_number": 58603,
+          "invoice_date": "2015-11-16",
+          "amount_excl_tax": "1861.40"
+        },
+        {
+          "invoice_number": 59222,
+          "invoice_date": "2015-11-25",
+          "amount_excl_tax": "2254.80"
+        },
+        {
+          "invoice_number": 59329,
+          "invoice_date": "2015-11-27",
+          "amount_excl_tax": "432.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "6. trial-app2-2: open",
+      "app": "trial-app2-2",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-01-01",
+          "sales_excluding_tax": "9165.00"
+        },
+        {
+          "month": "2015-02-01",
+          "sales_excluding_tax": "2794.00"
+        },
+        {
+          "month": "2015-03-01",
+          "sales_excluding_tax": "549.50"
+        },
+        {
+          "month": "2015-04-01",
+          "sales_excluding_tax": "28577.40"
+        },
+        {
+          "month": "2015-05-01",
+          "sales_excluding_tax": "508.00"
+        },
+        {
+          "month": "2015-06-01",
+          "sales_excluding_tax": "20138.00"
+        },
+        {
+          "month": "2015-07-01",
+          "sales_excluding_tax": "2258.00"
+        },
+        {
+          "month": "2015-08-01",
+          "sales_excluding_tax": "45809.20"
+        },
+        {
+          "month": "2015-09-01",
+          "sales_excluding_tax": "15875.40"
+        },
+        {
+          "month": "2015-10-01",
+          "sales_excluding_tax": "2646.00"
+        },
+        {
+          "month": "2015-11-01",
+          "sales_excluding_tax": "21311.20"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "6. trial-app2-2: open",
+      "app": "trial-app2-2",
+      "query": "top_customers",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "customerid": 996,
+          "customername": "Laszlo Gardenier",
+          "total_excl_tax": "149631.70"
+        },
+        {
+          "customerid": 820,
+          "customername": "Knut Svensson",
+          "total_excl_tax": "143589.50"
+        },
+        {
+          "customerid": 582,
+          "customername": "Wingtip Toys (Montoya, NM)",
+          "total_excl_tax": "142624.95"
+        },
+        {
+          "customerid": 947,
+          "customername": "Svetlana Todorovic",
+          "total_excl_tax": "141414.10"
+        },
+        {
+          "customerid": 474,
+          "customername": "Wingtip Toys (Bokeelia, FL)",
+          "total_excl_tax": "140297.05"
+        },
+        {
+          "customerid": 1007,
+          "customername": "Irma Berzina",
+          "total_excl_tax": "139665.00"
+        },
+        {
+          "customerid": 102,
+          "customername": "Tailspin Toys (Fieldbrook, CA)",
+          "total_excl_tax": "136188.70"
+        },
+        {
+          "customerid": 182,
+          "customername": "Tailspin Toys (Hayes Center, NE)",
+          "total_excl_tax": "135793.55"
+        },
+        {
+          "customerid": 132,
+          "customername": "Tailspin Toys (Minidoka, ID)",
+          "total_excl_tax": "133443.40"
+        },
+        {
+          "customerid": 948,
+          "customername": "Richard Zahradnicek",
+          "total_excl_tax": "131344.20"
+        },
+        {
+          "customerid": 517,
+          "customername": "Wingtip Toys (Licking, MO)",
+          "total_excl_tax": "130721.60"
+        },
+        {
+          "customerid": 27,
+          "customername": "Tailspin Toys (Bowlus, MN)",
+          "total_excl_tax": "130261.05"
+        },
+        {
+          "customerid": 439,
+          "customername": "Wingtip Toys (Cylon, WI)",
+          "total_excl_tax": "129770.95"
+        },
+        {
+          "customerid": 55,
+          "customername": "Tailspin Toys (Gum Branch, GA)",
+          "total_excl_tax": "129741.65"
+        },
+        {
+          "customerid": 841,
+          "customername": "Camille Authier",
+          "total_excl_tax": "129505.45"
+        },
+        {
+          "customerid": 874,
+          "customername": "Daniel Martensson",
+          "total_excl_tax": "129160.35"
+        },
+        {
+          "customerid": 569,
+          "customername": "Wingtip Toys (West Frostproof, FL)",
+          "total_excl_tax": "128009.15"
+        },
+        {
+          "customerid": 14,
+          "customername": "Tailspin Toys (Long Meadow, MD)",
+          "total_excl_tax": "127267.75"
+        },
+        {
+          "customerid": 118,
+          "customername": "Tailspin Toys (Vassalboro, ME)",
+          "total_excl_tax": "126930.15"
+        },
+        {
+          "customerid": 583,
+          "customername": "Wingtip Toys (Knights Landing, CA)",
+          "total_excl_tax": "126601.75"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "7. trial-app2-2: start date 2015-07-01",
+      "app": "trial-app2-2",
+      "query": "customer_invoices",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "invoice_number": 51669,
+          "invoice_date": "2015-07-24",
+          "amount_excl_tax": "2258.00"
+        },
+        {
+          "invoice_number": 52336,
+          "invoice_date": "2015-08-04",
+          "amount_excl_tax": "17544.00"
+        },
+        {
+          "invoice_number": 53405,
+          "invoice_date": "2015-08-24",
+          "amount_excl_tax": "6628.00"
+        },
+        {
+          "invoice_number": 53458,
+          "invoice_date": "2015-08-24",
+          "amount_excl_tax": "2816.00"
+        },
+        {
+          "invoice_number": 53537,
+          "invoice_date": "2015-08-26",
+          "amount_excl_tax": "7667.00"
+        },
+        {
+          "invoice_number": 53728,
+          "invoice_date": "2015-08-28",
+          "amount_excl_tax": "10649.20"
+        },
+        {
+          "invoice_number": 53804,
+          "invoice_date": "2015-08-29",
+          "amount_excl_tax": "505.00"
+        },
+        {
+          "invoice_number": 54473,
+          "invoice_date": "2015-09-09",
+          "amount_excl_tax": "9040.00"
+        },
+        {
+          "invoice_number": 54873,
+          "invoice_date": "2015-09-16",
+          "amount_excl_tax": "5121.00"
+        },
+        {
+          "invoice_number": 55486,
+          "invoice_date": "2015-09-25",
+          "amount_excl_tax": "1290.90"
+        },
+        {
+          "invoice_number": 55502,
+          "invoice_date": "2015-09-25",
+          "amount_excl_tax": "423.50"
+        },
+        {
+          "invoice_number": 56422,
+          "invoice_date": "2015-10-10",
+          "amount_excl_tax": "497.00"
+        },
+        {
+          "invoice_number": 56499,
+          "invoice_date": "2015-10-13",
+          "amount_excl_tax": "2149.00"
+        },
+        {
+          "invoice_number": 57748,
+          "invoice_date": "2015-11-02",
+          "amount_excl_tax": "10820.00"
+        },
+        {
+          "invoice_number": 57851,
+          "invoice_date": "2015-11-03",
+          "amount_excl_tax": "5250.00"
+        },
+        {
+          "invoice_number": 58217,
+          "invoice_date": "2015-11-09",
+          "amount_excl_tax": "693.00"
+        },
+        {
+          "invoice_number": 58603,
+          "invoice_date": "2015-11-16",
+          "amount_excl_tax": "1861.40"
+        },
+        {
+          "invoice_number": 59222,
+          "invoice_date": "2015-11-25",
+          "amount_excl_tax": "2254.80"
+        },
+        {
+          "invoice_number": 59329,
+          "invoice_date": "2015-11-27",
+          "amount_excl_tax": "432.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "7. trial-app2-2: start date 2015-07-01",
+      "app": "trial-app2-2",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 996,
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-07-01",
+          "sales_excluding_tax": "2258.00"
+        },
+        {
+          "month": "2015-08-01",
+          "sales_excluding_tax": "45809.20"
+        },
+        {
+          "month": "2015-09-01",
+          "sales_excluding_tax": "15875.40"
+        },
+        {
+          "month": "2015-10-01",
+          "sales_excluding_tax": "2646.00"
+        },
+        {
+          "month": "2015-11-01",
+          "sales_excluding_tax": "21311.20"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "7. trial-app2-2: start date 2015-07-01",
+      "app": "trial-app2-2",
+      "query": "top_customers",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "customerid": 474,
+          "customername": "Wingtip Toys (Bokeelia, FL)",
+          "total_excl_tax": "92862.90"
+        },
+        {
+          "customerid": 27,
+          "customername": "Tailspin Toys (Bowlus, MN)",
+          "total_excl_tax": "89699.60"
+        },
+        {
+          "customerid": 17,
+          "customername": "Tailspin Toys (East Fultonham, OH)",
+          "total_excl_tax": "89388.20"
+        },
+        {
+          "customerid": 996,
+          "customername": "Laszlo Gardenier",
+          "total_excl_tax": "87899.80"
+        },
+        {
+          "customerid": 478,
+          "customername": "Wingtip Toys (Stoneboro, PA)",
+          "total_excl_tax": "84406.35"
+        },
+        {
+          "customerid": 144,
+          "customername": "Tailspin Toys (Larose, LA)",
+          "total_excl_tax": "82390.45"
+        },
+        {
+          "customerid": 449,
+          "customername": "Wingtip Toys (Delray, WV)",
+          "total_excl_tax": "81049.85"
+        },
+        {
+          "customerid": 182,
+          "customername": "Tailspin Toys (Hayes Center, NE)",
+          "total_excl_tax": "79299.15"
+        },
+        {
+          "customerid": 861,
+          "customername": "Amarasimha Vinjamuri",
+          "total_excl_tax": "78491.25"
+        },
+        {
+          "customerid": 1037,
+          "customername": "David Jaramillo",
+          "total_excl_tax": "76619.05"
+        },
+        {
+          "customerid": 1045,
+          "customername": "Matteo Cattaneo",
+          "total_excl_tax": "76577.00"
+        },
+        {
+          "customerid": 494,
+          "customername": "Wingtip Toys (Pikeview, CO)",
+          "total_excl_tax": "75250.90"
+        },
+        {
+          "customerid": 807,
+          "customername": "Gunnar Lohmus",
+          "total_excl_tax": "74611.40"
+        },
+        {
+          "customerid": 930,
+          "customername": "Shantanu Huq",
+          "total_excl_tax": "73700.45"
+        },
+        {
+          "customerid": 569,
+          "customername": "Wingtip Toys (West Frostproof, FL)",
+          "total_excl_tax": "73103.00"
+        },
+        {
+          "customerid": 885,
+          "customername": "Chandrashekhar Dasgupta",
+          "total_excl_tax": "73092.40"
+        },
+        {
+          "customerid": 922,
+          "customername": "Sumati Chatterjee",
+          "total_excl_tax": "72768.70"
+        },
+        {
+          "customerid": 485,
+          "customername": "Wingtip Toys (Bonner Springs, KS)",
+          "total_excl_tax": "72675.00"
+        },
+        {
+          "customerid": 14,
+          "customername": "Tailspin Toys (Long Meadow, MD)",
+          "total_excl_tax": "71633.30"
+        },
+        {
+          "customerid": 981,
+          "customername": "Mahmut ozbek",
+          "total_excl_tax": "70748.65"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "8. trial-app2-2: select row 2",
+      "app": "trial-app2-2",
+      "query": "customer_monthly_sales",
+      "params": {
+        "customer_id": 27,
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-07-01",
+          "sales_excluding_tax": "6488.00"
+        },
+        {
+          "month": "2015-08-01",
+          "sales_excluding_tax": "43811.10"
+        },
+        {
+          "month": "2015-09-01",
+          "sales_excluding_tax": "14793.00"
+        },
+        {
+          "month": "2015-10-01",
+          "sales_excluding_tax": "8248.00"
+        },
+        {
+          "month": "2015-11-01",
+          "sales_excluding_tax": "787.50"
+        },
+        {
+          "month": "2015-12-01",
+          "sales_excluding_tax": "15572.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "8. trial-app2-2: select row 2",
+      "app": "trial-app2-2",
+      "query": "customer_invoices",
+      "params": {
+        "customer_id": 27,
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "invoice_number": 50856,
+          "invoice_date": "2015-07-13",
+          "amount_excl_tax": "1084.00"
+        },
+        {
+          "invoice_number": 51260,
+          "invoice_date": "2015-07-18",
+          "amount_excl_tax": "409.00"
+        },
+        {
+          "invoice_number": 51620,
+          "invoice_date": "2015-07-23",
+          "amount_excl_tax": "2838.00"
+        },
+        {
+          "invoice_number": 51828,
+          "invoice_date": "2015-07-27",
+          "amount_excl_tax": "298.25"
+        },
+        {
+          "invoice_number": 52071,
+          "invoice_date": "2015-07-30",
+          "amount_excl_tax": "1858.75"
+        },
+        {
+          "invoice_number": 52233,
+          "invoice_date": "2015-08-01",
+          "amount_excl_tax": "17281.60"
+        },
+        {
+          "invoice_number": 52644,
+          "invoice_date": "2015-08-10",
+          "amount_excl_tax": "22819.50"
+        },
+        {
+          "invoice_number": 52726,
+          "invoice_date": "2015-08-11",
+          "amount_excl_tax": "2314.00"
+        },
+        {
+          "invoice_number": 52888,
+          "invoice_date": "2015-08-13",
+          "amount_excl_tax": "1396.00"
+        },
+        {
+          "invoice_number": 54698,
+          "invoice_date": "2015-09-12",
+          "amount_excl_tax": "139.00"
+        },
+        {
+          "invoice_number": 54771,
+          "invoice_date": "2015-09-14",
+          "amount_excl_tax": "130.00"
+        },
+        {
+          "invoice_number": 54917,
+          "invoice_date": "2015-09-17",
+          "amount_excl_tax": "9834.00"
+        },
+        {
+          "invoice_number": 55142,
+          "invoice_date": "2015-09-21",
+          "amount_excl_tax": "3808.00"
+        },
+        {
+          "invoice_number": 55331,
+          "invoice_date": "2015-09-23",
+          "amount_excl_tax": "388.00"
+        },
+        {
+          "invoice_number": 55497,
+          "invoice_date": "2015-09-25",
+          "amount_excl_tax": "494.00"
+        },
+        {
+          "invoice_number": 56183,
+          "invoice_date": "2015-10-07",
+          "amount_excl_tax": "4368.00"
+        },
+        {
+          "invoice_number": 56856,
+          "invoice_date": "2015-10-19",
+          "amount_excl_tax": "3880.00"
+        },
+        {
+          "invoice_number": 57718,
+          "invoice_date": "2015-11-02",
+          "amount_excl_tax": "787.50"
+        },
+        {
+          "invoice_number": 59623,
+          "invoice_date": "2015-12-03",
+          "amount_excl_tax": "3637.00"
+        },
+        {
+          "invoice_number": 59890,
+          "invoice_date": "2015-12-07",
+          "amount_excl_tax": "2249.50"
+        },
+        {
+          "invoice_number": 60226,
+          "invoice_date": "2015-12-12",
+          "amount_excl_tax": "1977.00"
+        },
+        {
+          "invoice_number": 60521,
+          "invoice_date": "2015-12-17",
+          "amount_excl_tax": "5133.00"
+        },
+        {
+          "invoice_number": 60793,
+          "invoice_date": "2015-12-23",
+          "amount_excl_tax": "1929.50"
+        },
+        {
+          "invoice_number": 61229,
+          "invoice_date": "2015-12-31",
+          "amount_excl_tax": "646.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "9. trial-app1-2: open",
+      "app": "trial-app1-2",
+      "query": "total_sales",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "total_excluding_tax": "53991490.45"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "9. trial-app1-2: open",
+      "app": "trial-app1-2",
+      "query": "monthly_sales_trend",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-01-01",
+          "amount_excl_tax": "4401699.25"
+        },
+        {
+          "month": "2015-02-01",
+          "amount_excl_tax": "4195319.25"
+        },
+        {
+          "month": "2015-03-01",
+          "amount_excl_tax": "4528131.65"
+        },
+        {
+          "month": "2015-04-01",
+          "amount_excl_tax": "5073264.75"
+        },
+        {
+          "month": "2015-05-01",
+          "amount_excl_tax": "4480730.55"
+        },
+        {
+          "month": "2015-06-01",
+          "amount_excl_tax": "4515840.45"
+        },
+        {
+          "month": "2015-07-01",
+          "amount_excl_tax": "5155672.00"
+        },
+        {
+          "month": "2015-08-01",
+          "amount_excl_tax": "3938163.40"
+        },
+        {
+          "month": "2015-09-01",
+          "amount_excl_tax": "4662600.00"
+        },
+        {
+          "month": "2015-10-01",
+          "amount_excl_tax": "4492049.40"
+        },
+        {
+          "month": "2015-11-01",
+          "amount_excl_tax": "4089208.50"
+        },
+        {
+          "month": "2015-12-01",
+          "amount_excl_tax": "4458811.25"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "9. trial-app1-2: open",
+      "app": "trial-app1-2",
+      "query": "sales_by_stock_group",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "stockgroupname": "Packaging Materials",
+          "sales_excl_tax": "31812768.45"
+        },
+        {
+          "stockgroupname": "Clothing",
+          "sales_excl_tax": "14465011.00"
+        },
+        {
+          "stockgroupname": "Computing Novelties",
+          "sales_excl_tax": "11640593.00"
+        },
+        {
+          "stockgroupname": "Novelty Items",
+          "sales_excl_tax": "10802831.00"
+        },
+        {
+          "stockgroupname": "T-Shirts",
+          "sales_excl_tax": "8754480.00"
+        },
+        {
+          "stockgroupname": "Toys",
+          "sales_excl_tax": "4827598.00"
+        },
+        {
+          "stockgroupname": "Furry Footwear",
+          "sales_excl_tax": "1642336.00"
+        },
+        {
+          "stockgroupname": "USB Novelties",
+          "sales_excl_tax": "1585259.00"
+        },
+        {
+          "stockgroupname": "Mugs",
+          "sales_excl_tax": "1004484.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "10. trial-app1-2: start date 2015-07-01",
+      "app": "trial-app1-2",
+      "query": "total_sales",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "total_excluding_tax": "26796504.55"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "10. trial-app1-2: start date 2015-07-01",
+      "app": "trial-app1-2",
+      "query": "monthly_sales_trend",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-07-01",
+          "amount_excl_tax": "5155672.00"
+        },
+        {
+          "month": "2015-08-01",
+          "amount_excl_tax": "3938163.40"
+        },
+        {
+          "month": "2015-09-01",
+          "amount_excl_tax": "4662600.00"
+        },
+        {
+          "month": "2015-10-01",
+          "amount_excl_tax": "4492049.40"
+        },
+        {
+          "month": "2015-11-01",
+          "amount_excl_tax": "4089208.50"
+        },
+        {
+          "month": "2015-12-01",
+          "amount_excl_tax": "4458811.25"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "10. trial-app1-2: start date 2015-07-01",
+      "app": "trial-app1-2",
+      "query": "sales_by_stock_group",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "stockgroupname": "Packaging Materials",
+          "sales_excl_tax": "15654479.55"
+        },
+        {
+          "stockgroupname": "Clothing",
+          "sales_excl_tax": "7296916.00"
+        },
+        {
+          "stockgroupname": "Computing Novelties",
+          "sales_excl_tax": "5876666.00"
+        },
+        {
+          "stockgroupname": "Novelty Items",
+          "sales_excl_tax": "5395165.00"
+        },
+        {
+          "stockgroupname": "T-Shirts",
+          "sales_excl_tax": "4426920.00"
+        },
+        {
+          "stockgroupname": "Toys",
+          "sales_excl_tax": "2395363.00"
+        },
+        {
+          "stockgroupname": "Furry Footwear",
+          "sales_excl_tax": "824164.00"
+        },
+        {
+          "stockgroupname": "USB Novelties",
+          "sales_excl_tax": "805079.00"
+        },
+        {
+          "stockgroupname": "Mugs",
+          "sales_excl_tax": "510172.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "11. trial-app1-1: open",
+      "app": "trial-app1-1",
+      "query": "total_sales",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "total_excluding_tax": "53991490.45"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "11. trial-app1-1: open",
+      "app": "trial-app1-1",
+      "query": "monthly_sales_trend",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-01-01",
+          "sales_excluding_tax": "4401699.25"
+        },
+        {
+          "month": "2015-02-01",
+          "sales_excluding_tax": "4195319.25"
+        },
+        {
+          "month": "2015-03-01",
+          "sales_excluding_tax": "4528131.65"
+        },
+        {
+          "month": "2015-04-01",
+          "sales_excluding_tax": "5073264.75"
+        },
+        {
+          "month": "2015-05-01",
+          "sales_excluding_tax": "4480730.55"
+        },
+        {
+          "month": "2015-06-01",
+          "sales_excluding_tax": "4515840.45"
+        },
+        {
+          "month": "2015-07-01",
+          "sales_excluding_tax": "5155672.00"
+        },
+        {
+          "month": "2015-08-01",
+          "sales_excluding_tax": "3938163.40"
+        },
+        {
+          "month": "2015-09-01",
+          "sales_excluding_tax": "4662600.00"
+        },
+        {
+          "month": "2015-10-01",
+          "sales_excluding_tax": "4492049.40"
+        },
+        {
+          "month": "2015-11-01",
+          "sales_excluding_tax": "4089208.50"
+        },
+        {
+          "month": "2015-12-01",
+          "sales_excluding_tax": "4458811.25"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "11. trial-app1-1: open",
+      "app": "trial-app1-1",
+      "query": "sales_by_stock_group",
+      "params": {
+        "start_date": "2015-01-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "stockgroupid": 10,
+          "stockgroupname": "Packaging Materials",
+          "sales_excluding_tax": "31812768.45"
+        },
+        {
+          "stockgroupid": 2,
+          "stockgroupname": "Clothing",
+          "sales_excluding_tax": "14465011.00"
+        },
+        {
+          "stockgroupid": 6,
+          "stockgroupname": "Computing Novelties",
+          "sales_excluding_tax": "11640593.00"
+        },
+        {
+          "stockgroupid": 1,
+          "stockgroupname": "Novelty Items",
+          "sales_excluding_tax": "10802831.00"
+        },
+        {
+          "stockgroupid": 4,
+          "stockgroupname": "T-Shirts",
+          "sales_excluding_tax": "8754480.00"
+        },
+        {
+          "stockgroupid": 9,
+          "stockgroupname": "Toys",
+          "sales_excluding_tax": "4827598.00"
+        },
+        {
+          "stockgroupid": 8,
+          "stockgroupname": "Furry Footwear",
+          "sales_excluding_tax": "1642336.00"
+        },
+        {
+          "stockgroupid": 7,
+          "stockgroupname": "USB Novelties",
+          "sales_excluding_tax": "1585259.00"
+        },
+        {
+          "stockgroupid": 3,
+          "stockgroupname": "Mugs",
+          "sales_excluding_tax": "1004484.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "12. trial-app1-1: start date 2015-07-01",
+      "app": "trial-app1-1",
+      "query": "total_sales",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "total_excluding_tax": "26796504.55"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "12. trial-app1-1: start date 2015-07-01",
+      "app": "trial-app1-1",
+      "query": "monthly_sales_trend",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "month": "2015-07-01",
+          "sales_excluding_tax": "5155672.00"
+        },
+        {
+          "month": "2015-08-01",
+          "sales_excluding_tax": "3938163.40"
+        },
+        {
+          "month": "2015-09-01",
+          "sales_excluding_tax": "4662600.00"
+        },
+        {
+          "month": "2015-10-01",
+          "sales_excluding_tax": "4492049.40"
+        },
+        {
+          "month": "2015-11-01",
+          "sales_excluding_tax": "4089208.50"
+        },
+        {
+          "month": "2015-12-01",
+          "sales_excluding_tax": "4458811.25"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    },
+    {
+      "step": "12. trial-app1-1: start date 2015-07-01",
+      "app": "trial-app1-1",
+      "query": "sales_by_stock_group",
+      "params": {
+        "start_date": "2015-07-01",
+        "end_date": "2016-01-01"
+      },
+      "status": 200,
+      "rows": [
+        {
+          "stockgroupid": 10,
+          "stockgroupname": "Packaging Materials",
+          "sales_excluding_tax": "15654479.55"
+        },
+        {
+          "stockgroupid": 2,
+          "stockgroupname": "Clothing",
+          "sales_excluding_tax": "7296916.00"
+        },
+        {
+          "stockgroupid": 6,
+          "stockgroupname": "Computing Novelties",
+          "sales_excluding_tax": "5876666.00"
+        },
+        {
+          "stockgroupid": 1,
+          "stockgroupname": "Novelty Items",
+          "sales_excluding_tax": "5395165.00"
+        },
+        {
+          "stockgroupid": 4,
+          "stockgroupname": "T-Shirts",
+          "sales_excluding_tax": "4426920.00"
+        },
+        {
+          "stockgroupid": 9,
+          "stockgroupname": "Toys",
+          "sales_excluding_tax": "2395363.00"
+        },
+        {
+          "stockgroupid": 8,
+          "stockgroupname": "Furry Footwear",
+          "sales_excluding_tax": "824164.00"
+        },
+        {
+          "stockgroupid": 7,
+          "stockgroupname": "USB Novelties",
+          "sales_excluding_tax": "805079.00"
+        },
+        {
+          "stockgroupid": 3,
+          "stockgroupname": "Mugs",
+          "sales_excluding_tax": "510172.00"
+        }
+      ],
+      "truncated": false,
+      "error": null
+    }
+  ],
+  "hosts": [
+    "127.0.0.1:8112"
+  ],
+  "blocked": [],
+  "requests": 64
+}

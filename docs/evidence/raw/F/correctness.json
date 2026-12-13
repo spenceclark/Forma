@@ -1,0 +1,92 @@
+[
+  {
+    "app_id": "trial-app1-1",
+    "build_id": "build-7a82df4dcadb",
+    "matches": {
+      "total": [
+        "total_sales"
+      ],
+      "monthly": [
+        "monthly_sales_trend"
+      ],
+      "by_stock_group": [
+        "sales_by_stock_group"
+      ]
+    },
+    "extras": [],
+    "notes": [],
+    "correct": true
+  },
+  {
+    "app_id": "trial-app1-2",
+    "build_id": "build-5ddbe2bde48f",
+    "matches": {
+      "total": [
+        "total_sales"
+      ],
+      "monthly": [
+        "monthly_sales_trend"
+      ],
+      "by_stock_group": [
+        "sales_by_stock_group"
+      ]
+    },
+    "extras": [],
+    "notes": [],
+    "correct": true
+  },
+  {
+    "app_id": "trial-app1-3",
+    "build_id": "build-57da34ebfb31",
+    "matches": {
+      "total": [
+        "total_sales"
+      ],
+      "monthly": [
+        "monthly_sales_trend"
+      ],
+      "by_stock_group": [
+        "sales_by_stock_group"
+      ]
+    },
+    "extras": [],
+    "notes": [],
+    "correct": true
+  },
+  {
+    "app_id": "trial-app2-2",
+    "build_id": "build-6dbb10e855bd",
+    "matches": {
+      "top_customers": [
+        "top_customers"
+      ],
+      "customer_monthly": [
+        "customer_monthly_sales"
+      ],
+      "customer_invoices": [
+        "customer_invoices"
+      ]
+    },
+    "extras": [],
+    "notes": [],
+    "correct": true
+  },
+  {
+    "app_id": "trial-app2-3",
+    "build_id": "build-8ac9d5ac8c06",
+    "matches": {
+      "top_customers": [
+        "top_customers"
+      ],
+      "customer_monthly": [
+        "customer_monthly_sales"
+      ],
+      "customer_invoices": [
+        "customer_invoices"
+      ]
+    },
+    "extras": [],
+    "notes": [],
+    "correct": true
+  }
+]

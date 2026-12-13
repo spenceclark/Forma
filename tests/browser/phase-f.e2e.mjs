@@ -111,11 +111,12 @@ async function openSession(browser, label) {
   return s;
 }
 
-async function settle(s, t0, { quiet = 500, timeout = 20000 } = {}) {
+async function settle(s, t0, { quiet = 500, timeout = 20000, expect = 0, from = 0 } = {}) {
   const end = Date.now() + timeout;
   for (;;) {
     await sleep(25);
-    if (s.inflight === 0 && performance.now() - Math.max(s.lastResponseAt, t0) > quiet) break;
+    const enough = s.runs.length + s.pending.length - from >= expect || expect === 0;
+    if (enough && s.inflight === 0 && performance.now() - Math.max(s.lastResponseAt, t0) > quiet) break;
     if (Date.now() > end) throw new Error(`settle timeout (inflight ${s.inflight})`);
   }
   await Promise.all(s.pending);
@@ -123,7 +124,7 @@ async function settle(s, t0, { quiet = 500, timeout = 20000 } = {}) {
 }
 
 const steps = [];
-async function step(s, name, action, verify) {
+async function step(s, name, action, verify, { expect = 0 } = {}) {
   currentStep = `${steps.length + 1}. ${name}`;
   const pick = typeof action === "function" ? null : action;
   if (pick) {
@@ -132,12 +133,13 @@ async function step(s, name, action, verify) {
     action = pick.act;
   }
   const before = s.runs.length;
+  const pendingBefore = s.pending.length;
   await s.page.evaluate(() => {
     window.__t0 = performance.now();
   }).catch(() => {});
   const t0 = performance.now();
   await action();
-  await settle(s, t0);
+  await settle(s, t0, { expect, from: before + pendingBefore });
   const runs = s.runs.slice(before);
   // After a page load the new document has no __t0: its clock starts at navigation, so the
   // last mutation time is already the time from navigation start.
@@ -399,7 +401,7 @@ async function run20(browser) {
   await step(s, "reload", () => p.reload(), async (runs) => {
     checkRuns(runs, app1Runs(Y15));
     await verifyApp1(s, Y15);
-  });
+  }, { expect: 3 });
   await step(s, "back to the library", () => p.getByRole("link", { name: "← Apps" }).click(), async (runs) => {
     check("no queries on the library", runs.length === 0, { runs: runs.length });
   });
@@ -455,7 +457,7 @@ async function run20(browser) {
   await step(s, "reload", () => p.reload(), async (runs) => {
     checkRuns(runs, app2Runs(Y15, 996));
     await verifyApp2(s, Y15, 996);
-  });
+  }, { expect: 3 });
   await step(s, "back to the library", () => p.getByRole("link", { name: "← Apps" }).click(), async (runs) => {
     check("no queries on the library", runs.length === 0, { runs: runs.length });
   });
@@ -483,11 +485,11 @@ async function usability(browser) {
       const d = await diagnostics(p);
       result.loads_clean = ok && d.openuiErrors === 0 && d.queryErrors === 0;
       check(`${a.app_id}: every query loads, 0 OpenUI and 0 query errors`, result.loads_clean, { ...d, statuses: runs.map((r) => [r.query, r.status]) });
-    });
+    }, { expect: queries.length });
     const pickers = await p.locator(".openui-date-picker-renderer-floating-input-container").count();
     if (pickers >= 2) {
-      await step(s, `${a.app_id}: start date 2016-01-01`, datePick(p, 0, { year: 2016, month: "January", day: 1 }), async (runs) => {
-        result.date_controls = runs.length > 0 && runs.every((r) => r.status === 200) && runs.every((r) => Object.values(r.params).includes("2016-01-01"));
+      await step(s, `${a.app_id}: start date 2015-07-01`, datePick(p, 0, { year: 2015, month: "July", day: 1 }), async (runs) => {
+        result.date_controls = runs.length > 0 && runs.every((r) => r.status === 200) && runs.every((r) => Object.values(r.params).includes("2015-07-01"));
         check(`${a.app_id}: picking a start date re-queries with that date`, result.date_controls, { runs: runs.map((r) => [r.query, r.params]) });
       });
     } else {

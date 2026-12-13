@@ -1,0 +1,1262 @@
+{
+  "request": "Build me a sales dashboard for invoiced sales excluding tax. Let me pick a date range, starting with calendar year 2015. Show the total for the range, a monthly trend, and a breakdown by stock group.",
+  "clarification": null,
+  "clarification_source": null,
+  "dataset_id": "wwi",
+  "started_at": "2026-12-13T17:09:00+00:00",
+  "status": "draft",
+  "plan": {
+    "status": "ok",
+    "title": "Invoiced Sales Dashboard (Excluding Tax)",
+    "purpose": "Shows invoiced sales excluding tax for a chosen invoice date range, defaulting to calendar year 2015, with a range total, a monthly trend, and a breakdown by stock group.",
+    "queries": [
+      {
+        "query_id": "total_sales",
+        "question": "What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01?",
+        "controls": [
+          "date range"
+        ],
+        "purpose": "Feeds the headline total card for the selected date range.",
+        "selected_from": null
+      },
+      {
+        "query_id": "monthly_sales_trend",
+        "question": "For each calendar month, with the month's first day as a date, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per month.",
+        "controls": [
+          "date range"
+        ],
+        "purpose": "Feeds the monthly trend line chart.",
+        "selected_from": null
+      },
+      {
+        "query_id": "sales_by_stock_group",
+        "question": "For each stock group, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per stock group with the stock group name, sorted from highest to lowest sales.",
+        "controls": [
+          "date range"
+        ],
+        "purpose": "Feeds the stock group breakdown bar chart.",
+        "selected_from": null
+      }
+    ],
+    "ambiguities": [
+      "Invoiced sales excluding tax is assumed to be the invoice line amounts before tax (quantity times unit price), dated by invoice date.",
+      "If a stock item belongs to more than one stock group, its sales are assumed to be counted in each of its groups, so the stock group breakdown may sum to more than the overall total."
+    ],
+    "clarifying_question": ""
+  },
+  "plan_call": {
+    "stage": "plan",
+    "model": "claude-opus-5-5",
+    "request_id": "req_011Chz6Q9Q27TTd6Z5PFGSh1",
+    "input_tokens": 1504,
+    "output_tokens": 838,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0,
+    "ms": 7670.9,
+    "stop_reason": "end_turn"
+  },
+  "queries": [
+    {
+      "query_id": "total_sales",
+      "discoveries": [
+        {
+          "question": "What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01?",
+          "coverage": 1.0,
+          "coverage_readings": [
+            1.0
+          ],
+          "evidence": "Certified metric definitions:\n- Amount Excluding Tax (of Invoice Line), certified: Invoice line amount excluding tax: extended price minus tax amount, which equals quantity x unit price. Use this for any 'sales excluding tax' or 'net of tax' figure. Defined as: SELECT il.extendedprice - il.taxamount FROM sales.invoicelines il",
+          "evidence_attributes": [
+            "Invoice Line.Amount Excluding Tax"
+          ],
+          "asks": [
+            {
+              "n": 1,
+              "elapsed_s": 18.17,
+              "status": "answered",
+              "sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'",
+              "admitted": true,
+              "rows": 1,
+              "error": null
+            },
+            {
+              "n": 2,
+              "elapsed_s": 52.91,
+              "status": "answered",
+              "sql": "",
+              "admitted": false,
+              "rows": null,
+              "error": null
+            },
+            {
+              "n": 3,
+              "elapsed_s": 44.38,
+              "status": "answered",
+              "sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_invoiced_sales_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices inv ON il.invoiceid = inv.invoiceid\nWHERE inv.invoicedate >= '2015-01-01' AND inv.invoicedate < '2016-01-01'",
+              "admitted": true,
+              "rows": 1,
+              "error": null
+            }
+          ],
+          "chosen": 0,
+          "agreement": [
+            2,
+            null,
+            2
+          ],
+          "elapsed_s": 65.0
+        }
+      ],
+      "outcomes": [
+        {
+          "status": "admitted",
+          "attempts": [
+            {
+              "proposal": {
+                "status": "ok",
+                "reason": "The date range is implemented by two literal date bounds (>= and <), which can be replaced directly with parameters.",
+                "sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2",
+                "parameters": [
+                  {
+                    "name": "start_date",
+                    "type": "date",
+                    "label": "Start date",
+                    "description": "First invoice date included (inclusive)."
+                  },
+                  {
+                    "name": "end_date",
+                    "type": "date",
+                    "label": "End date (exclusive)",
+                    "description": "Invoices dated on or after this date are excluded."
+                  }
+                ],
+                "output_columns": [
+                  {
+                    "name": "total_excluding_tax",
+                    "type": "decimal",
+                    "description": "Total invoiced sales amount excluding tax for invoices in the date range."
+                  }
+                ],
+                "probe_values": [
+                  {
+                    "name": "start_date",
+                    "value": "2014-01-01"
+                  },
+                  {
+                    "name": "end_date",
+                    "value": "2015-01-01"
+                  }
+                ],
+                "query_id": "total_sales_excl_tax_by_date_range",
+                "title": "Total invoiced sales excluding tax",
+                "description": "Total invoiced sales amount, excluding tax, for invoices dated within the chosen date range.",
+                "assumptions": [
+                  "Amount is computed per invoice line as extended price minus tax amount, so it excludes tax.",
+                  "The start date is inclusive and the end date is exclusive.",
+                  "Invoices are filtered by invoice date."
+                ],
+                "reask_question": ""
+              },
+              "checks": [
+                {
+                  "name": "allowlist_candidate",
+                  "passed": true,
+                  "detail": ""
+                },
+                {
+                  "name": "literal_parameterisation",
+                  "passed": true,
+                  "detail": "2 literal(s) → $n"
+                },
+                {
+                  "name": "parameter_count",
+                  "passed": true,
+                  "detail": "2 declared, 2 placeholders"
+                },
+                {
+                  "name": "boundary_names",
+                  "passed": true,
+                  "detail": ""
+                },
+                {
+                  "name": "postgres_types",
+                  "passed": true,
+                  "detail": "[1082, 1082]"
+                },
+                {
+                  "name": "defaults_from_literals",
+                  "passed": true,
+                  "detail": "(datetime.date(2015, 1, 1), datetime.date(2016, 1, 1))"
+                },
+                {
+                  "name": "same_result_at_defaults",
+                  "passed": true,
+                  "detail": "original 1 rows, candidate 1 rows"
+                },
+                {
+                  "name": "output_contract",
+                  "passed": true,
+                  "detail": "1 rows fit"
+                },
+                {
+                  "name": "probe_runs",
+                  "passed": true,
+                  "detail": "(datetime.date(2014, 1, 1), datetime.date(2015, 1, 1)) → 1 rows, changed=True"
+                }
+              ],
+              "model_ms": 4852.602099999785,
+              "request_id": "req_011Chz6VWE3sgW7V5Q7VpM3j",
+              "usage": {
+                "input_tokens": 2474,
+                "output_tokens": 510
+              },
+              "served_by": "claude-opus-5-5"
+            }
+          ],
+          "definition": {
+            "id": "total_sales_excl_tax_by_date_range",
+            "dataset_id": "wwi",
+            "title": "Total invoiced sales excluding tax",
+            "description": "Total invoiced sales amount, excluding tax, for invoices dated within the chosen date range.",
+            "sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2",
+            "parameters": [
+              "start_date",
+              "end_date"
+            ],
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "start_date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "First invoice date included (inclusive).",
+                  "title": "Start date"
+                },
+                "end_date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Invoices dated on or after this date are excluded.",
+                  "title": "End date (exclusive)"
+                }
+              },
+              "required": [
+                "start_date",
+                "end_date"
+              ],
+              "additionalProperties": false
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "total_excluding_tax": {
+                        "type": "string",
+                        "format": "decimal",
+                        "description": "Total invoiced sales amount excluding tax for invoices in the date range."
+                      }
+                    },
+                    "required": [
+                      "total_excluding_tax"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "truncated": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rows",
+                "truncated"
+              ],
+              "additionalProperties": false
+            },
+            "defaults": {
+              "start_date": "2015-01-01",
+              "end_date": "2016-01-01"
+            },
+            "limits": {
+              "max_rows": 500,
+              "timeout_ms": 5000
+            },
+            "assumptions": [
+              "Amount is computed per invoice line as extended price minus tax amount, so it excludes tax.",
+              "The start date is inclusive and the end date is exclusive.",
+              "Invoices are filtered by invoice date."
+            ],
+            "provenance": {
+              "ontology_question": "What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01?",
+              "original_sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'",
+              "original_parameters": {},
+              "target_db": "wideworldimporters",
+              "validation_evidence_id": null
+            }
+          },
+          "reask_question": null,
+          "default_rows": 1,
+          "probe_rows": 1,
+          "probe_changed_result": true
+        }
+      ],
+      "definition": {
+        "id": "total_sales",
+        "dataset_id": "wwi",
+        "title": "Total invoiced sales excluding tax",
+        "description": "Total invoiced sales amount, excluding tax, for invoices dated within the chosen date range.",
+        "sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2",
+        "parameters": [
+          "start_date",
+          "end_date"
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date",
+              "description": "First invoice date included (inclusive).",
+              "title": "Start date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Invoices dated on or after this date are excluded.",
+              "title": "End date (exclusive)"
+            }
+          },
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "additionalProperties": false
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "total_excluding_tax": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Total invoiced sales amount excluding tax for invoices in the date range."
+                  }
+                },
+                "required": [
+                  "total_excluding_tax"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "rows",
+            "truncated"
+          ],
+          "additionalProperties": false
+        },
+        "defaults": {
+          "start_date": "2015-01-01",
+          "end_date": "2016-01-01"
+        },
+        "limits": {
+          "max_rows": 500,
+          "timeout_ms": 5000
+        },
+        "assumptions": [
+          "Amount is computed per invoice line as extended price minus tax amount, so it excludes tax.",
+          "The start date is inclusive and the end date is exclusive.",
+          "Invoices are filtered by invoice date."
+        ],
+        "provenance": {
+          "ontology_question": "What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01?",
+          "original_sql": "SELECT SUM(il.extendedprice - il.taxamount) AS total_excluding_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'",
+          "original_parameters": {},
+          "target_db": "wideworldimporters",
+          "validation_evidence_id": null
+        }
+      },
+      "failure": null,
+      "selected": null
+    },
+    {
+      "query_id": "monthly_sales_trend",
+      "discoveries": [
+        {
+          "question": "For each calendar month, with the month's first day as a date, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per month.",
+          "coverage": 1.0,
+          "coverage_readings": [
+            1.0
+          ],
+          "evidence": "Certified metric definitions:\n- Amount Excluding Tax (of Invoice Line), certified: Invoice line amount excluding tax: extended price minus tax amount, which equals quantity x unit price. Use this for any 'sales excluding tax' or 'net of tax' figure. Defined as: SELECT il.extendedprice - il.taxamount FROM sales.invoicelines il",
+          "evidence_attributes": [
+            "Invoice Line.Amount Excluding Tax"
+          ],
+          "asks": [
+            {
+              "n": 1,
+              "elapsed_s": 20.3,
+              "status": "answered",
+              "sql": "SELECT date_trunc('month', i.invoicedate)::date AS month,\n       SUM(il.extendedprice - il.taxamount) AS amount_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY month\nORDER BY month",
+              "admitted": true,
+              "rows": 12,
+              "error": null
+            },
+            {
+              "n": 2,
+              "elapsed_s": 21.33,
+              "status": "answered",
+              "sql": "SELECT date_trunc('month', i.invoicedate)::date AS month_start,\n       SUM(il.extendedprice - il.taxamount) AS sales_excluding_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON il.invoiceid = i.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY date_trunc('month', i.invoicedate)\nORDER BY month_start",
+              "admitted": true,
+              "rows": 12,
+              "error": null
+            },
+            {
+              "n": 3,
+              "elapsed_s": 113.04,
+              "status": "answered",
+              "sql": "",
+              "admitted": false,
+              "rows": null,
+              "error": null
+            }
+          ],
+          "chosen": 0,
+          "agreement": [
+            2,
+            2,
+            null
+          ],
+          "elapsed_s": 135.8
+        }
+      ],
+      "outcomes": [
+        {
+          "status": "admitted",
+          "attempts": [
+            {
+              "proposal": {
+                "status": "ok",
+                "reason": "The date range is implemented by two literal bounds (>= and <) that can be replaced directly with parameters.",
+                "sql": "SELECT date_trunc('month', i.invoicedate)::date AS month,\n       SUM(il.extendedprice - il.taxamount) AS amount_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2\nGROUP BY month\nORDER BY month",
+                "parameters": [
+                  {
+                    "name": "start_date",
+                    "type": "date",
+                    "label": "Start date",
+                    "description": "First invoice date included (inclusive)."
+                  },
+                  {
+                    "name": "end_date",
+                    "type": "date",
+                    "label": "End date (exclusive)",
+                    "description": "Invoices dated on or after this date are excluded."
+                  }
+                ],
+                "output_columns": [
+                  {
+                    "name": "month",
+                    "type": "date",
+                    "description": "First day of the calendar month."
+                  },
+                  {
+                    "name": "amount_excl_tax",
+                    "type": "decimal",
+                    "description": "Invoiced sales amount excluding tax for the month."
+                  }
+                ],
+                "probe_values": [
+                  {
+                    "name": "start_date",
+                    "value": "2014-01-01"
+                  },
+                  {
+                    "name": "end_date",
+                    "value": "2014-07-01"
+                  }
+                ],
+                "query_id": "monthly_sales_excl_tax",
+                "title": "Monthly invoiced sales excluding tax",
+                "description": "Total invoiced sales amount excluding tax per calendar month, for invoices dated within the chosen date range.",
+                "assumptions": [
+                  "Amount excluding tax is computed as the invoice line extended price minus the line tax amount.",
+                  "Months are based on the invoice date; the end date is exclusive.",
+                  "Only months with at least one invoice appear in the result."
+                ],
+                "reask_question": ""
+              },
+              "checks": [
+                {
+                  "name": "allowlist_candidate",
+                  "passed": true,
+                  "detail": ""
+                },
+                {
+                  "name": "literal_parameterisation",
+                  "passed": true,
+                  "detail": "2 literal(s) → $n"
+                },
+                {
+                  "name": "parameter_count",
+                  "passed": true,
+                  "detail": "2 declared, 2 placeholders"
+                },
+                {
+                  "name": "boundary_names",
+                  "passed": true,
+                  "detail": ""
+                },
+                {
+                  "name": "postgres_types",
+                  "passed": true,
+                  "detail": "[1082, 1082]"
+                },
+                {
+                  "name": "defaults_from_literals",
+                  "passed": true,
+                  "detail": "(datetime.date(2015, 1, 1), datetime.date(2016, 1, 1))"
+                },
+                {
+                  "name": "same_result_at_defaults",
+                  "passed": true,
+                  "detail": "original 12 rows, candidate 12 rows"
+                },
+                {
+                  "name": "output_contract",
+                  "passed": true,
+                  "detail": "12 rows fit"
+                },
+                {
+                  "name": "probe_runs",
+                  "passed": true,
+                  "detail": "(datetime.date(2014, 1, 1), datetime.date(2014, 7, 1)) → 6 rows, changed=True"
+                }
+              ],
+              "model_ms": 5494.8514999996405,
+              "request_id": "req_011Chz6ftXWihR8ELXpECDxu",
+              "usage": {
+                "input_tokens": 2709,
+                "output_tokens": 575
+              },
+              "served_by": "claude-opus-5-5"
+            }
+          ],
+          "definition": {
+            "id": "monthly_sales_excl_tax",
+            "dataset_id": "wwi",
+            "title": "Monthly invoiced sales excluding tax",
+            "description": "Total invoiced sales amount excluding tax per calendar month, for invoices dated within the chosen date range.",
+            "sql": "SELECT date_trunc('month', i.invoicedate)::date AS month,\n       SUM(il.extendedprice - il.taxamount) AS amount_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2\nGROUP BY month\nORDER BY month",
+            "parameters": [
+              "start_date",
+              "end_date"
+            ],
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "start_date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "First invoice date included (inclusive).",
+                  "title": "Start date"
+                },
+                "end_date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Invoices dated on or after this date are excluded.",
+                  "title": "End date (exclusive)"
+                }
+              },
+              "required": [
+                "start_date",
+                "end_date"
+              ],
+              "additionalProperties": false
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "First day of the calendar month."
+                      },
+                      "amount_excl_tax": {
+                        "type": "string",
+                        "format": "decimal",
+                        "description": "Invoiced sales amount excluding tax for the month."
+                      }
+                    },
+                    "required": [
+                      "month",
+                      "amount_excl_tax"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "truncated": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rows",
+                "truncated"
+              ],
+              "additionalProperties": false
+            },
+            "defaults": {
+              "start_date": "2015-01-01",
+              "end_date": "2016-01-01"
+            },
+            "limits": {
+              "max_rows": 500,
+              "timeout_ms": 5000
+            },
+            "assumptions": [
+              "Amount excluding tax is computed as the invoice line extended price minus the line tax amount.",
+              "Months are based on the invoice date; the end date is exclusive.",
+              "Only months with at least one invoice appear in the result."
+            ],
+            "provenance": {
+              "ontology_question": "For each calendar month, with the month's first day as a date, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per month.",
+              "original_sql": "SELECT date_trunc('month', i.invoicedate)::date AS month,\n       SUM(il.extendedprice - il.taxamount) AS amount_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY month\nORDER BY month",
+              "original_parameters": {},
+              "target_db": "wideworldimporters",
+              "validation_evidence_id": null
+            }
+          },
+          "reask_question": null,
+          "default_rows": 12,
+          "probe_rows": 6,
+          "probe_changed_result": true
+        }
+      ],
+      "definition": {
+        "id": "monthly_sales_trend",
+        "dataset_id": "wwi",
+        "title": "Monthly invoiced sales excluding tax",
+        "description": "Total invoiced sales amount excluding tax per calendar month, for invoices dated within the chosen date range.",
+        "sql": "SELECT date_trunc('month', i.invoicedate)::date AS month,\n       SUM(il.extendedprice - il.taxamount) AS amount_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= $1 AND i.invoicedate < $2\nGROUP BY month\nORDER BY month",
+        "parameters": [
+          "start_date",
+          "end_date"
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date",
+              "description": "First invoice date included (inclusive).",
+              "title": "Start date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Invoices dated on or after this date are excluded.",
+              "title": "End date (exclusive)"
+            }
+          },
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "additionalProperties": false
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "First day of the calendar month."
+                  },
+                  "amount_excl_tax": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Invoiced sales amount excluding tax for the month."
+                  }
+                },
+                "required": [
+                  "month",
+                  "amount_excl_tax"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "rows",
+            "truncated"
+          ],
+          "additionalProperties": false
+        },
+        "defaults": {
+          "start_date": "2015-01-01",
+          "end_date": "2016-01-01"
+        },
+        "limits": {
+          "max_rows": 500,
+          "timeout_ms": 5000
+        },
+        "assumptions": [
+          "Amount excluding tax is computed as the invoice line extended price minus the line tax amount.",
+          "Months are based on the invoice date; the end date is exclusive.",
+          "Only months with at least one invoice appear in the result."
+        ],
+        "provenance": {
+          "ontology_question": "For each calendar month, with the month's first day as a date, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per month.",
+          "original_sql": "SELECT date_trunc('month', i.invoicedate)::date AS month,\n       SUM(il.extendedprice - il.taxamount) AS amount_excl_tax\nFROM sales.invoices i\nJOIN sales.invoicelines il ON i.invoiceid = il.invoiceid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY month\nORDER BY month",
+          "original_parameters": {},
+          "target_db": "wideworldimporters",
+          "validation_evidence_id": null
+        }
+      },
+      "failure": null,
+      "selected": null
+    },
+    {
+      "query_id": "sales_by_stock_group",
+      "discoveries": [
+        {
+          "question": "For each stock group, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per stock group with the stock group name, sorted from highest to lowest sales.",
+          "coverage": 1.0,
+          "coverage_readings": [
+            1.0
+          ],
+          "evidence": "Certified metric definitions:\n- Amount Excluding Tax (of Invoice Line), certified: Invoice line amount excluding tax: extended price minus tax amount, which equals quantity x unit price. Use this for any 'sales excluding tax' or 'net of tax' figure. Defined as: SELECT il.extendedprice - il.taxamount FROM sales.invoicelines il",
+          "evidence_attributes": [
+            "Invoice Line.Amount Excluding Tax"
+          ],
+          "asks": [
+            {
+              "n": 1,
+              "elapsed_s": 47.14,
+              "status": "answered",
+              "sql": "SELECT wg.stockgroupname,\n       SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoices inv\nJOIN sales.invoicelines il ON inv.invoiceid = il.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups sgs ON st.stockitemid = sgs.stockitemid\nJOIN warehouse.stockgroups wg ON sgs.stockgroupid = wg.stockgroupid\nWHERE inv.invoicedate >= '2015-01-01' AND inv.invoicedate < '2016-01-01'\nGROUP BY wg.stockgroupname\nORDER BY sales_excl_tax DESC",
+              "admitted": true,
+              "rows": 9,
+              "error": null
+            },
+            {
+              "n": 2,
+              "elapsed_s": 25.84,
+              "status": "answered",
+              "sql": "SELECT sg.stockgroupname,\n       SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoicelines il\nJOIN sales.invoices i ON il.invoiceid = i.invoiceid\nJOIN warehouse.stockitems si ON il.stockitemid = si.stockitemid\nJOIN warehouse.stockitemstockgroups ssg ON si.stockitemid = ssg.stockitemid\nJOIN warehouse.stockgroups sg ON ssg.stockgroupid = sg.stockgroupid\nWHERE i.invoicedate >= '2015-01-01' AND i.invoicedate < '2016-01-01'\nGROUP BY sg.stockgroupname\nORDER BY sales_excl_tax DESC",
+              "admitted": true,
+              "rows": 9,
+              "error": null
+            },
+            {
+              "n": 3,
+              "elapsed_s": 122.54,
+              "status": "answered",
+              "sql": "",
+              "admitted": false,
+              "rows": null,
+              "error": null
+            }
+          ],
+          "chosen": 0,
+          "agreement": [
+            2,
+            2,
+            null
+          ],
+          "elapsed_s": 150.3
+        }
+      ],
+      "outcomes": [
+        {
+          "status": "admitted",
+          "attempts": [
+            {
+              "proposal": {
+                "status": "ok",
+                "reason": "The date range is already expressed as two literal bounds (inclusive start, exclusive end), so each bound is replaced with a parameter.",
+                "sql": "SELECT wg.stockgroupname,\n       SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoices inv\nJOIN sales.invoicelines il ON inv.invoiceid = il.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups sgs ON st.stockitemid = sgs.stockitemid\nJOIN warehouse.stockgroups wg ON sgs.stockgroupid = wg.stockgroupid\nWHERE inv.invoicedate >= $1 AND inv.invoicedate < $2\nGROUP BY wg.stockgroupname\nORDER BY sales_excl_tax DESC",
+                "parameters": [
+                  {
+                    "name": "start_date",
+                    "type": "date",
+                    "label": "Start date",
+                    "description": "First invoice date included (inclusive)."
+                  },
+                  {
+                    "name": "end_date",
+                    "type": "date",
+                    "label": "End date (exclusive)",
+                    "description": "Invoices dated on or after this date are excluded."
+                  }
+                ],
+                "output_columns": [
+                  {
+                    "name": "stockgroupname",
+                    "type": "string",
+                    "description": "Name of the stock group."
+                  },
+                  {
+                    "name": "sales_excl_tax",
+                    "type": "decimal",
+                    "description": "Invoiced sales amount excluding tax for the stock group in the selected period."
+                  }
+                ],
+                "probe_values": [
+                  {
+                    "name": "start_date",
+                    "value": "2014-01-01"
+                  },
+                  {
+                    "name": "end_date",
+                    "value": "2015-01-01"
+                  }
+                ],
+                "query_id": "sales_excl_tax_by_stock_group",
+                "title": "Sales excluding tax by stock group",
+                "description": "Invoiced sales amount excluding tax for each stock group over a chosen invoice date range, sorted from highest to lowest sales.",
+                "assumptions": [
+                  "Sales excluding tax is computed per invoice line as the extended price minus the tax amount.",
+                  "The period includes invoices dated on or after the start date and before the end date.",
+                  "A stock item belonging to several stock groups is counted in full in each of its groups, so the group totals can add up to more than total sales.",
+                  "Only stock groups with invoiced sales in the period appear."
+                ],
+                "reask_question": ""
+              },
+              "checks": [
+                {
+                  "name": "allowlist_candidate",
+                  "passed": true,
+                  "detail": ""
+                },
+                {
+                  "name": "literal_parameterisation",
+                  "passed": true,
+                  "detail": "2 literal(s) → $n"
+                },
+                {
+                  "name": "parameter_count",
+                  "passed": true,
+                  "detail": "2 declared, 2 placeholders"
+                },
+                {
+                  "name": "boundary_names",
+                  "passed": true,
+                  "detail": ""
+                },
+                {
+                  "name": "postgres_types",
+                  "passed": true,
+                  "detail": "[1082, 1082]"
+                },
+                {
+                  "name": "defaults_from_literals",
+                  "passed": true,
+                  "detail": "(datetime.date(2015, 1, 1), datetime.date(2016, 1, 1))"
+                },
+                {
+                  "name": "same_result_at_defaults",
+                  "passed": true,
+                  "detail": "original 9 rows, candidate 9 rows"
+                },
+                {
+                  "name": "output_contract",
+                  "passed": true,
+                  "detail": "9 rows fit"
+                },
+                {
+                  "name": "probe_runs",
+                  "passed": true,
+                  "detail": "(datetime.date(2014, 1, 1), datetime.date(2015, 1, 1)) → 9 rows, changed=True"
+                }
+              ],
+              "model_ms": 7536.700399999972,
+              "request_id": "req_011Chz6sPoTAr97Amkuo8Amy",
+              "usage": {
+                "input_tokens": 2874,
+                "output_tokens": 913
+              },
+              "served_by": "claude-opus-5-5"
+            }
+          ],
+          "definition": {
+            "id": "sales_excl_tax_by_stock_group",
+            "dataset_id": "wwi",
+            "title": "Sales excluding tax by stock group",
+            "description": "Invoiced sales amount excluding tax for each stock group over a chosen invoice date range, sorted from highest to lowest sales.",
+            "sql": "SELECT wg.stockgroupname,\n       SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoices inv\nJOIN sales.invoicelines il ON inv.invoiceid = il.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups sgs ON st.stockitemid = sgs.stockitemid\nJOIN warehouse.stockgroups wg ON sgs.stockgroupid = wg.stockgroupid\nWHERE inv.invoicedate >= $1 AND inv.invoicedate < $2\nGROUP BY wg.stockgroupname\nORDER BY sales_excl_tax DESC",
+            "parameters": [
+              "start_date",
+              "end_date"
+            ],
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "start_date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "First invoice date included (inclusive).",
+                  "title": "Start date"
+                },
+                "end_date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Invoices dated on or after this date are excluded.",
+                  "title": "End date (exclusive)"
+                }
+              },
+              "required": [
+                "start_date",
+                "end_date"
+              ],
+              "additionalProperties": false
+            },
+            "output_schema": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "stockgroupname": {
+                        "type": "string",
+                        "description": "Name of the stock group."
+                      },
+                      "sales_excl_tax": {
+                        "type": "string",
+                        "format": "decimal",
+                        "description": "Invoiced sales amount excluding tax for the stock group in the selected period."
+                      }
+                    },
+                    "required": [
+                      "stockgroupname",
+                      "sales_excl_tax"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "truncated": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rows",
+                "truncated"
+              ],
+              "additionalProperties": false
+            },
+            "defaults": {
+              "start_date": "2015-01-01",
+              "end_date": "2016-01-01"
+            },
+            "limits": {
+              "max_rows": 500,
+              "timeout_ms": 5000
+            },
+            "assumptions": [
+              "Sales excluding tax is computed per invoice line as the extended price minus the tax amount.",
+              "The period includes invoices dated on or after the start date and before the end date.",
+              "A stock item belonging to several stock groups is counted in full in each of its groups, so the group totals can add up to more than total sales.",
+              "Only stock groups with invoiced sales in the period appear."
+            ],
+            "provenance": {
+              "ontology_question": "For each stock group, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per stock group with the stock group name, sorted from highest to lowest sales.",
+              "original_sql": "SELECT wg.stockgroupname,\n       SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoices inv\nJOIN sales.invoicelines il ON inv.invoiceid = il.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups sgs ON st.stockitemid = sgs.stockitemid\nJOIN warehouse.stockgroups wg ON sgs.stockgroupid = wg.stockgroupid\nWHERE inv.invoicedate >= '2015-01-01' AND inv.invoicedate < '2016-01-01'\nGROUP BY wg.stockgroupname\nORDER BY sales_excl_tax DESC",
+              "original_parameters": {},
+              "target_db": "wideworldimporters",
+              "validation_evidence_id": null
+            }
+          },
+          "reask_question": null,
+          "default_rows": 9,
+          "probe_rows": 9,
+          "probe_changed_result": true
+        }
+      ],
+      "definition": {
+        "id": "sales_by_stock_group",
+        "dataset_id": "wwi",
+        "title": "Sales excluding tax by stock group",
+        "description": "Invoiced sales amount excluding tax for each stock group over a chosen invoice date range, sorted from highest to lowest sales.",
+        "sql": "SELECT wg.stockgroupname,\n       SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoices inv\nJOIN sales.invoicelines il ON inv.invoiceid = il.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups sgs ON st.stockitemid = sgs.stockitemid\nJOIN warehouse.stockgroups wg ON sgs.stockgroupid = wg.stockgroupid\nWHERE inv.invoicedate >= $1 AND inv.invoicedate < $2\nGROUP BY wg.stockgroupname\nORDER BY sales_excl_tax DESC",
+        "parameters": [
+          "start_date",
+          "end_date"
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date",
+              "description": "First invoice date included (inclusive).",
+              "title": "Start date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Invoices dated on or after this date are excluded.",
+              "title": "End date (exclusive)"
+            }
+          },
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "additionalProperties": false
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stockgroupname": {
+                    "type": "string",
+                    "description": "Name of the stock group."
+                  },
+                  "sales_excl_tax": {
+                    "type": "string",
+                    "format": "decimal",
+                    "description": "Invoiced sales amount excluding tax for the stock group in the selected period."
+                  }
+                },
+                "required": [
+                  "stockgroupname",
+                  "sales_excl_tax"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "rows",
+            "truncated"
+          ],
+          "additionalProperties": false
+        },
+        "defaults": {
+          "start_date": "2015-01-01",
+          "end_date": "2016-01-01"
+        },
+        "limits": {
+          "max_rows": 500,
+          "timeout_ms": 5000
+        },
+        "assumptions": [
+          "Sales excluding tax is computed per invoice line as the extended price minus the tax amount.",
+          "The period includes invoices dated on or after the start date and before the end date.",
+          "A stock item belonging to several stock groups is counted in full in each of its groups, so the group totals can add up to more than total sales.",
+          "Only stock groups with invoiced sales in the period appear."
+        ],
+        "provenance": {
+          "ontology_question": "For each stock group, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per stock group with the stock group name, sorted from highest to lowest sales.",
+          "original_sql": "SELECT wg.stockgroupname,\n       SUM(il.extendedprice - il.taxamount) AS sales_excl_tax\nFROM sales.invoices inv\nJOIN sales.invoicelines il ON inv.invoiceid = il.invoiceid\nJOIN warehouse.stockitems st ON il.stockitemid = st.stockitemid\nJOIN warehouse.stockitemstockgroups sgs ON st.stockitemid = sgs.stockitemid\nJOIN warehouse.stockgroups wg ON sgs.stockgroupid = wg.stockgroupid\nWHERE inv.invoicedate >= '2015-01-01' AND inv.invoicedate < '2016-01-01'\nGROUP BY wg.stockgroupname\nORDER BY sales_excl_tax DESC",
+          "original_parameters": {},
+          "target_db": "wideworldimporters",
+          "validation_evidence_id": null
+        }
+      },
+      "failure": null,
+      "selected": null
+    }
+  ],
+  "ui": {
+    "ok": true,
+    "program": "root = Stack([header, filters, kpiRow, trendCard, groupCard])\n$start_date = \"2015-01-01\"\n$end_date = \"2016-01-01\"\ntotal = Query(\"total_sales\", {start_date: $start_date, end_date: $end_date}, {rows: [], truncated: false})\ntrend = Query(\"monthly_sales_trend\", {start_date: $start_date, end_date: $end_date}, {rows: [], truncated: false})\ngroups = Query(\"sales_by_stock_group\", {start_date: $start_date, end_date: $end_date}, {rows: [], truncated: false})\nheader = CardHeader(\"Invoiced Sales Dashboard\", \"Invoiced sales excluding tax, filtered by invoice date\")\nfilters = Card([filterHeader, filterRow])\nfilterHeader = InlineHeader(\"Date range\", \"Start date is included; end date is not included\")\nfilterRow = Stack([fromField, toField], \"row\", \"m\", \"start\", \"start\", true)\nfromField = FormControl(\"From\", DatePicker(\"start_date\", \"single\", null, $start_date))\ntoField = FormControl(\"To (not included)\", DatePicker(\"end_date\", \"single\", null, $end_date))\nkpiRow = Stack([totalCard, monthsCard, groupsCountCard], \"row\", \"m\", \"stretch\", \"start\", true)\ntotalCard = Card([CardHeader(\"Total sales\", \"Invoiced, excluding tax\"), TextContent(@FormatMoney(@First(total.rows).total_excluding_tax, \"USD\"), \"large-heavy\")])\nmonthsCard = Card([CardHeader(\"Months with sales\", \"Months having at least one invoice\"), TextContent(@FormatNumber(@Count(trend.rows), 0), \"large-heavy\")])\ngroupsCountCard = Card([CardHeader(\"Stock groups sold\", \"Groups with invoiced sales in range\"), TextContent(@FormatNumber(@Count(groups.rows), 0), \"large-heavy\")])\ntrendCard = Card([CardHeader(\"Monthly sales trend\", \"Invoiced sales excluding tax per calendar month\"), trendTabs])\ntrendTabs = Tabs([trendChartTab, trendTableTab])\ntrendChartTab = TabItem(\"chart\", \"Chart\", [trendChart])\ntrendTableTab = TabItem(\"table\", \"Table\", [trendTable])\ntrendChart = LineChart(trend.rows.month, [Series(\"Sales excl. tax\", trend.rows.amount_excl_tax)], \"linear\", \"Month\", \"Sales (USD)\")\ntrendTable = Table([Col(\"Month\", trend.rows.month), Col(\"Sales excl. tax\", @Each(trend.rows, \"m\", @FormatMoney(m.amount_excl_tax, \"USD\")), \"number\")])\ngroupCard = Card([CardHeader(\"Sales by stock group\", \"Invoiced sales excluding tax, highest to lowest\"), groupNote, groupTabs])\ngroupNote = TextCallout(\"info\", \"Overlapping groups\", \"An item belonging to several stock groups is counted in each of them, so group totals can add up to more than total sales.\")\ngroupTabs = Tabs([groupChartTab, groupTableTab])\ngroupChartTab = TabItem(\"gchart\", \"Chart\", [groupChart])\ngroupTableTab = TabItem(\"gtable\", \"Table\", [groupTable])\ngroupChart = HorizontalBarChart(groups.rows.stockgroupname, [Series(\"Sales excl. tax\", groups.rows.sales_excl_tax)], \"grouped\", \"Stock group\", \"Sales (USD)\")\ngroupTable = Table([Col(\"Stock group\", groups.rows.stockgroupname), Col(\"Sales excl. tax\", @Each(groups.rows, \"g\", @FormatMoney(g.sales_excl_tax, \"USD\")), \"number\")])",
+    "attempts": [
+      {
+        "program": "root = Stack([header, filters, kpiRow, trendCard, groupCard])\n$start_date = \"2015-01-01\"\n$end_date = \"2016-01-01\"\ntotal = Query(\"total_sales\", {start_date: $start_date, end_date: $end_date}, {rows: [], truncated: false})\ntrend = Query(\"monthly_sales_trend\", {start_date: $start_date, end_date: $end_date}, {rows: [], truncated: false})\ngroups = Query(\"sales_by_stock_group\", {start_date: $start_date, end_date: $end_date}, {rows: [], truncated: false})\nheader = CardHeader(\"Invoiced Sales Dashboard\", \"Invoiced sales excluding tax, filtered by invoice date\")\nfilters = Card([filterHeader, filterRow])\nfilterHeader = InlineHeader(\"Date range\", \"Start date is included; end date is not included\")\nfilterRow = Stack([fromField, toField], \"row\", \"m\", \"start\", \"start\", true)\nfromField = FormControl(\"From\", DatePicker(\"start_date\", \"single\", null, $start_date))\ntoField = FormControl(\"To (not included)\", DatePicker(\"end_date\", \"single\", null, $end_date))\nkpiRow = Stack([totalCard, monthsCard, groupsCountCard], \"row\", \"m\", \"stretch\", \"start\", true)\ntotalCard = Card([CardHeader(\"Total sales\", \"Invoiced, excluding tax\"), TextContent(@FormatMoney(@First(total.rows).total_excluding_tax, \"USD\"), \"large-heavy\")])\nmonthsCard = Card([CardHeader(\"Months with sales\", \"Months having at least one invoice\"), TextContent(@FormatNumber(@Count(trend.rows), 0), \"large-heavy\")])\ngroupsCountCard = Card([CardHeader(\"Stock groups sold\", \"Groups with invoiced sales in range\"), TextContent(@FormatNumber(@Count(groups.rows), 0), \"large-heavy\")])\ntrendCard = Card([CardHeader(\"Monthly sales trend\", \"Invoiced sales excluding tax per calendar month\"), trendTabs])\ntrendTabs = Tabs([trendChartTab, trendTableTab])\ntrendChartTab = TabItem(\"chart\", \"Chart\", [trendChart])\ntrendTableTab = TabItem(\"table\", \"Table\", [trendTable])\ntrendChart = LineChart(trend.rows.month, [Series(\"Sales excl. tax\", trend.rows.amount_excl_tax)], \"linear\", \"Month\", \"Sales (USD)\")\ntrendTable = Table([Col(\"Month\", trend.rows.month), Col(\"Sales excl. tax\", @Each(trend.rows, \"m\", @FormatMoney(m.amount_excl_tax, \"USD\")), \"number\")])\ngroupCard = Card([CardHeader(\"Sales by stock group\", \"Invoiced sales excluding tax, highest to lowest\"), groupNote, groupTabs])\ngroupNote = TextCallout(\"info\", \"Overlapping groups\", \"An item belonging to several stock groups is counted in each of them, so group totals can add up to more than total sales.\")\ngroupTabs = Tabs([groupChartTab, groupTableTab])\ngroupChartTab = TabItem(\"gchart\", \"Chart\", [groupChart])\ngroupTableTab = TabItem(\"gtable\", \"Table\", [groupTable])\ngroupChart = HorizontalBarChart(groups.rows.stockgroupname, [Series(\"Sales excl. tax\", groups.rows.sales_excl_tax)], \"grouped\", \"Stock group\", \"Sales (USD)\")\ngroupTable = Table([Col(\"Stock group\", groups.rows.stockgroupname), Col(\"Sales excl. tax\", @Each(groups.rows, \"g\", @FormatMoney(g.sales_excl_tax, \"USD\")), \"number\")])",
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "unchecked": []
+      }
+    ],
+    "calls": [
+      {
+        "stage": "ui",
+        "model": "claude-opus-5-5",
+        "request_id": "req_011Chz6tQEmgAbD54FHJJAJh",
+        "input_tokens": 1127,
+        "output_tokens": 1793,
+        "cache_write_tokens": 19792,
+        "cache_read_tokens": 0,
+        "ms": 13668.5,
+        "stop_reason": "end_turn"
+      }
+    ],
+    "prompt_chars": 50342,
+    "openui_versions": {
+      "@openuidev/lang-core": "1.3.0",
+      "@openuidev/react-lang": "1.3.0",
+      "@openuidev/react-ui": "0.20.3"
+    },
+    "cli_ms": [
+      5900.0,
+      5541.0
+    ]
+  },
+  "draft_id": "draft-20313e7b",
+  "failure": null,
+  "events": [
+    {
+      "at": "2026-12-13T17:09:00+00:00",
+      "stage": "planning",
+      "message": "Understanding the request",
+      "query_id": null,
+      "level": "info"
+    },
+    {
+      "at": "2026-12-13T17:09:08+00:00",
+      "stage": "planning",
+      "message": "Planned 3 data questions",
+      "query_id": null,
+      "level": "ok"
+    },
+    {
+      "at": "2026-12-13T17:09:08+00:00",
+      "stage": "discovering",
+      "message": "Asking the ontology: What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01?",
+      "query_id": "total_sales",
+      "level": "info"
+    },
+    {
+      "at": "2026-12-13T17:10:13+00:00",
+      "stage": "discovering",
+      "message": "Answers agree: [2, None, 2]",
+      "query_id": "total_sales",
+      "level": "ok"
+    },
+    {
+      "at": "2026-12-13T17:10:13+00:00",
+      "stage": "preparing",
+      "message": "Turning the answer into a reusable query",
+      "query_id": "total_sales",
+      "level": "info"
+    },
+    {
+      "at": "2026-12-13T17:10:18+00:00",
+      "stage": "preparing",
+      "message": "Query admitted",
+      "query_id": "total_sales",
+      "level": "ok"
+    },
+    {
+      "at": "2026-12-13T17:10:18+00:00",
+      "stage": "discovering",
+      "message": "Asking the ontology: For each calendar month, with the month's first day as a date, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per month.",
+      "query_id": "monthly_sales_trend",
+      "level": "info"
+    },
+    {
+      "at": "2026-12-13T17:12:34+00:00",
+      "stage": "discovering",
+      "message": "Answers agree: [2, 2, None]",
+      "query_id": "monthly_sales_trend",
+      "level": "ok"
+    },
+    {
+      "at": "2026-12-13T17:12:34+00:00",
+      "stage": "preparing",
+      "message": "Turning the answer into a reusable query",
+      "query_id": "monthly_sales_trend",
+      "level": "info"
+    },
+    {
+      "at": "2026-12-13T17:12:39+00:00",
+      "stage": "preparing",
+      "message": "Query admitted",
+      "query_id": "monthly_sales_trend",
+      "level": "ok"
+    },
+    {
+      "at": "2026-12-13T17:12:39+00:00",
+      "stage": "discovering",
+      "message": "Asking the ontology: For each stock group, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Return one row per stock group with the stock group name, sorted from highest to lowest sales.",
+      "query_id": "sales_by_stock_group",
+      "level": "info"
+    },
+    {
+      "at": "2026-12-13T17:15:10+00:00",
+      "stage": "discovering",
+      "message": "Answers agree: [2, 2, None]",
+      "query_id": "sales_by_stock_group",
+      "level": "ok"
+    },
+    {
+      "at": "2026-12-13T17:15:10+00:00",
+      "stage": "preparing",
+      "message": "Turning the answer into a reusable query",
+      "query_id": "sales_by_stock_group",
+      "level": "info"
+    },
+    {
+      "at": "2026-12-13T17:15:18+00:00",
+      "stage": "preparing",
+      "message": "Query admitted",
+      "query_id": "sales_by_stock_group",
+      "level": "ok"
+    },
+    {
+      "at": "2026-12-13T17:15:18+00:00",
+      "stage": "building",
+      "message": "Building the interface",
+      "query_id": null,
+      "level": "info"
+    },
+    {
+      "at": "2026-12-13T17:15:43+00:00",
+      "stage": "validating",
+      "message": "Interface check 1: passed",
+      "query_id": null,
+      "level": "ok"
+    },
+    {
+      "at": "2026-12-13T17:15:43+00:00",
+      "stage": "done",
+      "message": "Preview ready",
+      "query_id": null,
+      "level": "ok"
+    }
+  ],
+  "elapsed_s": 402.5,
+  "totals": {
+    "claude_calls": 5,
+    "claude_input_tokens": 10688,
+    "claude_output_tokens": 4629,
+    "claude_cache_write_tokens": 19792,
+    "claude_cache_read_tokens": 0,
+    "claude_ms": 39224,
+    "ao_asks": 9,
+    "ao_ask_seconds": 465.7,
+    "ao_ask_seconds_max": 122.54
+  }
+}

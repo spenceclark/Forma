@@ -1,0 +1,109 @@
+== trial app 1 #1
+   [planning] Understanding the request
+   [planning] Planned 3 data questions
+   [discovering total_sales] Asking the ontology: What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Retu
+   [discovering total_sales] Answers agree: [3, 3, 3]
+   [preparing total_sales] Turning the answer into a reusable query
+   [preparing total_sales] Query admitted
+   [discovering monthly_sales_trend] Asking the ontology: What is the invoiced sales amount excluding tax for each calendar month, with the month's first day as a date, for invoices dated
+   [discovering monthly_sales_trend] Answers agree: [3, 3, 3]
+   [preparing monthly_sales_trend] Turning the answer into a reusable query
+   [preparing monthly_sales_trend] Query admitted
+   [discovering sales_by_stock_group] Asking the ontology: What is the invoiced sales amount excluding tax for each stock group, for invoices dated from 2015-01-01 up to but not including 
+   [discovering sales_by_stock_group] Answers agree: [3, 3, 3]
+   [preparing sales_by_stock_group] Turning the answer into a reusable query
+   [preparing sales_by_stock_group] Query admitted
+   [building] Building the interface
+   [validating] Interface check 1: passed
+   [done] Preview ready
+== {"app": 1, "n": 1, "first_build": "build-7a82df4dcadb", "build_id": "build-7a82df4dcadb", "status": "draft", "failure": null, "elapsed_s": 173.7, "app_id": "trial-app1-1"}
+== trial app 2 #1
+   [planning] Understanding the request
+   [planning] Planned 3 data questions
+   [discovering top_customers] Asking the ontology: What are the top 20 customers by invoiced sales excluding tax, for invoices dated from 2015-01-01 up to but not including 2016-01
+   [discovering top_customers] Answers agree: [1, 2, 2]
+   [preparing top_customers] Turning the answer into a reusable query
+   [preparing top_customers] Query admitted
+   [discovering customer_monthly_sales] Asking the ontology: What are the invoiced sales excluding tax for the customer with customer ID 996, for invoices dated from 2015-01-01 up to but not
+   [discovering customer_monthly_sales] Answers agree: [3, 3, 3]
+   [preparing customer_monthly_sales] Turning the answer into a reusable query
+   [preparing customer_monthly_sales] Query admitted
+   [discovering customer_invoices] Asking the ontology: List the invoices for the customer with customer ID 996, for invoices dated from 2015-01-01 up to but not including 2016-01-01. R
+   [failed] customer_invoices: the ontology gave no agreed answer (coverage readings [0.8333, 0.8333, 0.8333], agreement [])
+== {"app": 2, "n": 1, "first_build": "build-234f030e2366", "build_id": "build-234f030e2366", "status": "failed", "failure": "customer_invoices: the ontology gave no agreed answer (coverage readings [0.8333, 0.8333, 0.8333], agreement [])", "elapsed_s": 153.8}
+== trial app 1 #2
+   [planning] Understanding the request
+   [planning] Planned 3 data questions
+   [discovering total_sales] Asking the ontology: What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01?
+   [discovering total_sales] Answers agree: [2, None, 2]
+   [preparing total_sales] Turning the answer into a reusable query
+   [preparing total_sales] Query admitted
+   [discovering monthly_sales_trend] Asking the ontology: For each calendar month, with the month's first day as a date, what is the invoiced sales amount excluding tax for invoices dated
+   [discovering monthly_sales_trend] Answers agree: [2, 2, None]
+   [preparing monthly_sales_trend] Turning the answer into a reusable query
+   [preparing monthly_sales_trend] Query admitted
+   [discovering sales_by_stock_group] Asking the ontology: For each stock group, what is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 
+   [discovering sales_by_stock_group] Answers agree: [2, 2, None]
+   [preparing sales_by_stock_group] Turning the answer into a reusable query
+   [preparing sales_by_stock_group] Query admitted
+   [building] Building the interface
+   [validating] Interface check 1: passed
+   [done] Preview ready
+== {"app": 1, "n": 2, "first_build": "build-5ddbe2bde48f", "build_id": "build-5ddbe2bde48f", "status": "draft", "failure": null, "elapsed_s": 402.6, "app_id": "trial-app1-2"}
+== trial app 2 #2
+   [planning] Understanding the request
+   [planning] Planned 3 data questions
+   [discovering top_customers] Asking the ontology: What are the top 20 customers by invoiced sales excluding tax, for invoices dated from 2015-01-01 up to but not including 2016-01
+   [discovering top_customers] Answers agree: [3, 3, 3]
+   [preparing top_customers] Turning the answer into a reusable query
+   [preparing top_customers] Query admitted
+   [discovering customer_monthly_sales] Asking the ontology: For the customer with customer ID 996, what were the invoiced sales excluding tax for each calendar month, with the month's first
+   [discovering customer_monthly_sales] Answers agree: [2, 2, None]
+   [preparing customer_monthly_sales] Turning the answer into a reusable query
+   [preparing customer_monthly_sales] Query admitted
+   [discovering customer_invoices] Asking the ontology: List the invoices for the customer with customer ID 996 for invoices dated from 2015-01-01 up to but not including 2016-01-01. Re
+   [discovering customer_invoices] Answers agree: [2, None, 2]
+   [preparing customer_invoices] Turning the answer into a reusable query
+   [preparing customer_invoices] Query admitted
+   [building] Building the interface
+   [validating] Interface check 1: passed
+   [done] Preview ready
+== {"app": 2, "n": 2, "first_build": "build-6dbb10e855bd", "build_id": "build-6dbb10e855bd", "status": "draft", "failure": null, "elapsed_s": 364.1, "app_id": "trial-app2-2"}
+== trial app 1 #3
+   [planning] Understanding the request
+   [planning] Planned 3 data questions
+   [discovering total_sales] Asking the ontology: What is the total invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01? Retu
+   [discovering total_sales] Answers agree: [3, 3, 3]
+   [preparing total_sales] Turning the answer into a reusable query
+   [preparing total_sales] Query admitted
+   [discovering monthly_sales_trend] Asking the ontology: What is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01, for each c
+   [discovering monthly_sales_trend] Answers agree: [3, 3, 3]
+   [preparing monthly_sales_trend] Turning the answer into a reusable query
+   [preparing monthly_sales_trend] Query admitted
+   [discovering sales_by_stock_group] Asking the ontology: What is the invoiced sales amount excluding tax for invoices dated from 2015-01-01 up to but not including 2016-01-01, broken dow
+   [discovering sales_by_stock_group] Answers agree: [3, 3, 3]
+   [preparing sales_by_stock_group] Turning the answer into a reusable query
+   [preparing sales_by_stock_group] Query admitted
+   [building] Building the interface
+   [validating] Interface check 1: passed
+   [done] Preview ready
+== {"app": 1, "n": 3, "first_build": "build-57da34ebfb31", "build_id": "build-57da34ebfb31", "status": "draft", "failure": null, "elapsed_s": 206.0, "app_id": "trial-app1-3"}
+== trial app 2 #3
+   [planning] Understanding the request
+   [planning] Planned 3 data questions
+   [discovering top_customers] Asking the ontology: What are the top 20 customers by invoiced sales excluding tax, for invoices dated from 2015-01-01 up to but not including 2016-01
+   [discovering top_customers] Answers agree: [3, 3, 3]
+   [preparing top_customers] Turning the answer into a reusable query
+   [preparing top_customers] Query admitted
+   [discovering customer_monthly_sales] Asking the ontology: What are the invoiced sales excluding tax for the customer with customer ID 996, for invoices dated from 2015-01-01 up to but not
+   [discovering customer_monthly_sales] Answers agree: [3, 3, 3]
+   [preparing customer_monthly_sales] Turning the answer into a reusable query
+   [preparing customer_monthly_sales] Query admitted
+   [discovering customer_invoices] Asking the ontology: List the invoices for the customer with customer ID 996, for invoices dated from 2015-01-01 up to but not including 2016-01-01. R
+   [discovering customer_invoices] Answers agree: [3, 3, 3]
+   [preparing customer_invoices] Turning the answer into a reusable query
+   [preparing customer_invoices] Query admitted
+   [building] Building the interface
+   [validating] Interface check 1: passed
+   [done] Preview ready
+== {"app": 2, "n": 3, "first_build": "build-8ac9d5ac8c06", "build_id": "build-8ac9d5ac8c06", "status": "draft", "failure": null, "elapsed_s": 273.1, "app_id": "trial-app2-3"}
