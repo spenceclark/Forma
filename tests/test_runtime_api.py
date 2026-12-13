@@ -155,3 +155,72 @@ def test_bundle_query_ids_must_be_unique() -> None:
     d = QueryDefinition.model_validate_json(C1.read_text(encoding="utf-8"))
     with pytest.raises(ValueError, match="unique"):
         Bundle.model_validate({**_bundle("x", "b").model_dump(), "queries": [d, d]})
+
+
+def _zero_param(
+    query_id: str, sql: str, cols: dict[str, str], limits: dict[str, int]
+) -> QueryDefinition:
+    props = {c: {"type": t} for c, t in cols.items()}
+    return QueryDefinition.model_validate(
+        {
+            "id": query_id,
+            "dataset_id": "wwi",
+            "title": query_id,
+            "description": query_id,
+            "sql": sql,
+            "parameters": [],
+            "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+            "output_schema": {
+                "type": "object",
+                "properties": {
+                    "rows": {"type": "array", "items": {"type": "object", "properties": props}},
+                    "truncated": {"type": "boolean"},
+                },
+            },
+            "limits": limits,
+            "provenance": {
+                "ontology_question": "q",
+                "original_sql": sql,
+                "original_parameters": {},
+            },
+        }
+    )
+
+
+CROSS = "FROM sales.invoicelines a CROSS JOIN sales.invoicelines b"
+
+
+@pytest.fixture
+def limits_client(tmp_path: Path) -> TestClient:
+    store = Store(tmp_path / "library.db")
+    build = store.record_build("ok", "{}")
+    slow = _zero_param("slow", f"SELECT count(*) AS n {CROSS}", {"n": "integer"},
+                       {"timeout_ms": 300})  # fmt: skip
+    many = _zero_param(
+        "many", f"SELECT a.invoicelineid AS a_id, b.invoicelineid AS b_id {CROSS}",
+        {"a_id": "integer", "b_id": "integer"}, {"max_rows": 7, "timeout_ms": 2000},
+    )  # fmt: skip
+    bundle = _bundle("limits", build).model_copy(update={"queries": [slow, many]})
+    store.save_draft(bundle)
+    store.publish("limits", "limits-app")
+    settings = RuntimeSettings(
+        forma_library_path=tmp_path / "library.db", forma_runtime_log=tmp_path / "run.jsonl"
+    )
+    return TestClient(create_app(settings, runtime_only=True))
+
+
+@needs_db
+def test_real_route_times_out_with_a_structured_error(limits_client: TestClient) -> None:
+    response = limits_client.post("/api/apps/limits-app/queries/slow/run", json={"params": {}})
+    assert response.status_code == 504
+    assert response.json()["error"]["code"] == "query_timeout"
+
+
+@needs_db
+def test_real_route_caps_rows_and_says_so(limits_client: TestClient) -> None:
+    response = limits_client.post("/api/apps/limits-app/queries/many/run", json={"params": {}})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["truncated"] is True
+    assert len(body["rows"]) == 7
+    assert set(body["rows"][0]) == {"a_id", "b_id"}

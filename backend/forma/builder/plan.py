@@ -54,11 +54,11 @@ Produce:
 - queries: one to five data questions, the fewest that the requested screen needs. \
 Each question must be answerable on its own by the engine and must:
   * be plain business language with no SQL, table or column names;
-  * state every business definition the user gave (for example "excluding tax");
-  * use concrete default values, never placeholders: write date ranges as "for \
-invoices dated from YYYY-MM-DD up to but not including YYYY-MM-DD" (start inclusive, \
-end exclusive), and a monthly series as "for each calendar month, with the month's \
-first day as a date";
+  * state every business definition the user gave, in the user's words;
+  * use concrete default values, never placeholders: write a date range as "for \
+<records> dated from YYYY-MM-DD up to but not including YYYY-MM-DD", naming the \
+records and the date the user meant (start inclusive, end exclusive), and a monthly \
+series as "for each calendar month, with the month's first day as a date";
   * ask for exactly the grain the component needs (a single total, one row per \
 group, one row per month).
   query_id is a unique snake_case id; controls lists the user-adjustable inputs this \

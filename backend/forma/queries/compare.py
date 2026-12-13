@@ -96,3 +96,9 @@ def majority(results: Sequence[Sequence[Row] | None], min_votes: int) -> int | N
     if not sizes or sizes[0] < min_votes or (len(sizes) > 1 and sizes[0] == sizes[1]):
         return None
     return next(m[0] for _, m in groups if len(m) == sizes[0])
+
+
+def agreement(results: Sequence[Sequence[Row] | None]) -> list[int | None]:
+    """For each result, how many results (itself included) share its values; None if no vote."""
+    sigs = [value_signature(rows) if rows is not None else None for rows in results]
+    return [None if s is None else sum(s == other for other in sigs) for s in sigs]

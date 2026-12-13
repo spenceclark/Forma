@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 from forma.builder.ontology_adapter import AutoOntologyClient
 from forma.queries.admission import check_allowlist
-from forma.queries.compare import Row, majority
+from forma.queries.compare import Row, agreement, majority
 from forma.queries.definition import QueryLimits
 from forma.queries.executor import Executor
 
@@ -45,6 +45,7 @@ class Discovery(BaseModel):
     evidence_attributes: list[str]
     asks: list[AskRecord]
     chosen: int | None
+    agreement: list[int | None] = []
     elapsed_s: float
 
     @property
@@ -122,9 +123,10 @@ def discover(
 
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
         results = list(pool.map(one, range(1, asks + 1)))
-    chosen = majority([rows for _, rows in results], min_votes=min_votes)
+    votes = [rows for _, rows in results]
+    chosen = majority(votes, min_votes=min_votes)
     return Discovery(
         question=question, coverage=coverage, evidence=evidence, evidence_attributes=names,
-        asks=[r for r, _ in results], chosen=chosen,
+        asks=[r for r, _ in results], chosen=chosen, agreement=agreement(votes),
         elapsed_s=round(time.perf_counter() - started, 1),
     )  # fmt: skip

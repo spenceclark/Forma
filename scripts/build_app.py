@@ -75,7 +75,8 @@ def _build_query(
         votes = [a.rows is not None for a in found.asks]
         print(
             f"  [{planned_id}] coverage={found.coverage} evidence={found.evidence_attributes} "
-            f"answers usable={votes} chosen={found.chosen} ({found.elapsed_s}s)",
+            f"answers usable={votes} chosen={found.chosen} agreement={found.agreement} "
+            f"({found.elapsed_s}s)",
             flush=True,
         )
         if found.sql is None:

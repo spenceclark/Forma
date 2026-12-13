@@ -11,8 +11,13 @@ the AO ontology before this build, both by hand and both on the user's approval:
 - the corrected Extended Price description (Spike A);
 - the certified SqlAttribute "Amount Excluding Tax" on Invoice Line (Spike C, lever 3).
 
-Neither was made for this request, and the builder code names no term, attribute or
-table. Nothing was corrected by hand during or after the build. This first build was
+Neither was made for this request. The discovery, parameterisation and UI code names
+no term, attribute or table. The planner's prompt did, though, as built: its
+date-range template read "for invoices dated from …", and its example of a business
+definition was "excluding tax". These are the exact words of this request, and the
+planned questions reproduce the template. The request supplies both terms itself, so
+the result probably does not depend on this. The template is now domain-neutral
+("for <records> dated from …", in the user's words) for the next app. Nothing was corrected by hand during or after the build. This first build was
 the only build, with no retries and no prompt changes.
 
 Raw material is in `raw/D/`:
@@ -60,14 +65,18 @@ no clarifying question, so the clarification path was not exercised. It recorded
 assumptions: amounts are line amounts before tax by invoice date, and stock groups
 overlap.
 
-| Query | AO asks usable | Agreement | Discovery | Parameterise | Rows (2015) |
+| Query | AO asks usable | Agreement (recomputed) | Discovery | Parameterise | Rows (2015) |
 |---|---|---|---|---|---|
 | `total_sales` | 3/3 | 3 of 3 | 36.2 s | admitted, 1 attempt | 1 |
 | `monthly_sales_trend` | 3/3 | 3 of 3 | 37.1 s | admitted, 1 attempt | 12 |
 | `sales_by_stock_group` | 3/3 | 3 of 3 | 117.2 s | admitted, 1 attempt | 9 |
 
-The three answers to each question differed in table aliases, column aliases or join
-order, but agreed on values. All admitted queries use `extendedprice - taxamount` on
+Agreement was not recorded by the build: `majority` returns the same index for 2 of 3
+as for 3 of 3. It was recomputed afterwards by re-running the 9 stored answers on the
+reverted fixture and comparing `value_signature`s, and every question was 3 of 3.
+`Discovery` now records each answer's agreement count. The answers differed in table
+aliases, column aliases, join order and, in one case, `IN (subquery)` against a join,
+but agreed on values. All admitted queries use `extendedprice - taxamount` on
 invoice lines, with `>= $1 AND < $2` on the invoice date.
 
 The UI program passed validation on the first attempt with 0 errors, 0 warnings and
@@ -121,13 +130,19 @@ above are wall-clock times of the REST calls, not model counts or tokens.
 - **AO stopped.** `docker compose stop` stopped all of AO's services in
   `vendor/auto-ontology` (not `down`; no volumes touched), and
   `http://localhost:3000` refused connections.
-- **No model keys.** The runtime was started with `ANTHROPIC_*`, `OPENAI_API_KEY`,
-  `NVIDIA_API_KEY` and `AO_API_TOKEN` removed from its environment.
-  `RuntimeSettings` reads only the WWI connection fields from `.env`.
+- **Model access not used, rather than blocked.** The runtime was started with
+  `ANTHROPIC_*`, `OPENAI_API_KEY`, `NVIDIA_API_KEY` and `AO_API_TOKEN` unset; of these,
+  only `ANTHROPIC_BASE_URL` and `OPENAI_API_KEY` were set in the shell. The real keys
+  are still in `.env` next to the process. `RuntimeSettings` reads only the WWI
+  connection fields from it. Outbound traffic was not firewalled. The proof is the
+  missing model code (next bullet) plus loopback-only traffic (below).
 - **No build modules.** `--runtime-only` refuses to start if `forma.builder` or
   `anthropic` is in `sys.modules`. It started and printed the confirmation line. A test
   checks the same in a fresh interpreter (`test_runtime_api.py`).
-- **Result.** The saved app loaded and ran all three queries with 0 errors
+- **Result.** The saved app loaded and ran all three queries with 0 errors. With AO
+  stopped, the interaction was Refresh in the browser plus API runs with other
+  parameters (December 2015) through curl. The date pickers were exercised in preview
+  with AO running, not under the kill switch
   (`screens/3-runtime-only-ao-stopped.jpg`).
   - Browser: every resource and API request went to `http://localhost:8101`. The
     production build does contain outside URL strings:
@@ -187,6 +202,24 @@ before the route runs. Only the server's access log has it.
    endpoint in the runtime was avoided on purpose. Product work (E) should add Save to
    the builder service, not to the runtime.
 
+## Not exercised by this build
+
+The build passed every gate on the first attempt, so these paths have never run
+against live AO or Claude:
+
+- the planner's clarifying question;
+- discovery failing (coverage below 1.0, or no majority);
+- the parameteriser's re-ask loop inside `build_app.py` (it ran in Spike C as a
+  separate step);
+- UI repair after a validation error.
+
+The UI binding gate's three failure cases (unused query, literal argument, wrong
+initial value) now have offline tests (`tests/test_ui_bindings.py`).
+
+Spike C left two endpoint rows partial. Both are now closed on the real route
+(`test_runtime_api.py`): a 300 ms limit cancels a cross join and returns 504
+`query_timeout`, and a 7-row cap returns 7 rows with `truncated: true`.
+
 ## Against the Spike D checklist (spec §9)
 
 | Item | Status |
@@ -194,11 +227,11 @@ before the route runs. Only the server's access log has it.
 | One natural-language dashboard request | Done, frozen in `examples/spike-d/request.json` |
 | Discover via AO, parameterise, validate, generate OpenUI from tool specs | Done, no manual step |
 | Preview in the generic renderer, save the bundle and reopen it | Done (Save by script) |
-| Disable AO and model access, then run and interact with the saved app | Done: AO stopped, keys removed, no build modules, browser and server checked |
+| Disable AO and model access, then run and interact with the saved app | Done for AO (stopped). Model access shown unused, not blocked: env keys unset, no model code loaded, loopback-only traffic. Interaction under the kill switch was Refresh plus curl. |
 | Live data changes reflected on refresh, through a change outside the app | Done, then reverted |
 | Build and runtime calls, timing and errors recorded separately | Done, with the cache-token gap noted and fixed |
 
 **Pass condition.** The app was generated without hand-written queries or
-domain-specific UI, and it works with live data while inference and AO are
-unavailable. No manual correction was made during the build. Generation counts as
+domain-specific UI, and it works with live data while AO is stopped and no model code
+or key is in the runtime process. No manual correction was made during the build. Generation counts as
 assisted because of the two earlier ontology changes, which this note names.
