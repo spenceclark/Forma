@@ -12,6 +12,18 @@
       "runtimeExecutable": "uv",
       "runtimeArgs": ["run", "python", "-m", "forma.api", "--runtime-only", "--port", "8101", "--static", "frontend/dist"],
       "port": 8101
+    },
+    {
+      "name": "forma-video-builder",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "python", "video/serve.py", "builder"],
+      "port": 8120
+    },
+    {
+      "name": "forma-video-offline",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "python", "video/serve.py", "offline"],
+      "port": 8121
     }
   ]
 }
