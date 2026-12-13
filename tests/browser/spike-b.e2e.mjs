@@ -77,24 +77,45 @@ async function tableRows(page, nth) {
   );
 }
 
+// Click only once the target has stopped moving. With the themed shell, clicking the calendar's
+// year dropdown as fast as Playwright can (no settle) failed to open its list in 4-6 of 6 runs,
+// against 0 of 6 with the old stylesheet; clicked on a settled calendar it opened every time with
+// both, at every scroll position tried. The cause inside OpenUI/Radix was not pinned down. This
+// waits like a person would; it is set-up only (phase-f's timed action is the day click).
+async function steadyClick(locator) {
+  await locator.scrollIntoViewIfNeeded();
+  let last = null;
+  for (let i = 0; i < 40; i++) {
+    const box = await locator.boundingBox();
+    if (box && last && Math.abs(box.x - last.x) < 0.5 && Math.abs(box.y - last.y) < 0.5) break;
+    last = box;
+    await locator.page().waitForTimeout(50);
+  }
+  await locator.click();
+}
+
 // The DatePicker popover stays open after a day is picked and ignores Escape; its trigger toggles it.
 async function pickDate(page, which, { year, month, day }) {
   const opener = page.locator(".openui-date-picker-renderer-floating-input-container").nth(which);
   const isOpen = async () => ((await opener.getAttribute("class")) ?? "").includes("container-open");
-  if (!(await isOpen())) await opener.click();
+  if (!(await isOpen())) await steadyClick(opener);
   for (const [trigger, option] of [[".openui-calendar-years-dropdown", String(year)], [".openui-calendar-months-dropdown", month]]) {
-    await page.locator(trigger).click();
+    await steadyClick(page.locator(trigger));
     await page.getByRole("listbox").waitFor();
-    await page.getByRole("option", { name: option, exact: true }).click();
+    await steadyClick(page.getByRole("option", { name: option, exact: true }));
     await page.getByRole("listbox").waitFor({ state: "detached" });
   }
-  await page.locator(".openui-calendar-month-grid button").filter({ hasText: new RegExp(`^${day}$`) }).first().click();
+  await steadyClick(page.locator(".openui-calendar-month-grid button").filter({ hasText: new RegExp(`^${day}$`) }).first());
   if (await isOpen()) await opener.click();
 }
 
-async function toolLog(page) {
-  return (await page.locator("[data-testid=tool-calls]").textContent()) ?? "";
+async function diagnostics(page, testId) {
+  // The logs sit in the collapsed Diagnostics panel (since Spike E); open it first.
+  const log = page.locator(`[data-testid=${testId}]`);
+  if ((await log.count()) === 0) await page.getByText(/^Diagnostics: \d+ OpenUI errors/).click();
+  return (await log.textContent()) ?? "";
 }
+const toolLog = (page) => diagnostics(page, "tool-calls");
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const allRequests = [];
@@ -259,7 +280,7 @@ try {
     }, `pair: ${kind}`);
     check(`decimal strings and @Round numbers draw identical ${kind} chart paths`, halves && halves.n >= 2 && halves.n % 2 === 0 && halves.a.length > 0 && halves.a === halves.b, { svgs: halves?.n, same: halves ? halves.a === halves.b : null });
   }
-  check("empty rows: count 0, empty chart and table render without errors", ptext.includes("rows: 0") && (await p.page.locator("[data-testid=openui-errors]").textContent()) === "[]", {});
+  check("empty rows: count 0, empty chart and table render without errors", ptext.includes("rows: 0") && (await diagnostics(p.page, "openui-errors")) === "[]", {});
 
   // auto-refresh: 4th Query argument = 2 seconds
   await resetCalls();

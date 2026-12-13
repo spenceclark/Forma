@@ -306,6 +306,12 @@ def _get_bundle(app_id: str) -> AppBundle:
     return bundle
 
 
+@app.get("/api/health")
+def health() -> dict[str, bool]:
+    """The shell asks this on load (since Spike E); the stub is runtime-only."""
+    return {"ok": True, "runtime_only": True}
+
+
 @app.get("/api/apps")
 def list_apps() -> list[dict[str, str]]:
     return [{"app_id": b.app_id, "title": b.title} for b in load_bundles().values()]

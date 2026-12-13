@@ -106,15 +106,18 @@ export function Create() {
   const onStatus = useCallback((s: RenderStatus) => setStatus(s), []);
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <div>
-        <a href="?">← Apps</a>
-        <h1 style={{ fontSize: 22, margin: "8px 0 0" }}>New app</h1>
-      </div>
+    <>
+      <header className="forma-page-header">
+        <a className="forma-eyebrow" href="?">
+          ← Apps
+        </a>
+        <h1 className="forma-title">New app</h1>
+        <p className="forma-subtitle">Describe an app in plain words. Forma plans it, checks every query against the data, builds the screen and shows you a live preview before anything is saved.</p>
+      </header>
       <Card variant="card">
         <CardHeader title="Describe the app" subtitle="What should it show, and what should you be able to change? Data comes from the Wide World Importers dataset." />
         <TextArea data-testid="request" rows={5} value={request} disabled={running} onChange={(e) => setRequest(e.target.value)} placeholder="For example: a sales dashboard with a date range, the total, a monthly trend and a breakdown by stock group." />
-        <div style={{ marginTop: 8 }}>
+        <div className="forma-actions">
           <Button variant="primary" data-testid="generate" disabled={running || request.trim().length < 10} onClick={() => void start(null)}>
             {running ? "Generating…" : "Generate"}
           </Button>
@@ -137,7 +140,7 @@ export function Create() {
         <Card variant="card" data-testid="clarify">
           <CardHeader title="One question first" subtitle={job.result.clarifying_question} />
           <TextArea rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} />
-          <div style={{ marginTop: 8 }}>
+          <div className="forma-actions">
             <Button variant="primary" disabled={answer.trim().length === 0} onClick={() => void start(answer.trim())}>
               Answer and continue
             </Button>
@@ -150,9 +153,12 @@ export function Create() {
       )}
 
       {draft && (
-        <div style={{ display: "grid", gap: 12 }} data-testid="preview">
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <h2 style={{ fontSize: 18, margin: 0, flex: 1 }}>Preview: {draft.title}</h2>
+        <section className="forma-preview" data-testid="preview">
+          <div className="forma-preview-head">
+            <div className="forma-preview-title">
+              <span className="forma-eyebrow">Preview · not saved yet</span>
+              <h2>{draft.title}</h2>
+            </div>
             <Button variant="secondary" buttonType="destructive" onClick={() => void discard()} data-testid="discard">
               Discard
             </Button>
@@ -161,15 +167,13 @@ export function Create() {
             </Button>
           </div>
           {!canSave && !saving && (
-            <p style={{ margin: 0, fontSize: 13, color: "#555" }}>
+            <p className="forma-muted">
               {status.queryErrors + status.openuiErrors > 0 ? "Save is disabled while the preview shows errors." : "Save is enabled once every query has loaded."}
             </p>
           )}
-          <Card variant="card">
-            <AppView bundle={draft} onStatus={onStatus} />
-          </Card>
-        </div>
+          <AppView bundle={draft} onStatus={onStatus} />
+        </section>
       )}
-    </div>
+    </>
   );
 }

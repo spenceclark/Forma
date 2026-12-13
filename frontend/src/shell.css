@@ -1,0 +1,450 @@
+/*
+ * The hand-written shell (top bar, Library, Create, Run frame). Colours, fonts and radii come
+ * from OpenUI's --openui-* tokens, which ThemeProvider sets on <body> for the active mode, so the
+ * shell and the generated apps always share one theme.
+ */
+/* Shell elements only: a global rule would also resize OpenUI's internals (chart scroll
+   buttons, table borders), and generated apps should change only through the theme. */
+[class^="forma-"],
+[class*=" forma-"] {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--openui-background);
+  color: var(--openui-text-neutral-primary);
+  font: var(--openui-text-body-default);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.forma-meta code,
+.forma-inspect code {
+  font-family: var(--openui-font-code);
+  font-size: 0.85em;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+/* Pinned below OpenUI's floating layers (date picker content is z-index 50). */
+.forma-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in oklab, var(--openui-background) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--openui-border-default);
+}
+
+.forma-topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.forma-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--openui-text-neutral-primary);
+  font: 700 19px/1 var(--openui-font-heading);
+  letter-spacing: -0.02em;
+  flex: none;
+}
+
+.forma-mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.forma-nav {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.forma-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-label-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+  transition: background 120ms, color 120ms;
+}
+
+.forma-nav a span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.forma-nav a:hover {
+  background: var(--openui-highlight);
+  color: var(--openui-text-neutral-primary);
+}
+
+.forma-nav a[aria-current="page"] {
+  background: var(--openui-foreground);
+  color: var(--openui-text-neutral-primary);
+  box-shadow: 0 0 0 1px var(--openui-border-default), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+.forma-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: oklch(0.65 0.17 var(--app-hue));
+}
+
+.forma-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.forma-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--openui-border-default);
+  background: var(--openui-foreground);
+  color: var(--openui-text-neutral-primary);
+  cursor: pointer;
+}
+
+.forma-icon-button:hover {
+  background: var(--openui-highlight);
+}
+
+.forma-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: var(--openui-interactive-accent-default);
+  color: var(--openui-text-accent-primary);
+  font: var(--openui-text-label-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forma-link-button:hover {
+  background: var(--openui-interactive-accent-hover);
+}
+
+/* ---------------------------------------------------------------- page */
+
+.forma-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  display: grid;
+  gap: 20px;
+}
+
+.forma-page-header {
+  display: grid;
+  gap: 6px;
+}
+
+.forma-eyebrow {
+  font: var(--openui-text-label-sm);
+  color: var(--openui-text-neutral-secondary);
+  text-decoration: none;
+  width: fit-content;
+}
+
+a.forma-eyebrow:hover {
+  color: var(--openui-text-neutral-primary);
+}
+
+.forma-title {
+  margin: 0;
+  font: 700 clamp(26px, 3vw, 34px) / 1.1 var(--openui-font-heading);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.forma-subtitle {
+  margin: 0;
+  color: var(--openui-text-neutral-secondary);
+  max-width: 68ch;
+}
+
+.forma-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font: var(--openui-text-body-xs);
+  color: var(--openui-text-neutral-secondary);
+}
+
+.forma-meta code {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--openui-sunk);
+  border: 1px solid var(--openui-border-default);
+}
+
+.forma-muted {
+  color: var(--openui-text-neutral-secondary);
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- library */
+
+.forma-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.forma-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--openui-foreground);
+  border: 1px solid var(--openui-border-default);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  overflow: hidden;
+  transition: transform 160ms, box-shadow 160ms;
+}
+
+.forma-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, oklch(0.62 0.17 var(--app-hue)), oklch(0.7 0.14 calc(var(--app-hue) + 50)));
+}
+
+.forma-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.25);
+}
+
+.forma-card-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.forma-tile {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: 700 18px/1 var(--openui-font-heading);
+  color: oklch(0.98 0.02 var(--app-hue));
+  background: linear-gradient(135deg, oklch(0.58 0.17 var(--app-hue)), oklch(0.66 0.15 calc(var(--app-hue) + 50)));
+}
+
+.forma-card h2 {
+  margin: 0;
+  font: 650 18px/1.25 var(--openui-font-heading);
+  letter-spacing: -0.015em;
+}
+
+.forma-card p {
+  margin: 0;
+  color: var(--openui-text-neutral-secondary);
+  font: var(--openui-text-body-sm);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.forma-card-foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.forma-empty {
+  padding: 48px 24px;
+  text-align: center;
+  border: 1px dashed var(--openui-border-interactive);
+  border-radius: 16px;
+  color: var(--openui-text-neutral-secondary);
+}
+
+/* ---------------------------------------------------------------- run */
+
+.forma-surface {
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--openui-foreground);
+  border: 1px solid var(--openui-border-default);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+/* Dashboards read better with figures that line up. */
+[data-testid="openui-root"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.forma-stale {
+  transition: opacity 160ms;
+}
+
+.forma-stale[data-stale="true"] {
+  opacity: 0.5;
+}
+
+.forma-alert {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--openui-danger-background);
+  border: 1px solid var(--openui-border-danger);
+  color: var(--openui-text-danger-primary);
+}
+
+.forma-alert ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.forma-aside {
+  margin-top: 4px;
+}
+
+.forma-inspect {
+  display: grid;
+  gap: 14px;
+  font: var(--openui-text-body-sm);
+}
+
+.forma-inspect h3 {
+  margin: 0 0 4px;
+  font: var(--openui-text-label-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--openui-text-neutral-secondary);
+}
+
+.forma-inspect p,
+.forma-inspect ul {
+  margin: 4px 0;
+}
+
+.forma-query {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--openui-border-default);
+}
+
+.forma-query-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.forma-log {
+  font: 12px/1.5 var(--openui-font-code);
+  white-space: pre-wrap;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--openui-sunk);
+  overflow-x: auto;
+}
+
+@media (max-width: 720px) {
+  .forma-topbar-inner {
+    padding: 10px 16px;
+    gap: 12px;
+  }
+  .forma-brand span {
+    display: none;
+  }
+  .forma-page {
+    padding: 20px 16px 48px;
+  }
+  .forma-surface {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forma-card,
+  .forma-nav a,
+  .forma-stale {
+    transition: none;
+  }
+  .forma-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- create */
+
+.forma-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.forma-preview {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px dashed var(--openui-border-accent-emphasis);
+  background: color-mix(in oklab, var(--openui-interactive-accent-default) 5%, transparent);
+}
+
+.forma-preview-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.forma-preview-title {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.forma-preview-title h2 {
+  margin: 0;
+  font: 700 22px/1.2 var(--openui-font-heading);
+  letter-spacing: -0.02em;
+}

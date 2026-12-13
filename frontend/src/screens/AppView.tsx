@@ -31,9 +31,9 @@ function QueryErrorBanner({ onCount }: { onCount: (n: number) => void }) {
   useEffect(() => onCount(errors.length), [errors.length, onCount]);
   return (
     <Renderer.QueryError>
-      <div role="alert" data-testid="query-error" style={{ border: "1px solid #c0392b", padding: 8, margin: "8px 0", borderRadius: 6 }}>
+      <div role="alert" data-testid="query-error" className="forma-alert">
         <strong>Data could not be loaded; values below are out of date.</strong>
-        <ul style={{ margin: "4px 0" }}>
+        <ul>
           {errors.map((e, i) => (
             <li key={i}>{e.message}</li>
           ))}
@@ -47,7 +47,7 @@ function QueryErrorBanner({ onCount }: { onCount: (n: number) => void }) {
 function ProgramContent() {
   const { errors } = useRendererQuery();
   return (
-    <div data-stale={errors.length > 0 ? "true" : "false"} style={{ opacity: errors.length > 0 ? 0.5 : 1 }}>
+    <div className="forma-stale" data-stale={errors.length > 0 ? "true" : "false"}>
       <Renderer.DefaultContent />
     </div>
   );
@@ -64,20 +64,20 @@ function InspectDrawer({ appId }: { appId: string }) {
   if (error) return <p role="alert">{error}</p>;
   if (!data) return <p>Loading…</p>;
   return (
-    <div data-testid="inspect" style={{ fontSize: 13, display: "grid", gap: 12 }}>
+    <div data-testid="inspect" className="forma-inspect">
       <div>
-        <strong>Request</strong>
-        <p style={{ margin: "4px 0" }}>{data.original_request || "(not recorded)"}</p>
+        <h3>Request</h3>
+        <p>{data.original_request || "(not recorded)"}</p>
         {data.clarification && (
-          <p style={{ margin: "4px 0" }}>
+          <p>
             <strong>Clarification (user):</strong> {data.clarification}
           </p>
         )}
       </div>
       {data.assumptions.length > 0 && (
         <div>
-          <strong>Assumptions</strong>
-          <ul style={{ margin: "4px 0" }}>
+          <h3>Assumptions</h3>
+          <ul>
             {data.assumptions.map((a, i) => (
               <li key={i}>{a}</li>
             ))}
@@ -85,30 +85,30 @@ function InspectDrawer({ appId }: { appId: string }) {
         </div>
       )}
       {data.queries.map((q) => (
-        <div key={q.query_id} style={{ borderTop: "1px solid #ddd", paddingTop: 8 }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div key={q.query_id} className="forma-query">
+          <div className="forma-query-head">
             <code>{q.query_id}</code>
             <Tag size="sm" text={`inputs: ${q.parameters.join(", ") || "none"}`} />
             <Tag size="sm" text={`≤ ${q.limits.max_rows} rows, ${q.limits.timeout_ms} ms`} />
           </div>
-          <p style={{ margin: "4px 0" }}>{q.description}</p>
-          <p style={{ margin: "4px 0" }}>
+          <p>{q.description}</p>
+          <p>
             <strong>Asked the ontology:</strong> {q.ontology_question}
           </p>
           {q.ontology_answers.map((a, i) => (
-            <p key={i} style={{ margin: "4px 0", color: "#555" }}>
+            <p key={i} className="forma-muted">
               coverage {a.coverage ?? "?"} · certified definitions: {a.certified_definitions.join(", ") || "none"} · agreement{" "}
               {a.agreement.map((n) => (n === null ? "–" : n)).join("/") || "not recorded"}
             </p>
           ))}
           {q.assumptions.length > 0 && (
-            <ul style={{ margin: "4px 0" }}>
+            <ul>
               {q.assumptions.map((a, i) => (
                 <li key={i}>{a}</li>
               ))}
             </ul>
           )}
-          {q.sql ? <CodeBlock language="sql" codeString={q.sql} /> : <p style={{ color: "#555", margin: "4px 0" }}>SQL is not sent to the browser in runtime mode.</p>}
+          {q.sql ? <CodeBlock language="sql" codeString={q.sql} /> : <p className="forma-muted">SQL is not sent to the browser in runtime mode.</p>}
         </div>
       ))}
     </div>
@@ -130,13 +130,13 @@ export function AppView({ bundle, onStatus }: { bundle: AppBundle; onStatus?: (s
 
   return (
     <>
-      <main data-testid="openui-root">
+      <div data-testid="openui-root" className="forma-surface">
         <Renderer.Root response={bundle.ui_source} library={library} toolProvider={toolProvider} onError={setErrors}>
           <QueryErrorBanner onCount={setQueryErrors} />
           <ProgramContent />
         </Renderer.Root>
-      </main>
-      <aside style={{ marginTop: 24 }}>
+      </div>
+      <aside className="forma-aside">
         <Accordion type="multiple" variant="sunk">
           <AccordionItem value="inspect">
             <AccordionTrigger text="How this app was built (read-only)" />
@@ -147,10 +147,10 @@ export function AppView({ bundle, onStatus }: { bundle: AppBundle; onStatus?: (s
           <AccordionItem value="diagnostics">
             <AccordionTrigger text={`Diagnostics: ${errors.length} OpenUI errors, ${calls.length} query calls`} />
             <AccordionContent>
-              <pre data-testid="openui-errors" style={{ fontSize: 12 }}>
+              <pre data-testid="openui-errors" className="forma-log">
                 {JSON.stringify(errors, null, 2)}
               </pre>
-              <pre data-testid="tool-calls" style={{ fontSize: 12 }}>
+              <pre data-testid="tool-calls" className="forma-log">
                 {calls.map((c) => `${c.outcome} ${c.queryId} ${JSON.stringify(c.params ?? c.args)} ${c.status ?? ""} ${c.ms ?? ""}ms ${c.message ?? ""}`).join("\n")}
               </pre>
             </AccordionContent>

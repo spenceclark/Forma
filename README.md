@@ -32,7 +32,7 @@ boundary is described in [docs/evidence/C-queries.md](docs/evidence/C-queries.md
 | `backend/forma/applications/` | The insert-only SQLite library of drafts and published bundles. |
 | `backend/forma/api/` | `runtime.py`: the runtime API (published apps, run a query, inspect). `builder.py`: the builder service, with SSE progress. `stub_runtime.py`: the Spike B stub. |
 | `backend/forma/builder/` | The build pipeline: plan, discover (AO client), parameterise, generate UI, telemetry. |
-| `frontend/src/` | Library, Create and Run screens around the stock OpenUI `Renderer`, one DatePicker override, and two formatting functions. |
+| `frontend/src/` | Library, Create and Run screens and the shell around them (top bar, app switcher, light/dark), around the stock OpenUI `Renderer`, one DatePicker override, and two formatting functions. `theme.ts` holds the light and dark OpenUI themes. |
 | `frontend/tools/openui-cli.ts` | Build-time OpenUI tooling: system prompt from query contracts, static validation, bundling. |
 | `infra/` | Business database compose file and the read-only role seed. |
 | `scripts/` | Spike, trial and evaluation scripts, the kill-switch launcher, and the reference SQL. |
@@ -52,7 +52,7 @@ boundary is described in [docs/evidence/C-queries.md](docs/evidence/C-queries.md
 | Python packages | anthropic 2.20.0, fastapi 0.168.0, uvicorn 0.56.0, pglast 8.9 (PostgreSQL 18.6 grammar), psycopg 3.3.10, pydantic 2.14.4, pydantic-settings 2.16.4, httpx 0.29.0. `uv.lock` pins everything. |
 | Node | 24.21.0 |
 | OpenUI | `@openuidev/lang-core` 1.3.0, `@openuidev/react-lang` 1.3.0, `@openuidev/react-ui` 0.20.3, `@openuidev/react-headless` 0.20.3. `package-lock.json` pins everything. |
-| Frontend | react 19.3.1, zod 4.6.7, vite 8.4.2, typescript 7.0.2 |
+| Frontend | react 19.3.1, zod 4.6.7, vite 8.4.2, typescript 7.0.2; fonts `@fontsource-variable/inter` 5.3.2 and `@fontsource-variable/bricolage-grotesque` 5.3.2, bundled and served from the app's own origin |
 | Business database | `pgvector/pgvector:pg17`, Wide World Importers |
 | Platform as run | Windows 11, Docker Desktop 29.8 on WSL2 with 3 GB and 4 CPUs |
 
@@ -193,6 +193,9 @@ uv run ruff check && uv run basedpyright
 - **NVIDIA Auto Ontology** and **Auto Ontology Eval**: NVIDIA Corporation & Affiliates,
   Apache License 2.0. Both are cloned into `vendor/` (gitignored) and used unmodified.
 - **OpenUI** (`@openuidev/*`): MIT License.
+- **Inter** (The Inter Project Authors) and **Bricolage Grotesque** (The Bricolage Grotesque
+  Project Authors), bundled via Fontsource:
+  SIL Open Font License 1.1.
 - Other dependencies are under their own licences. See `uv.lock` and
   `frontend/package-lock.json`.
 

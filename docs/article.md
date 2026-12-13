@@ -306,7 +306,7 @@ Counted from the tracked source in the repository:
 | Part | Lines | What it is |
 |---|---|---|
 | Runtime, Python | ~1,400 | runtime API, query definitions and admission, executor, library store, settings |
-| Runtime, browser | ~960 | Library, Create and Run screens; a `DatePicker` override (OpenUI's store drops a second `Date`); two formatting functions; an error banner |
+| Runtime, browser | ~1,640 | Library, Create and Run screens; a `DatePicker` override (OpenUI's store drops a second `Date`); two formatting functions; an error banner; the shell's theme, top bar and stylesheet (about 680 of the lines, added after the investigation and none of them per app) |
 | Builder | ~2,500 | plan, discover (AO client), parameterise, UI generation, the builder service with SSE, and the OpenUI build-time CLI (prompt, static validation, bundling) |
 | Tests | ~2,200 | 178 Python tests, none calling Claude or AO, plus Playwright suites |
 | Scripts | ~1,600 | spikes, trials, reference SQL, the kill-switch launcher |

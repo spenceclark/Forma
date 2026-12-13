@@ -163,6 +163,23 @@ async function step(s, name, action, verify, { expect = 0 } = {}) {
 // ------------------------------------------------------------------ page readers
 const root = (p) => p.locator("[data-testid=openui-root]");
 
+// Click only once the target has stopped moving. With the themed shell, clicking the calendar's
+// year dropdown as fast as Playwright can (no settle) failed to open its list in 4-6 of 6 runs,
+// against 0 of 6 with the old stylesheet; clicked on a settled calendar it opened every time with
+// both, at every scroll position tried. The cause inside OpenUI/Radix was not pinned down. This
+// waits like a person would; it is set-up only (phase-f's timed action is the day click).
+async function steadyClick(locator) {
+  await locator.scrollIntoViewIfNeeded();
+  let last = null;
+  for (let i = 0; i < 40; i++) {
+    const box = await locator.boundingBox();
+    if (box && last && Math.abs(box.x - last.x) < 0.5 && Math.abs(box.y - last.y) < 0.5) break;
+    last = box;
+    await locator.page().waitForTimeout(50);
+  }
+  await locator.click();
+}
+
 // The calendar opens on today's month, so the year and month dropdowns are set first. That
 // navigation is set-up; the timed action is the click on the day.
 function datePick(page, which, { year, month, day }) {
@@ -170,11 +187,11 @@ function datePick(page, which, { year, month, day }) {
   const isOpen = async () => ((await opener.getAttribute("class")) ?? "").includes("container-open");
   return {
     prepare: async () => {
-      if (!(await isOpen())) await opener.click();
+      if (!(await isOpen())) await steadyClick(opener);
       for (const [trigger, option] of [[".openui-calendar-years-dropdown", String(year)], [".openui-calendar-months-dropdown", month]]) {
-        await page.locator(trigger).click();
+        await steadyClick(page.locator(trigger));
         await page.getByRole("listbox").waitFor();
-        await page.getByRole("option", { name: option, exact: true }).click();
+        await steadyClick(page.getByRole("option", { name: option, exact: true }));
         await page.getByRole("listbox").waitFor({ state: "detached" });
       }
     },
