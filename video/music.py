@@ -26,17 +26,19 @@ N = int(DURATION * SR)
 BARS = int(DURATION / BAR)
 PEAK = 0.75  # about -2.5 dBFS, which puts the whole track near -16 LUFS
 
-# Scene boundaries the arrangement follows (seconds).
+# Scene boundaries the arrangement follows (seconds). They mirror video/stage/timeline.js: the
+# three blocks, Auto Ontology, the database, the request, the build, the finished app, save,
+# the switch-off, the app running without AI, and the closing card.
 BLOCKS, GROOVE, DATABASE, DESCRIBE, BUILD, LAND, SAVE, OFF, BACK, CLOSE = (
-    4,
-    8,
-    20,
-    28,
+    6,
+    10,
+    22,
+    30,
     36,
-    42,
-    52,
-    56,
-    60,
+    40,
+    50,
+    54,
+    58,
     66,
 )
 

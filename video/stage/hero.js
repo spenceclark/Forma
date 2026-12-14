@@ -1,8 +1,9 @@
-// Scenes 28-66 s: the customer explorer being described, generated, used, saved, and then used
+// The hero scenes: the customer explorer being described, generated, used, saved, and then used
 // again with the AI switched off. Footage times come from the events the capture scripts logged
 // (video/capture/cmd/*.mjs); interaction footage always plays at its recorded speed.
 import { at, clamp, ease, el, enter, lerp, prog, rise } from "./core.js";
 import { diagramSVG } from "./diagram.js";
+import { BUILD_RUN, SCENES } from "./timeline.js";
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -12,47 +13,47 @@ export function heroScenes({ scene, footageScene, data, TAKE }) {
   const h = (label, plus = 0) => at(H, label, plus);
   const o = (label, plus = 0) => at(O, label, plus);
 
-  // ---------------------------------------------------------------- 28-36  describe the app
+  // ---------------------------------------------------------------- describe the app
+  // The request is on screen within half a second and stays to the end of the scene; the camera
+  // closes in until the text box fills the window, which is as large as its long lines can go.
+  const CLOSE_UP = { cx: 790, cy: 505, z: 1.4 };
   footageScene(
     "describe",
-    28,
-    36,
     "Forma",
-    // New app, paste, then hold on the request (pointer clear of the text) until Generate.
+    // Paste, the pointer leaves the text, hold on the request, then Generate.
     () => [
-      { a: 0, b: 1.1, take: H, from: h("create-open", -0.75) },
-      { a: 1.1, b: 2.3, take: H, from: h("pasted", -0.95) },
-      { a: 2.3, b: 2.8, take: H, from: h("generate", -1.0) },
-      { a: 2.8, b: 7.25, take: H, from: h("generate", -0.5), hold: true },
-      { a: 7.25, b: 8, take: H, from: h("generate", -0.5) },
+      { a: 0, b: 0.8, take: H, from: h("pasted", -0.45) },
+      { a: 0.8, b: 1.3, take: H, from: h("generate", -1.0) },
+      { a: 1.3, b: 5.25, take: H, from: h("generate", -0.5), hold: true },
+      { a: 5.25, b: 6, take: H, from: h("generate", -0.5) },
     ],
     [
       { t: 0, cx: 960, cy: 540, z: 1 },
-      { t: 2.3, cx: 960, cy: 540, z: 1 },
-      { t: 3.2, cx: 800, cy: 500, z: 1.27 },
-      { t: 6.4, cx: 800, cy: 506, z: 1.3 },
-      { t: 7.2, cx: 960, cy: 540, z: 1 },
+      { t: 0.7, cx: 960, cy: 540, z: 1 },
+      { t: 1.6, ...CLOSE_UP },
+      { t: 6, ...CLOSE_UP },
     ],
   );
 
-  // ---------------------------------------------------------------- 36-42  generation, accelerated
+  // ---------------------------------------------------------------- generation, accelerated
   const buildFrom = h("generate");
   const buildTo = h("ready");
   const elapsed = buildTo - buildFrom;
-  const RUN = 5.5; // seconds of video the whole build is shown in
+  const RUN = BUILD_RUN;
+  const buildLength = SCENES.generate[1] - SCENES.generate[0];
   footageScene(
     "generate",
-    36,
-    42,
     "Forma",
+    // Picks up where the last scene's real-time click left off, so no frame steps back.
     () => [
-      { a: 0, b: RUN, take: H, from: buildFrom, to: buildTo },
-      { a: RUN, b: 6, take: H, from: buildTo + 0.3, hold: true },
+      { a: 0, b: RUN, take: H, from: buildFrom + 0.25, to: buildTo },
+      { a: RUN, b: buildLength, take: H, from: buildTo + 0.3, hold: true },
     ],
+    // Carries on from the close-up the last scene ended on.
     [
-      { t: 0, cx: 800, cy: 560, z: 1 },
-      { t: 1.2, cx: 800, cy: 620, z: 1.14 },
-      { t: 6, cx: 800, cy: 620, z: 1.14 },
+      { t: 0, ...CLOSE_UP },
+      { t: 1.0, cx: 800, cy: 620, z: 1.14 },
+      { t: buildLength, cx: 800, cy: 620, z: 1.14 },
     ],
     (root, win) => {
       const clock = el("b");
@@ -65,32 +66,33 @@ export function heroScenes({ scene, footageScene, data, TAKE }) {
     },
   );
 
-  // ---------------------------------------------------------------- 42-46  the finished app
-  footageScene("finished", 42, 46, "Forma", () => [
+  // ---------------------------------------------------------------- the finished app
+  footageScene("finished", "Forma", () => [
     { a: 0, b: 0.3, take: H, from: buildTo + 0.3, hold: true },
     { a: 0.3, b: 2.1, take: H, from: h("preview-in-view", -1.5) },
     { a: 2.1, b: 2.6, take: H, from: h("preview-in-view", 0.4), hold: true },
     { a: 2.6, b: 4, take: H, from: h("cmd:004-peek.mjs", -0.05) },
   ]);
 
-  // ---------------------------------------------------------------- 46-52  live data, interactive controls
+  // ---------------------------------------------------------------- live data, interactive controls
   // Change the date range (the list re-ranks), pick another customer (totals and chart follow),
-  // then down to that customer's invoices.
-  footageScene("interact", 46, 52, "Forma", () => [
-    { a: 0, b: 0.9, take: H, from: h("date-open", -0.65) },
+  // then down to that customer's invoices. The first cut is on the click that opens the date
+  // picker; choosing the year and month is skipped, so it is next seen on July 2015.
+  footageScene("interact", "Forma", () => [
+    { a: 0, b: 0.9, take: H, from: h("date-open", -0.85) },
     { a: 0.9, b: 2.9, take: H, from: h("date-picked", -0.7) },
     { a: 2.9, b: 4.4, take: H, from: h("customer-2", -0.75) },
     { a: 4.4, b: 6, take: H, from: h("invoices-in-view", -1.1) },
   ]);
 
-  // ---------------------------------------------------------------- 52-56  save, back to the library
-  footageScene("save", 52, 56, "Forma", () => [
+  // ---------------------------------------------------------------- save, back to the library
+  footageScene("save", "Forma", () => [
     { a: 0, b: 1.5, take: H, from: h("save-click", -0.6) },
     { a: 1.5, b: 4, take: H, from: h("library", -0.55) },
   ]);
 
-  // ---------------------------------------------------------------- 56-60  switch off the AI
-  scene("off", 56, 60, (root) => {
+  // ---------------------------------------------------------------- switch off the AI
+  scene("off", (root) => {
     const pre = el("pre");
     const term = el("div", { class: "term", style: { left: "96px", top: "170px", width: "930px", height: "500px" } }, el("div", { class: "bar" }, el("i"), el("i"), el("i")), pre);
     const box = el("div", { class: "abs", style: { left: "1060px", top: "146px", width: "790px" } });
@@ -115,18 +117,18 @@ export function heroScenes({ scene, footageScene, data, TAKE }) {
     };
   });
 
-  // ---------------------------------------------------------------- 60-66  still working
+  // ---------------------------------------------------------------- still working
   footageScene(
     "still",
-    60,
-    66,
     "Forma · runtime only",
-    // The same clicks as before, against the runtime-only server.
+    // The same clicks as before, against the runtime-only server. This is the proof of the claim,
+    // so the date picker gets the most room: it opens, a date is picked, the list re-ranks.
     () => [
       { a: 0, b: 1.6, take: O, from: o("open-click", -0.95) },
-      { a: 1.6, b: 3.4, take: O, from: o("date-picked", -0.65) },
-      { a: 3.4, b: 4.7, take: O, from: o("customer-2", -0.65) },
-      { a: 4.7, b: 6, take: O, from: o("invoices-in-view", -1.0) },
+      { a: 1.6, b: 2.5, take: O, from: o("date-open", -0.85) },
+      { a: 2.5, b: 5.1, take: O, from: o("date-picked", -0.8) },
+      { a: 5.1, b: 6.5, take: O, from: o("customer-2", -0.65) },
+      { a: 6.5, b: 8, take: O, from: o("invoices-in-view", -1.1) },
     ],
     null,
     (root, win) => {
