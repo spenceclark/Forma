@@ -29,7 +29,7 @@ boundary is described in [docs/evidence/C-queries.md](docs/evidence/C-queries.md
 ## What is in the repository
 
 | Path | What it is |
-|---|---|
+| --- | -- -|
 | `backend/forma/queries/` | Query definitions, admission checks (pglast parse-tree allowlist), result comparison, and the read-only executor. |
 | `backend/forma/applications/` | The insert-only SQLite library of drafts and published bundles. |
 | `backend/forma/api/` | `runtime.py`: the runtime API (published apps, run a query, inspect). `builder.py`: the builder service, with SSE progress. `stub_runtime.py`: the Spike B stub. |
@@ -45,7 +45,7 @@ boundary is described in [docs/evidence/C-queries.md](docs/evidence/C-queries.md
 ## Pinned versions
 
 | Component | Version |
-|---|---|
+| --- | --- |
 | NVIDIA/auto-ontology | `1ccef17a375d18c58a846badea900b92220e9ac6` (2026-12-13), unmodified |
 | NVIDIA/auto-ontology-eval | `10bfb9acfd356bbcbd673d4545c388b6767fc169` (2026-12-11), unmodified; used for the WWI seed only |
 | AO models (NVIDIA hosted, `integrate.api.nvidia.com`) | default, reasoning and non-reasoning roles: `nvidia/nemotron-3.5-lightning-30b-a3b`; embeddings: `nvidia/nemotron-3.5-embed-1b`; rerank: `nvidia/nemotron-3.5-rerank-8b` (configured but never called) |
