@@ -1,6 +1,6 @@
 // A still for the article: what happens at build time (with models) and at run time (without),
 // drawn in the same style as the architecture graphic (diagram.js). Written by
-// video/export-build-run-diagram.mjs.
+// video/export-article-stills.mjs.
 const HEAD = "'Bricolage Grotesque Variable','Bricolage Grotesque','Inter Variable',Inter,system-ui,sans-serif";
 const BODY = "'Inter Variable',Inter,system-ui,sans-serif";
 
