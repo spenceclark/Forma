@@ -14,7 +14,7 @@ then run with the AI switched off. December 2026.*
 
 So much of life building enterprise applications is fielding requests for customer-specific
 views, queries, dashboards and screens.
-A lot of time gets spent doing that, or going the other direction and developing query builders,
+A lot of time gets spent designing and building those, or going the other direction and developing query builders,
 dashboard builders, form builders etc. But there are always those extra requests that don't quite fit the
 framework you built, and require developers to go back in and expand the framework.
 You soon end up in config and version hell trying to manage JSON versions across customers,
@@ -40,8 +40,8 @@ About four minutes later I had this:
 ![The generated sales dashboard: a date range, the 2015 total, a monthly trend line and sales by stock group](img/light-dashboard.png)
 
 It has a working date range, a total, a monthly trend and a chart by stock group.
-Nobody wrote SQL for this app, and nobody wrote its screen. I saved it to a library, reopened it, and
-then switched off every AI service it had been built with. It kept working.
+Nobody wrote SQL for this app, nobody added API endpoints, and nobody wrote its screen.
+I saved it to a library, reopened it, and then switched off every AI service it had been built with. It kept working.
 
 This article is about how that was possible, what it took, and where it falls short.
 Part 2, *The Trouble with Generated Applications*, will cover the engineering in
@@ -62,16 +62,16 @@ of this database's 49 tables and 547 columns mean "sales", is what it automates.
 OpenUI is a compact language for describing user interfaces, with a standard library of
 components: tables, charts, date pickers, buttons. A model writes a short program in it,
 and a standard renderer draws it.
-What matters is that OpenUI programs can *query data and react*: a date picker can feed a query, and the
-query re-runs when the date changes. That makes them small applications, not pictures
-of charts or decorated chatbot replies.
+OpenUI programs can also *query data and react*: a date picker can feed a query, and the
+query re-runs when the date changes. That makes them small applications that hold state
+and fetch live data.
 
 **Joining the two** was the missing piece, and the part I built. Auto Ontology can work
 out how to answer a business question, but I didn't want it doing that every time someone
 changed a date filter. I needed to turn its SQL into reusable, parameterised queries, and
 give OpenUI enough information to build an application around them.
 
-That's where Claude comes in. It plans which questions to ask the ontology, turns the
+Claude does that. It plans which questions to ask the ontology, turns the
 answers into queries that take parameters, and writes the OpenUI program, with code
 checking its work at each step. My hunch was that all of the AI could stay on the
 *build* side:
@@ -83,10 +83,9 @@ definitions. Running it needs a generic renderer and a query service. There is n
 model in the loop.
 
 That's the difference from AI app builders like Lovable or Replit. They generate a
-separate codebase for each app, which someone then has to own. Forma generates a small
+separate codebase for each app. Forma generates a small
 application definition that runs inside an existing platform, over an existing database,
-using an existing component library. That's much closer to the problem established
-enterprise software vendors have.
+using an existing component library.
 
 ## Meet Forma
 
@@ -108,8 +107,7 @@ the data in this article is from 2013-2016. It came out as part of SQL Server 20
 
 ## Two apps
 
-**The sales dashboard** (above) came first, and it built on the first attempt. One
-detail stood out. A stock item can belong to several stock groups, so group totals add
+**The sales dashboard** (above) came first, and it built on the first attempt. A stock item can belong to several stock groups, so group totals add
 up to more than total sales: 86.5M against 54.0M for 2015. The builder noticed this
 while preparing the queries. The interface generator then put a note about it on the
 screen, which nobody had asked for:
@@ -215,16 +213,15 @@ me X by Y for a period I choose".
 That doesn't mean the development effort went away. Those 5,500 lines had to exist
 before the first app could, and even the second app needed two fixes to the builder
 before it would build. The effort went into a reusable platform instead of into each
-application. Once the builder was settled, the next app was another request: I rebuilt
+application. Once the builder was settled, the next app was another request. I rebuilt
 each one three more times without touching the code.
 
-It's the marginal cost of the next application that changes. If another such screen
-costs minutes and cents instead of developer-days, a few questions follow.
+If another such screen costs minutes and cents instead of developer-days, a few questions follow.
 
 - **What is the engineer's job?** In this experiment it moved. It stopped being screens
   and became the platform underneath them: the query service, the safety checks, the
   component library and, above all, the definitions of what the business's numbers
-  mean. No app was fixed by hand: the fixes went into the ontology and the builder,
+  mean. No app was fixed by hand. The fixes went into the ontology and the builder,
   which every app shares.
 - **Who checks that a generated app is right?** The SQL guardrails passed every test I
   ran. The hardest failures were about *meaning*: tax in or out, which customer a sale
@@ -234,13 +231,11 @@ costs minutes and cents instead of developer-days, a few questions follow.
   certified metrics, a request like the ones above is something a business user could
   type. The open question is how they would know when to trust the result.
 
-Business users don't want to build applications. They want to do their jobs, and
-sometimes the software they have doesn't quite let them. Today the answer is another
+Business users want to do their jobs, and sometimes the software they have doesn't quite let them. Today the answer is another
 enhancement request, another spreadsheet export or another bespoke screen. This gives
 them, and the people who build their software, another option.
 
-The most interesting result isn't that an AI produced an app. It is that, once
-produced, the app no longer needed the AI. It behaves like ordinary software:
+Once produced, the app no longer needed the AI. It behaves like ordinary software:
 predictable, fast, cheap to run, and as correct as the definitions it was built on.
 
 **AI at build time. Conventional software at runtime.**
