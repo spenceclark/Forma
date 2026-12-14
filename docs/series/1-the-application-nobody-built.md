@@ -59,22 +59,7 @@ of charts or decorated chatbot replies.
 **Joining the two.** My hunch was that I could chain them, and use the AI only while
 *building*:
 
-```text
-  "Build me a sales dashboard..."
-                │
-  BUILD TIME (AI) ──────────────────────────────────────────
-     plan the questions ............................ Claude
-     ask the ontology for SQL, three times each .... Auto Ontology
-     turn the answers into checked, reusable queries  Claude + code
-     write the interface in OpenUI ................. Claude
-                │
-                ▼
-  SAVED APP: about 30 lines of interface + 3 query definitions
-                │
-  RUN TIME (no AI) ─────────────────────────────────────────
-     a standard renderer and query service,
-     against the live database
-```
+![How Forma works. At build time, with models: a request such as "Build me a sales dashboard" goes through four steps. Claude plans the questions; Auto Ontology is asked for SQL three times each and the majority wins; Claude and code make the queries reusable and check them; Claude writes the interface in OpenUI. The result is a saved application of about 30 lines of interface and 3 query definitions. At run time, with no AI, a renderer and query service talk to the live database.](img/light-build-run.png)
 
 The saved app is a small file: about 30 lines of interface program plus three query
 definitions. Running it needs a generic renderer and a query service. There is no
