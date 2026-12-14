@@ -4,6 +4,10 @@
 mini-apps from a natural-language request, then running them as ordinary software with
 no model call at runtime.
 
+[![Forma: generate an application, then switch off the AI. Play the 70-second demo on YouTube.](docs/series/img/video-poster.jpg)](https://www.youtube.com/watch?v=cxD_JVtsO1A)
+
+**[Watch the 70-second demo on YouTube](https://www.youtube.com/watch?v=cxD_JVtsO1A)**
+
 At build time:
 
 - [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) (AO) discovers what
