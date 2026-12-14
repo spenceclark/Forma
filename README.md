@@ -33,7 +33,7 @@ boundary is described in [docs/evidence/C-queries.md](docs/evidence/C-queries.md
 ## What is in the repository
 
 | Path | What it is |
-| --- | -- -|
+| --- | --- |
 | `backend/forma/queries/` | Query definitions, admission checks (pglast parse-tree allowlist), result comparison, and the read-only executor. |
 | `backend/forma/applications/` | The insert-only SQLite library of drafts and published bundles. |
 | `backend/forma/api/` | `runtime.py`: the runtime API (published apps, run a query, inspect). `builder.py`: the builder service, with SSE progress. `stub_runtime.py`: the Spike B stub. |
