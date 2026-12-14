@@ -18,7 +18,7 @@ A lot of time gets spent designing and building those, or going the other direct
 dashboard builders, form builders etc. But there are always those extra requests that don't quite fit the
 framework you built, and require developers to go back in and expand the framework.
 You soon end up in config and version hell trying to manage JSON versions across customers,
-and a codebase keeps getting things tacked on to the sides.
+with a codebase that keeps getting things tacked on to the sides.
 
 And even then, how many of these views end up going unused because they weren't quite
 what the customer wanted? Or requests come back in for changes that have to get prioritised over other work.
@@ -47,9 +47,9 @@ This article is about how that was possible, what it took, and where it falls sh
 Part 2, *The Trouble with Generated Applications*, will cover the engineering in
 depth.
 
-## The idea in one picture
+## Two halves of the answer
 
-I had independently read about two open-source projects recently. Taken together, each seemed like half the answer to this question.
+I'd recently read about two open-source projects. Each looked like half the answer.
 
 **Understanding the data: [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology)** was the first half.
 Point Auto Ontology (AO) at a database and it builds an *ontology*: a map of the business concepts in it.
@@ -82,10 +82,16 @@ The saved app is a small file: about 30 lines of interface program plus three qu
 definitions. Running it needs a generic renderer and a query service. There is no
 model in the loop.
 
-That's the difference from AI app builders like Lovable or Replit. They generate a
-separate codebase for each app. Forma generates a small
-application definition that runs inside an existing platform, over an existing database,
-using an existing component library.
+If you work with data, this probably sounds like Power BI Copilot, Looker or any
+text-to-SQL tool over a semantic layer. Those are the closest neighbours, but their AI works one
+question at a time: you ask, a model writes or picks a query, and you get an answer. Forma uses the models once, to produce a saved application with parameterised
+queries and its own controls, and then runs it with no model at all. Auto Ontology plays
+the part of the semantic layer, except that a model drafted it rather than a data team.
+
+It's also different from AI app builders like Lovable or Replit, which generate a
+separate codebase for each app. Forma generates a small application definition that runs
+inside an existing platform, over an existing database, using an existing component
+library.
 
 ## Meet Forma
 
@@ -102,8 +108,8 @@ validating. You see a live preview against real data before deciding to save. Ev
 app also carries a read-only "How this app was built" drawer that lists its
 assumptions, the questions put to the ontology and how strongly the answers agreed.
 
-The data is Microsoft's [Wide World Importers](https://learn.microsoft.com/en-us/sql/samples/wide-world-importers-what-is?view=sql-server-ver17) sample database, a fictional wholesaler with a few years of orders and invoices, loaded into PostgreSQL. *This is why
-the data in this article is from 2013-2016. It came out as part of SQL Server 2016*.
+The data is Microsoft's [Wide World Importers](https://learn.microsoft.com/en-us/sql/samples/wide-world-importers-what-is?view=sql-server-ver17) sample database, a fictional wholesaler with a few years of orders and invoices, loaded into PostgreSQL. *Microsoft
+released it with SQL Server 2016, which is why the data in this article runs from 2013 to 2016.*
 
 ## Two apps
 
@@ -177,8 +183,8 @@ changing anything.
 | Screens or queries written by hand, per app | 0 |
 
 The sixth build was rejected rather than producing an app. An ontology check came back
-"not understood" three times in a row, so the builder stopped. Part 2 explains why that
-check gets more than one reading.
+"not understood" three times in a row, so the builder stopped. Part 2 explains why the
+builder reads that check up to three times before giving up.
 
 ## What it took, honestly
 
